@@ -1052,6 +1052,8 @@ footer{
 .sys-row.n4{grid-template-columns:repeat(4,1fr)}
 .sys-row.n2{grid-template-columns:repeat(2,1fr)}
 .sys-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px}
+.sys-pair.w31{grid-template-columns:3fr 1fr}
+.sys-row.n1{grid-template-columns:1fr}
 .sys-pair .sys-group{margin-top:38px}
 
 /* entry point */
@@ -1130,7 +1132,7 @@ footer .footer-links a{font-size:11.5px}
 @media(max-width:900px){
   .sys-row.n4{grid-template-columns:repeat(2,1fr)}
   .sys-row.n3{grid-template-columns:repeat(2,1fr)}
-  .sys-pair{grid-template-columns:1fr}
+  .sys-pair,.sys-pair.w31{grid-template-columns:1fr}
   .art-head{grid-template-columns:1fr;gap:24px}
   .art-strip{grid-template-columns:repeat(3,1fr)}
   .nums{grid-template-columns:repeat(3,1fr)}
@@ -1237,19 +1239,19 @@ footer .footer-links a{font-size:11.5px}
       </div>
     </div>
 
-    <div class="sys-pair">
+    <div class="sys-pair w31">
       <div class="sys-group">
         <div class="sys-group-head"><span class="sys-group-name">Collectibles and art</span><span class="sys-group-rule"></span></div>
-        <div class="sys-row n2">
+        <div class="sys-row n3">
           <a class="sys-card  reveal" href="https://opensea.io/0xaf403f16e0c582daad19821e035a580faf29de57" target="_blank" rel="noopener"><h3 class="keepcase"><span class="kc">PSiiSP</span></h3><p>Rare and scarce designer pieces, offered as tokenised real-world assets.</p><span class="sys-go">View on OpenSea →</span></a>
           <a class="sys-card  reveal" href="art.html"><h3 class="keepcase"><span class="kc">TA_ndinsky</span></h3><p>Art made from the patterns traders trade. Series One: 33 works.</p><span class="sys-go">Visit the gallery →</span></a>
+          <a class="sys-card  reveal" href="/newsletter/"><h3>Newsletters</h3><p>Weekly letters on digital art and children's thinking. Read a free sample first.</p><span class="sys-go">Read the newsletters →</span></a>
         </div>
       </div>
       <div class="sys-group">
         <div class="sys-group-head"><span class="sys-group-name">In development</span><span class="sys-group-rule"></span></div>
-        <div class="sys-row n2">
+        <div class="sys-row n1">
           <a class="sys-card sys-quiet reveal" href="https://discover333.com/" target="_blank" rel="noopener"><span class="st st-dev">In development</span><h3>Discovery / Visibility Intelligence</h3><p>Automated short-form publishing: how the portfolio gets found. Awaiting platform approval.</p><span class="sys-go">See Discover333 →</span></a>
-          <div class="sys-card sys-quiet reveal"><span class="st st-dev">In development</span><h3>Publication Intelligence</h3><p>Automated intelligence briefings and newsletter delivery. Awaiting platform approval.</p></div>
         </div>
       </div>
     </div>
@@ -1292,6 +1294,7 @@ footer .footer-links a{font-size:11.5px}
           <li><a href="https://oi-ecosystem.github.io/airdrop-ecosystem/hunter-intelligence/index.html" target="_blank" rel="noopener"><span>I’m into crypto airdrops</span><b>Hunter Intelligence →</b></a></li>
           <li><a href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener"><span>I want to help a young mind think clearly</span><b>Thinking Dojo →</b></a></li>
           <li><a href="books.html"><span>I want the thinking behind all this</span><b>The Books →</b></a></li>
+          <li><a href="/newsletter/"><span>I want a weekly letter</span><b>Newsletters →</b></a></li>
           <li><a href="art.html"><span>I want art that says what I do</span><b>TA_ndinsky →</b></a></li>
           <li><a href="https://opensea.io/0xaf403f16e0c582daad19821e035a580faf29de57" target="_blank" rel="noopener"><span>I collect rare designer pieces</span><b>PSiiSP →</b></a></li>
       </ul>
