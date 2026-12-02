@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Art Weekly, issue 001: a free sample | Alpha333</title>
+<meta name="description" content="Free sample of Digital Art Weekly issue 001, by TA_ndinsky: Emily Xie's Tensile Forms at Art Basel Miami Beach, plus The Triple Bottom and The Breakout print.">
+<link rel="canonical" href="https://alpha333.org/newsletter/digital-art-weekly/issue-001">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Alpha333">
+<meta property="og:title" content="Digital Art Weekly, issue 001: a free sample">
+<meta property="og:description" content="Emily Xie's Tensile Forms at Art Basel Miami Beach, plus a look at The Triple Bottom and The Breakout print.">
+<meta property="og:url" content="https://alpha333.org/newsletter/digital-art-weekly/issue-001">
+<meta property="og:image" content="https://alpha333.org/the-triple-bottom.jpg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Bebas+Neue&display=swap');
+
+:root {
+  --bg:         #f5f7fa;
+  --bg2:        #eef1f5;
+  --surface:    #ffffff;
+  --border:     #e2e8f0;
+  --border-hi:  #cbd5e1;
+  --text:       #0f172a;
+  --body-text:  #334155;
+  --muted:      #64748b;
+  --faint:      #94a3b8;
+  --accent:     #3b82f6;
+  --brand-blue: #3b82f6;
+  --accent-dim: #2563eb;
+  --display: 'Bebas Neue', sans-serif;
+  --body:    'Barlow', sans-serif;
+  --dojo-navy: #1F2B40;
+}
+
+.os{
+  color:var(--brand-blue);
+  font-size:0.75em;
+  vertical-align:baseline;
+  letter-spacing:0.04em;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--bg);
+  color:var(--body-text);
+  font-family:var(--body);
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+.skip{
+  position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;
+}
+.skip:focus{
+  left:16px;top:16px;width:auto;height:auto;z-index:200;
+  background:#fff;color:var(--text);padding:8px 12px;border-radius:3px;
+}
+
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(24px,5vw,72px);
+  height:60px;
+  transition:background .2s, border-color .2s, box-shadow .2s;
+}
+nav.light{
+  background:rgba(245,247,250,0.94);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(15,23,42,0.02);
+}
+.nav-logo{
+  font-family:var(--display);
+  font-size:22px;
+  letter-spacing:0.08em;
+  color:#ffffff;
+}
+nav.light .nav-logo{color:var(--text);}
+.nav-links{
+  display:flex;gap:clamp(16px,3vw,36px);
+  list-style:none;
+}
+.nav-links a{
+  font-size:12px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  transition:color .2s;
+}
+nav.light .nav-links a{color:var(--muted);}
+.nav-links a:hover{color:#ffffff;}
+nav.light .nav-links a:hover{color:var(--text);}
+.nav-links a.is-current{color:#ffffff;}
+nav.light .nav-links a.is-current{color:var(--text);}
+.nav-hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;}
+.nav-hamburger span{display:block;width:22px;height:1.5px;background:rgba(255,255,255,0.5);margin:5px 0;transition:.2s;}
+nav.light .nav-hamburger span{background:var(--muted);}
+
+.container{
+  max-width:1080px;
+  margin:0 auto;
+  padding:0 clamp(24px,5vw,72px);
+  position:relative;z-index:1;
+}
+
+#hero{
+  position:relative;
+  background:#0b1220;
+  padding:160px 0 56px;
+  overflow:hidden;
+}
+#hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%, rgba(59,130,246,0.16) 0%, transparent 70%);
+  pointer-events:none;
+}
+.sample-bar{
+  position:absolute;
+  top:60px;left:0;right:0;
+  z-index:2;
+  text-align:center;
+  font-size:11px;
+  letter-spacing:0.28em;
+  text-transform:uppercase;
+  font-weight:500;
+  color:#0b1220;
+  background:#7cb0ff;
+  padding:8px 16px;
+}
+.hero-inner{text-align:center;max-width:820px;margin:0 auto;}
+.hero-eyebrow{
+  font-size:11px;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:rgba(91,150,255,0.85);
+  margin-bottom:16px;
+}
+.hero-title{
+  font-family:var(--display);
+  font-size:clamp(40px,7vw,72px);
+  letter-spacing:0.02em;
+  line-height:0.95;
+  color:#ffffff;
+}
+.hero-support{
+  font-size:15px;
+  color:rgba(203,213,225,0.8);
+  max-width:520px;
+  margin:18px auto 0;
+}
+.crumb{
+  margin-top:22px;
+  font-size:13px;
+  color:rgba(203,213,225,0.7);
+}
+.crumb a{
+  color:#7cb0ff;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.crumb a:hover{color:#fff;}
+
+#hero-bridge{height:40px;background:linear-gradient(to bottom, #0b1220, var(--bg));}
+
+.section{padding:clamp(40px,6vw,72px) 0 0;}
+.section--last{padding-bottom:clamp(64px,8vw,112px);}
+
+.issue{
+  max-width:720px;
+  margin:0 auto;
+  font-size:17px;
+  line-height:1.75;
+  color:var(--body-text);
+}
+.issue .greeting{
+  font-size:18px;
+  color:var(--text);
+  font-weight:400;
+  margin-bottom:18px;
+}
+.issue h2{
+  font-family:var(--display);
+  font-size:clamp(28px,4vw,40px);
+  letter-spacing:0.03em;
+  line-height:1.1;
+  color:var(--text);
+  margin:36px 0 14px;
+}
+.issue p{margin-bottom:16px;}
+.issue a{
+  color:var(--accent-dim);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.issue a:hover{color:var(--accent);}
+.issue ul{margin:0 0 16px 1.2em;}
+.issue li{margin-bottom:6px;}
+.issue figure{margin:28px 0;}
+.issue figure img{
+  width:100%;
+  border-radius:8px;
+  background:#0b1220;
+}
+.issue figcaption{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:8px;
+  line-height:1.5;
+}
+.issue .disclaimer,
+.issue .sources{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:28px;
+}
+.issue .audience-line{
+  font-size:14px;
+  color:var(--muted);
+  margin-top:24px;
+  line-height:1.6;
+}
+
+.subscribe-box{
+  max-width:720px;
+  margin:0 auto;
+  background:linear-gradient(180deg,#ffffff 0%, #f7faff 100%);
+  border:1px solid rgba(59,130,246,0.22);
+  border-radius:12px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.04);
+  padding:28px 26px 24px;
+}
+.subscribe-box h2{
+  font-family:var(--display);
+  font-size:clamp(28px,4vw,40px);
+  letter-spacing:0.03em;
+  line-height:1.1;
+  color:var(--text);
+  margin:8px 0 12px;
+}
+.subscribe-box .intro{
+  font-size:16px;
+  color:var(--body-text);
+  margin-bottom:8px;
+}
+.letter-freq{
+  font-size:10px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.price{
+  font-size:16px;
+  font-weight:400;
+  color:var(--text);
+  margin:12px 0 4px;
+}
+.price-note{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--body);
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:11px 16px;
+  border-radius:3px;
+  border:1px solid var(--accent);
+  background:var(--accent);
+  color:#fff;
+  transition:background .2s, border-color .2s, color .2s;
+}
+.btn:hover{background:var(--accent-dim);border-color:var(--accent-dim);color:#fff;}
+.btn--year{
+  background:#fff;
+  color:var(--accent-dim);
+  border-color:rgba(59,130,246,0.45);
+}
+.btn--year:hover{background:rgba(59,130,246,0.08);color:var(--accent-dim);border-color:var(--accent);}
+.back-link{
+  margin-top:18px;
+  font-size:13px;
+}
+.back-link a{
+  color:var(--accent-dim);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.back-link a:hover{color:var(--accent);}
+.audience-line{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:14px;
+  line-height:1.5;
+}
+
+footer{
+  border-top:1px solid var(--border);
+  padding:32px 0 40px;
+  background:var(--surface);
+}
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+.footer-brand{
+  font-family:var(--display);
+  font-size:20px;
+  letter-spacing:0.08em;
+  color:var(--muted);
+}
+.footer-links{
+  display:flex;gap:28px;list-style:none;flex-wrap:wrap;
+}
+.footer-links a{
+  font-size:11px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--faint);transition:color .2s;
+}
+.footer-links a:hover{color:var(--text);}
+.footer-mail{text-transform:none !important;letter-spacing:.04em !important;}
+.footer-disclaimer{
+  width:100%;
+  font-size:12px;
+  color:var(--faint);
+  line-height:1.5;
+  margin-top:4px;
+  max-width:720px;
+}
+
+@media (max-width:720px){
+  .nav-hamburger{display:block;}
+  .nav-links{display:none;}
+  .nav-links.open{
+    display:flex;
+    position:absolute;top:60px;left:0;right:0;
+    flex-direction:column;gap:0;
+    background:#0b1220;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    padding:8px 24px 14px;
+  }
+  nav.light .nav-links.open{background:var(--bg);border-bottom:1px solid var(--border);}
+  .nav-links.open li{padding:12px 0;}
+  .sample-bar{letter-spacing:0.18em;}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#issue">Skip to the issue</a>
+<nav id="nav">
+  <a class="nav-logo" href="https://alpha333.org/" aria-label="Alpha333, home">ALPHA<span class="os">333</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="https://alpha333.org/#systems">Portfolio</a></li>
+    <li><a href="https://alpha333.org/#who">Start</a></li>
+    <li><a href="https://alpha333.org/art.html">Art</a></li>
+    <li><a href="https://alpha333.org/books.html">Books</a></li>
+    <li><a class="is-current" href="https://alpha333.org/newsletter" aria-current="page">Newsletters</a></li>
+    <li><a href="https://alpha333.org/#about">Contact</a></li>
+  </ul>
+  <button class="nav-hamburger" id="nav-toggle" aria-label="Menu" aria-controls="nav-links" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<header id="hero">
+  <div class="sample-bar">Free sample issue</div>
+  <div class="container">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">By TA_ndinsky</p>
+      <h1 class="hero-title">Digital Art Weekly</h1>
+      <p class="hero-support">Issue 001, 2 December 2026. A short letter about digital and generative art, and a regular look at the TA_ndinsky works.</p>
+      <p class="crumb"><a href="https://alpha333.org/newsletter">Newsletters</a> / <a href="https://alpha333.org/newsletter#digital-art-weekly">Digital Art Weekly</a> / Issue 001</p>
+    </div>
+  </div>
+</header>
+<div id="hero-bridge"></div>
+
+<main>
+  <article class="section" id="issue">
+    <div class="container">
+      <div class="issue">
+        <p class="greeting">Hey there,</p>
+        <p>This is Digital Art Weekly, by TA_ndinsky: a short letter about digital and generative art, and a regular look at the TA_ndinsky works, including the prints you can order.</p>
+        <p>It is a letter about the work, not a market note. When a sale is mentioned, it is only as a documented fact, with a source.</p>
+
+        <h2>This week: code, stitched into cloth, at Art Basel Miami Beach</h2>
+        <p>Today, 2 December 2026, is the first of the VIP preview days at the Miami Beach Convention Center. The fair's own announcement says Art Basel Miami Beach takes place from 4 to 6 December 2026, with VIP preview days on 2 and 3 December. Inside it, Zero 10, which Art Basel calls its "global initiative for art of the digital era," is back in a section titled Generation, curated by Karen Archey with Eli Scheinman. The same announcement describes Generation as spanning "generative art, artificial intelligence, computation, and emerging forms of artistic production," and names, among its highlights, "embroidered works by Emily Xie, presented by Art Blocks, translating generative art into textile form."</p>
+        <p>That presentation is the story this week.</p>
+        <p>An Art Blocks essay, "Agents at Play: Emily Xie's Tensile Forms," says the series, including Tensile Constructs, will be shown at Art Basel Miami Beach as part of the Zero 10 exhibition, from 2 to 6 December 2026. It is made up of four large works embroidered by hand, the Forms, and six smaller machine-embroidered works, the Constructs. According to the essay, more small works from the Constructs set will be minted live at the booth and online during the fair.</p>
+        <p>The Forms start in code. As the essay describes it, Xie generates base forms with an algorithm and builds each composition through a collage process that begins with an AI assist, before artisans in India stitch the large works by hand. One of them, Tensile Forms IV, 2026, is hand-embroidered textile over stretched canvas, 70 by 48 inches. The Constructs go the other way: the code is sent straight from the computer to an embroidery machine. Xie, quoted in the essay, describes the whole show as being about "this juxtaposition of machine and hand."</p>
+        <p>That is the interest here: a generative system that does not have to stay on a screen. It is not a recommendation to buy, and this letter does not have sale prices for the works on the booth.</p>
+        <p>You can read Art Basel's description of Zero 10 in <a href="https://www.artbasel.com/stories/art-basel-announces-further-highlights-of-its-2026-miami-beach-edition-1" target="_blank" rel="noopener">its highlights announcement</a>, and the presentation in <a href="https://www.artblocks.io/articles/emily-xie-tensile-forms" target="_blank" rel="noopener">Art Blocks' essay on Tensile Forms</a>.</p>
+
+        <h2>TA_ndinsky: The Triple Bottom</h2>
+        <figure>
+          <a href="https://alpha333.org/art.html#masters">
+            <img src="https://alpha333.org/the-triple-bottom.jpg" width="1400" height="788" alt="The Triple Bottom by TA_ndinsky">
+          </a>
+          <figcaption>The Triple Bottom, Grand Master, token #333. One of one. Will be offered to collectors on Ethereum. Private enquiries welcome.</figcaption>
+        </figure>
+        <p>Each issue also looks at one work from TA_ndinsky Series One, 33 works by a former trader, on <a href="https://alpha333.org/art.html">the gallery</a>. The series line, checked on 2 December 2026, is: "Art made from the patterns traders trade."</p>
+        <p>This week's work is The Triple Bottom, the picture at the top of that page. It is a Grand Master, token #333, and a one of one. It is never printed. The gallery says these works "will be offered to collectors on Ethereum, with full provenance. Private enquiries welcome." There is no public price or date yet. If you want to enquire, write to <a href="mailto:hello@alpha333.org?subject=Enquiry:%20The%20Triple%20Bottom%20(1/1)">hello@alpha333.org</a> with the subject line the gallery itself uses: Enquiry: The Triple Bottom (1/1).</p>
+        <p>The gallery caption is: "Three tests of the same floor. Then the breakout." The homepage, which also shows this work, puts it this way: "Three times the floor was tested. Three times it held." Both lines describe the picture. Neither is a chart call, and neither is a view on any market now.</p>
+        <p>Traders, the gallery says, spend their lives reading shapes, including "the floor a market tests again and again." TA, in the same page's words, is "technical analysis: the trader's craft of reading shape in a chart." The name TA_ndinsky is a nod to Wassily Kandinsky, "whose geometric abstraction inspired the series." The invitation on the gallery is: "Non-traders see abstract art. Traders see the pattern. The rest is finding the signal."</p>
+        <p>The concepts, the hidden signals and every final decision, the gallery says, "are the artist's own; AI is used as the brush." Each work has a full creation record, and is signed TA_ndinsky.</p>
+
+        <h2>A print you can order: The Breakout</h2>
+        <p>Because The Triple Bottom is never printed, this issue also points to a related work you can buy as a print now: <a href="https://alpha333.org/art.html#limited">The Breakout</a>, from the Limited Editions group. Its caption is: "The pattern sets up, confirms, and breaks out." It is an edition of 33, numbered, with a certificate. When an edition sells out, the gallery says, it closes and is never reprinted.</p>
+        <figure>
+          <a href="https://alpha333.org/art.html#limited">
+            <img src="https://alpha333.org/the-breakout.jpg" width="1400" height="788" alt="The Breakout by TA_ndinsky">
+          </a>
+          <figcaption>The Breakout, by TA_ndinsky, from the Limited Editions group on the gallery.</figcaption>
+        </figure>
+        <p>The prints, in the gallery's own words, are giclée fine-art prints on 250gsm museum-quality archival matte paper, in A3, A2 and A1, each with a white border around the original 16:9 artwork, so they fit standard frames. The frame is not included. Those specifications were checked on the gallery on 2 December 2026.</p>
+        <p>For The Breakout, the prices on the page that day were:</p>
+        <ul>
+          <li>A3: £79</li>
+          <li>A2: £149</li>
+          <li>A1: £249</li>
+        </ul>
+        <p>Order from <a href="https://alpha333.org/art.html#limited">The Breakout on the gallery</a>. The print is made to order and shipped directly to you. Delivery is free worldwide, usually within 3 to 5 working days in the UK. International orders may take 1 to 2 weeks and may be subject to local import duties.</p>
+        <p>If you want a work for a trading floor, a reception or a meeting room, or a commission of a firm's story or chart, the gallery has an <a href="https://alpha333.org/art.html#offices">offices and partners section</a>. Enquiries go to <a href="mailto:hello@alpha333.org?subject=TA_ndinsky%20office%20/%20commission%20enquiry">hello@alpha333.org</a>.</p>
+        <p>The gallery: <a href="https://alpha333.org/art.html">alpha333.org/art.html</a></p>
+        <p class="disclaimer">This letter is information only. It is editorial and cultural writing about digital art and about the published TA_ndinsky works. It is not financial, investment or trading advice, and nothing in it is a personal recommendation to buy or sell any artwork, share, token or other asset. Historical market events, chart patterns and reported sales appear here as culture and as a matter of record. They are not a prediction, and they are not a claim that the same pattern, price or outcome will occur again. TA_ndinsky prints are offered as art. This letter does not present art or NFTs as an investment, and it does not promise that any work will rise in value or sell out. The decisions remain yours.</p>
+        <p class="disclaimer">TA_ndinsky is an independent artist identity. Kandinsky-inspired in style; not affiliated with or endorsed by the estate of Wassily Kandinsky or any institution.</p>
+        <p class="sources">Sources, checked on 2 December 2026: <a href="https://www.artbasel.com/stories/art-basel-announces-further-highlights-of-its-2026-miami-beach-edition-1" target="_blank" rel="noopener">Art Basel, further highlights of the 2026 Miami Beach edition</a>; <a href="https://www.artblocks.io/articles/emily-xie-tensile-forms" target="_blank" rel="noopener">Art Blocks, "Agents at Play: Emily Xie's Tensile Forms"</a>; <a href="https://alpha333.org/art.html">the TA_ndinsky gallery</a>; <a href="https://alpha333.org/">the Alpha333 homepage</a>; <a href="https://alpha333.org/the-triple-bottom.jpg">The Triple Bottom image</a>; <a href="https://alpha333.org/the-breakout.jpg">The Breakout image</a>.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section--last" id="subscribe" aria-labelledby="subscribe-title">
+    <div class="container">
+      <div class="subscribe-box">
+        <p class="letter-freq">Join the letter</p>
+        <h2 id="subscribe-title">Subscribe to Digital Art Weekly</h2>
+        <p class="intro">This is a free sample of issue 001. Later issues are for subscribers.</p>
+        <p class="price">£6 a month, or £60 a year</p>
+        <p class="price-note">The yearly price is two months free. Prints are sold separately on the gallery. Paying for the letter does not include a print.</p>
+        <div class="btn-row">
+          <a class="btn" href="https://alpha333.kit.com/products/digital-art-weekly">Subscribe, £6 a month</a>
+          <a class="btn btn--year" href="https://alpha333.kit.com/products/digital-art-weekly">Subscribe, £60 a year</a>
+        </div>
+        <p class="back-link"><a href="https://alpha333.org/newsletter#digital-art-weekly">Back to Digital Art Weekly on the newsletter hub</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">ALPHA<span class="os">333</span></div>
+      <ul class="footer-links">
+        <li><a href="https://alpha333.org/#systems">Portfolio</a></li>
+        <li><a href="https://alpha333.org/books.html">Books</a></li>
+        <li><a href="https://alpha333.org/art.html">Art</a></li>
+        <li><a href="https://alpha333.org/newsletter">Newsletters</a></li>
+        <li><a href="https://amazon.com/author/garryshort" target="_blank" rel="noopener">Amazon</a></li>
+        <li><a href="https://www.linkedin.com/in/oisuite/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://alpha333.org/privacy/">Privacy</a></li>
+        <li><a href="https://alpha333.org/terms/">Terms</a></li>
+        <li><a class="footer-mail" href="mailto:hello@alpha333.org">hello@alpha333.org</a></li>
+      </ul>
+      <p class="footer-disclaimer">These letters are for general information only. They are not financial, legal or medical advice, and they do not make personal recommendations. Payments are handled securely by Kit. You can cancel any time.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  var nav = document.getElementById('nav');
+  var toggle = document.getElementById('nav-toggle');
+  var links = document.getElementById('nav-links');
+  function onScroll() {
+    if (window.scrollY > 40) nav.classList.add('light');
+    else nav.classList.remove('light');
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive: true});
+  toggle.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
+<script data-goatcounter="https://oi-relay.psiisp.workers.dev/e" async src="/assets/site.js"></script>
+</body>
+</html>
