@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newsletters | Alpha333</title>
+<meta name="description" content="Paid weekly letters from the Alpha333 portfolio. Digital Art Weekly, by TA_ndinsky, and Thinking Dojo Weekly. Choose the letter that fits.">
+<link rel="canonical" href="https://alpha333.org/newsletter">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alpha333">
+<meta property="og:title" content="Newsletters | Alpha333">
+<meta property="og:description" content="Paid weekly letters from the Alpha333 portfolio. Digital Art Weekly, by TA_ndinsky, and Thinking Dojo Weekly. Choose the letter that fits.">
+<meta property="og:url" content="https://alpha333.org/newsletter">
+<meta property="og:image" content="https://alpha333.org/the-breakout.jpg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Bebas+Neue&display=swap');
+
+:root {
+  --bg:         #f5f7fa;
+  --bg2:        #eef1f5;
+  --surface:    #ffffff;
+  --border:     #e2e8f0;
+  --border-hi:  #cbd5e1;
+  --text:       #0f172a;
+  --body-text:  #334155;
+  --muted:      #64748b;
+  --faint:      #94a3b8;
+  --accent:     #3b82f6;
+  --brand-blue: #3b82f6;
+  --accent-dim: #2563eb;
+  --display: 'Bebas Neue', sans-serif;
+  --body:    'Barlow', sans-serif;
+  --dojo-navy: #1F2B40;
+}
+
+.os{
+  color:var(--brand-blue);
+  font-size:0.75em;
+  vertical-align:baseline;
+  letter-spacing:0.04em;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--bg);
+  color:var(--body-text);
+  font-family:var(--body);
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+.skip{
+  position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;
+}
+.skip:focus{
+  left:16px;top:16px;width:auto;height:auto;z-index:200;
+  background:#fff;color:var(--text);padding:8px 12px;border-radius:3px;
+}
+
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(24px,5vw,72px);
+  height:60px;
+  transition:background .2s, border-color .2s, box-shadow .2s;
+}
+nav.light{
+  background:rgba(245,247,250,0.94);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(15,23,42,0.02);
+}
+.nav-logo{
+  font-family:var(--display);
+  font-size:22px;
+  letter-spacing:0.08em;
+  color:#ffffff;
+}
+nav.light .nav-logo{color:var(--text);}
+.nav-links{
+  display:flex;gap:clamp(16px,3vw,36px);
+  list-style:none;
+}
+.nav-links a{
+  font-size:12px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  transition:color .2s;
+}
+nav.light .nav-links a{color:var(--muted);}
+.nav-links a:hover{color:#ffffff;}
+nav.light .nav-links a:hover{color:var(--text);}
+.nav-links a.is-current{color:#ffffff;}
+nav.light .nav-links a.is-current{color:var(--text);}
+.nav-hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;}
+.nav-hamburger span{display:block;width:22px;height:1.5px;background:rgba(255,255,255,0.5);margin:5px 0;transition:.2s;}
+nav.light .nav-hamburger span{background:var(--muted);}
+
+.container{
+  max-width:1080px;
+  margin:0 auto;
+  padding:0 clamp(24px,5vw,72px);
+  position:relative;z-index:1;
+}
+
+.label{
+  display:inline-block;
+  font-size:10px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:18px;
+}
+.label--accent{color:var(--accent);}
+
+h2{
+  font-family:var(--display);
+  font-size:clamp(36px,5vw,58px);
+  letter-spacing:0.04em;
+  line-height:1.05;
+  color:var(--text);
+  margin-bottom:12px;
+}
+.section-rule{
+  width:40px;height:1px;
+  background:var(--accent);
+  margin-bottom:20px;
+  opacity:.7;
+}
+.section-intro{
+  font-size:16px;
+  color:var(--body-text);
+  max-width:560px;
+  margin-bottom:36px;
+}
+
+#hero{
+  position:relative;
+  background:#0b1220;
+  padding:128px 0 72px;
+  overflow:hidden;
+}
+#hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%, rgba(59,130,246,0.16) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-inner{text-align:center;max-width:820px;margin:0 auto;}
+.hero-eyebrow{
+  font-size:11px;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:rgba(91,150,255,0.85);
+  margin-bottom:20px;
+}
+.hero-title{
+  font-family:var(--display);
+  font-size:clamp(52px,9vw,96px);
+  letter-spacing:0.02em;
+  line-height:0.92;
+  color:#ffffff;
+}
+.hero-promise{
+  font-size:clamp(16px,2vw,20px);
+  color:#cbd5e1;
+  max-width:540px;
+  margin:22px auto 12px;
+  font-weight:300;
+  line-height:1.5;
+}
+.hero-support{
+  font-size:15px;
+  color:rgba(203,213,225,0.7);
+  max-width:520px;
+  margin:0 auto 32px;
+}
+.hero-jumps{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;
+  list-style:none;
+}
+.hero-jumps a{
+  font-size:12px;
+  letter-spacing:0.02em;
+  font-weight:400;
+  color:#7cb0ff;
+  border:1px solid rgba(59,130,246,0.35);
+  background:rgba(59,130,246,0.10);
+  padding:7px 12px;
+  border-radius:3px;
+  transition:border-color .2s, background .2s, color .2s;
+}
+.hero-jumps a:hover{border-color:var(--accent);background:rgba(59,130,246,0.18);color:#fff;}
+
+#hero-bridge{height:48px;background:linear-gradient(to bottom, #0b1220, var(--bg));}
+
+.section{padding:clamp(48px,7vw,88px) 0 0;}
+.section--last{padding-bottom:clamp(64px,8vw,112px);}
+
+.letter-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.letter-grid--soon{
+  grid-template-columns:repeat(3,1fr);
+}
+
+.letter{
+  position:relative;
+  scroll-margin-top:84px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.04);
+  padding:28px 26px 24px;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.letter--featured{
+  border-color:rgba(59,130,246,0.22);
+  background:linear-gradient(180deg,#ffffff 0%, #f7faff 100%);
+  padding-top:0;
+}
+.letter--soon{
+  background:var(--surface);
+  box-shadow:none;
+}
+
+.letter-cover{
+  margin:0 -26px 20px;
+  border-radius:12px 12px 0 0;
+  overflow:hidden;
+  aspect-ratio:16/9;
+  background:#0b1220;
+}
+.letter-cover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.letter-cover--dojo{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:22px 24px 20px;
+  background:linear-gradient(180deg,#2C3B57 0%, var(--dojo-navy) 100%);
+}
+.dojo-wordmark{
+  font-family:var(--display);
+  font-size:clamp(28px,3vw,36px);
+  letter-spacing:0.04em;
+  line-height:1;
+  color:#fff;
+  margin-bottom:10px;
+}
+.dojo-belts{display:flex;height:8px;width:100%;gap:0;margin-top:4px;}
+.dojo-belts span{flex:1;}
+.dojo-belts .b1{background:#DCDCDC;}
+.dojo-belts .b2{background:#EFC84A;}
+.dojo-belts .b3{background:#E07E2A;}
+.dojo-belts .b4{background:#5FA348;}
+.dojo-belts .b5{background:#3E76BB;}
+.dojo-belts .b6{background:#7A5230;}
+.dojo-belts .b7{background:#252525;}
+
+.letter-kicker{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:8px;
+}
+.letter-freq{
+  font-size:10px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.badge{
+  display:inline-block;
+  font-size:9px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--accent-dim);
+  background:rgba(59,130,246,0.08);
+  border:1px solid rgba(59,130,246,0.28);
+  padding:3px 8px;
+  border-radius:2px;
+  white-space:nowrap;
+}
+.badge--soon{
+  color:var(--muted);
+  background:var(--bg2);
+  border-color:var(--border-hi);
+}
+.letter-brand{
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:4px;
+}
+.letter h3{
+  font-family:var(--display);
+  font-size:clamp(28px,3vw,36px);
+  letter-spacing:0.03em;
+  line-height:1.05;
+  color:var(--text);
+  margin-bottom:10px;
+}
+.letter-grid--soon .letter h3{font-size:clamp(22px,2.4vw,28px);}
+.promise{
+  font-size:16px;
+  font-weight:400;
+  color:var(--text);
+  line-height:1.5;
+  margin-bottom:18px;
+}
+.meta{
+  font-size:14px;
+  color:var(--body-text);
+  margin-bottom:14px;
+}
+.meta p{margin-bottom:10px;}
+.meta p:last-child{margin-bottom:0;}
+.meta strong{
+  display:block;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.notice{
+  font-size:13px;
+  color:var(--muted);
+  border-left:2px solid var(--accent);
+  padding:6px 0 6px 12px;
+  margin:4px 0 16px;
+  line-height:1.5;
+}
+.also{
+  font-size:13px;
+  color:var(--body-text);
+  margin:0 0 18px;
+  line-height:1.55;
+}
+.also a{color:var(--accent-dim);text-decoration:underline;text-underline-offset:2px;}
+.also a:hover{color:var(--accent);}
+
+.letter-actions{margin-top:auto;}
+.price{
+  font-size:16px;
+  font-weight:400;
+  color:var(--text);
+  margin-bottom:4px;
+}
+.price-note{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--body);
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:11px 16px;
+  border-radius:3px;
+  border:1px solid var(--accent);
+  background:var(--accent);
+  color:#fff;
+  transition:background .2s, border-color .2s, color .2s;
+}
+.btn:hover{background:var(--accent-dim);border-color:var(--accent-dim);color:#fff;}
+.btn--year{
+  background:#fff;
+  color:var(--accent-dim);
+  border-color:rgba(59,130,246,0.45);
+}
+.btn--year:hover{background:rgba(59,130,246,0.08);color:var(--accent-dim);border-color:var(--accent);}
+.archive-link{
+  display:inline-block;
+  margin-top:14px;
+  font-size:13px;
+  color:var(--accent-dim);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.archive-link:hover{color:var(--accent);}
+
+.audience-line{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:14px;
+  line-height:1.5;
+}
+
+.faq{margin-top:8px;}
+.faq-item{
+  border-top:1px solid var(--border);
+  padding:22px 0;
+}
+.faq-item:last-child{border-bottom:1px solid var(--border);}
+.faq-item h3{
+  font-family:var(--body);
+  font-weight:500;
+  font-size:16px;
+  letter-spacing:0;
+  color:var(--text);
+  margin-bottom:8px;
+}
+.faq-item p{font-size:15px;color:var(--body-text);max-width:720px;}
+.faq-item a{color:var(--accent-dim);text-decoration:underline;text-underline-offset:2px;}
+
+footer{
+  border-top:1px solid var(--border);
+  padding:32px 0 40px;
+  background:var(--surface);
+}
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+.footer-brand{
+  font-family:var(--display);
+  font-size:20px;
+  letter-spacing:0.08em;
+  color:var(--muted);
+}
+.footer-links{
+  display:flex;gap:28px;list-style:none;flex-wrap:wrap;
+}
+.footer-links a{
+  font-size:11px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--faint);transition:color .2s;
+}
+.footer-links a:hover{color:var(--text);}
+.footer-mail{text-transform:none !important;letter-spacing:.04em !important;}
+.footer-copy{
+  font-size:11px;color:var(--faint);
+  letter-spacing:0.1em;
+  width:100%;
+}
+.footer-disclaimer{
+  width:100%;
+  font-size:12px;
+  color:var(--faint);
+  line-height:1.5;
+  margin-top:4px;
+  max-width:720px;
+}
+
+@media (max-width:880px){
+  .letter-grid,
+  .letter-grid--soon{grid-template-columns:1fr;}
+}
+@media (min-width:881px) and (max-width:1100px){
+  .letter-grid--soon{grid-template-columns:1fr 1fr;}
+  .letter-grid--soon .letter:last-child{grid-column:1 / -1;}
+}
+@media (max-width:720px){
+  .nav-hamburger{display:block;}
+  .nav-links{display:none;}
+  .nav-links.open{
+    display:flex;
+    position:absolute;top:60px;left:0;right:0;
+    flex-direction:column;gap:0;
+    background:#0b1220;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    padding:8px 24px 14px;
+  }
+  nav.light .nav-links.open{background:var(--bg);border-bottom:1px solid var(--border);}
+  .nav-links.open li{padding:12px 0;}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#open-now">Skip to letters</a>
+<nav id="nav">
+  <a class="nav-logo" href="https://alpha333.org/" aria-label="Alpha333, home">ALPHA<span class="os">333</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="https://alpha333.org/#systems">Portfolio</a></li>
+    <li><a href="https://alpha333.org/#who">Start</a></li>
+    <li><a href="https://alpha333.org/art.html">Art</a></li>
+    <li><a href="https://alpha333.org/books.html">Books</a></li>
+    <li><a class="is-current" href="https://alpha333.org/newsletter" aria-current="page">Newsletters</a></li>
+    <li><a href="https://alpha333.org/#about">Contact</a></li>
+  </ul>
+  <button class="nav-hamburger" id="nav-toggle" aria-label="Menu" aria-controls="nav-links" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<header id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">The Alpha333 portfolio</p>
+      <h1 class="hero-title">Newsletters</h1>
+      <p class="hero-promise">Each letter does one job: help you see clearly before you act.</p>
+      <p class="hero-support">Two paid weekly letters are open now. Choose the one you want, or both. More titles are on the way.</p>
+      <ul class="hero-jumps">
+        <li><a href="#digital-art-weekly">Digital Art Weekly</a></li>
+        <li><a href="#thinking-dojo-weekly">Thinking Dojo Weekly</a></li>
+        <li><a href="#coming-soon">Coming soon</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+<div id="hero-bridge" aria-hidden="true"></div>
+
+<main>
+<section class="section" id="open-now">
+  <div class="container">
+    <p class="label label--accent">Open now</p>
+    <h2>Two letters you can join today</h2>
+    <div class="section-rule"></div>
+    <p class="section-intro">Each has its own checkout, so you can join one and ignore the rest. Both are paid weekly letters, billed by Kit.</p>
+
+    <div class="letter-grid">
+      <article class="letter letter--featured" id="digital-art-weekly">
+        <div class="letter-cover">
+          <!-- Public gallery file, verified 2 December 2026: https://alpha333.org/the-breakout.jpg (also used on art.html as the-breakout.jpg) -->
+          <a href="https://alpha333.org/art.html" aria-label="The Breakout, by TA_ndinsky, on the gallery">
+            <img src="https://alpha333.org/the-breakout.jpg" width="1400" height="788" alt="The Breakout, by TA_ndinsky: bold geometric abstraction of a rising market chart">
+          </a>
+        </div>
+        <div class="letter-kicker">
+          <span class="letter-freq">Weekly</span>
+          <span class="badge">Open now</span>
+        </div>
+        <p class="letter-brand">By TA_ndinsky</p>
+        <h3>Digital Art Weekly</h3>
+        <p class="promise">Digital art, plus prints of famous market moments, made by a former City floor trader who reads charts as shape. By TA_ndinsky.</p>
+        <div class="meta">
+          <p><strong>For</strong> Readers who follow digital and generative art as culture, and people who want the story behind a TA_ndinsky work, with a clear path to the prints.</p>
+          <p><strong>Each issue</strong> One sourced story from digital and generative art, a recurring TA_ndinsky feature, and a path to the prints at <a href="https://alpha333.org/art.html">alpha333.org/art.html</a>.</p>
+        </div>
+        <p class="notice">The letter is about the work: the story, and the scarcity of the edition. It is not a market letter, and it does not present art as an investment.</p>
+        <p class="also">Prints are sold separately on the <a href="https://alpha333.org/art.html">TA_ndinsky gallery</a>. Paying for the letter does not include a print.</p>
+        <div class="letter-actions">
+          <p class="price">£6 a month, or £60 a year</p>
+          <p class="price-note">The yearly price is two months free.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://alpha333.kit.com/products/digital-art-weekly">Subscribe, £6 a month</a>
+            <a class="btn btn--year" href="https://alpha333.kit.com/products/digital-art-weekly">Subscribe, £60 a year</a>
+          </div>
+          <!-- Add once the first issues are sent: <a class="archive-link" href="KIT ARCHIVE URL">Read past issues</a> -->
+        </div>
+      </article>
+
+      <article class="letter letter--featured" id="thinking-dojo-weekly">
+        <div class="letter-cover letter-cover--dojo" aria-hidden="true">
+          <div class="dojo-wordmark">The Thinking Dojo</div>
+          <div class="dojo-belts" title="The seven belts">
+            <span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span><span class="b6"></span><span class="b7"></span>
+          </div>
+        </div>
+        <div class="letter-kicker">
+          <span class="letter-freq">Weekly</span>
+          <span class="badge">Open now</span>
+        </div>
+        <h3>Thinking Dojo Weekly</h3>
+        <p class="promise">A weekly letter for parents and teachers of children aged 7 to 13, with one Thinking Dojo skill to practise at home or in class. Sign-up is for adults only.</p>
+        <div class="meta">
+          <p><strong>For</strong> Parents, teachers and home educators of children aged 7 to 13. The letter is written for the adult, not the child.</p>
+          <p><strong>Each issue</strong> One belt, one question, and one way to use it the same day: at the table, in the car, or after a hard moment. The letter is not a medical, mental-health or behaviour programme.</p>
+        </div>
+        <p class="also">The packs and the Coach Engine are on <a href="https://thinkingdojo.co.uk">thinkingdojo.co.uk</a>, starting with seven free cards. Paying for the letter does not include a pack.</p>
+        <div class="letter-actions">
+          <p class="price">£6 a month, or £60 a year</p>
+          <p class="price-note">The yearly price is two months free.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://alpha333.kit.com/products/thinking-dojo-weekly">Subscribe, £6 a month</a>
+            <a class="btn btn--year" href="https://alpha333.kit.com/products/thinking-dojo-weekly">Subscribe, £60 a year</a>
+          </div>
+          <!-- Add once the first issues are sent: <a class="archive-link" href="KIT ARCHIVE URL">Read past issues</a> -->
+          <p class="audience-line">For parents and teachers of children aged 7 to 13. Sign-up is for adults only.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="coming-soon">
+  <div class="container">
+    <p class="label">Coming soon</p>
+    <h2>More letters on the way</h2>
+    <div class="section-rule"></div>
+    <p class="section-intro">These titles are not open for sign-up yet. There is no checkout and no price to show. We will add them here when they are ready.</p>
+
+    <div class="letter-grid letter-grid--soon">
+      <article class="letter letter--soon" id="precedent-desk">
+        <div class="letter-kicker">
+          <span class="letter-freq">Weekly</span>
+          <span class="badge badge--soon">Coming soon</span>
+        </div>
+        <h3>The Precedent Desk</h3>
+        <p class="promise">What happened last time, for the UK small and mid-cap situations that matter this week.</p>
+        <div class="meta">
+          <p><strong>For</strong> People following UK small and mid-cap shares, including those who manage an ISA or SIPP themselves.</p>
+          <p><strong>Each issue</strong> A short look at notable results, placings, bids or profit warnings, set against historical precedent: how similar setups played out before.</p>
+        </div>
+        <p class="notice">Editorial information, not financial advice. Historical precedent is a matter of record, not a prediction, and this letter will not make personal recommendations.</p>
+      </article>
+
+      <article class="letter letter--soon" id="complaint-watch">
+        <div class="letter-kicker">
+          <span class="letter-freq">Weekly</span>
+          <span class="badge badge--soon">Coming soon</span>
+        </div>
+        <h3>Complaint Watch</h3>
+        <p class="promise">A letter on everyday consumer complaints, from a bad bill to a parking ticket, and what to do next.</p>
+        <div class="meta">
+          <p><strong>For</strong> Anyone dealing with a household bill, a service that went wrong, or a complaint that needs a clear next step.</p>
+          <p><strong>Each issue</strong> One practical complaint story, with a path to the tools on <a href="https://lifekit333.com">LifeKit333</a>.</p>
+        </div>
+        <p class="notice">Information only. This letter is not legal advice, and it does not promise a particular outcome.</p>
+      </article>
+
+      <article class="letter letter--soon" id="collectibles-commodities">
+        <div class="letter-kicker">
+          <span class="letter-freq">Weekly</span>
+          <span class="badge badge--soon">Coming soon</span>
+        </div>
+        <h3>Collectibles and commodities letters</h3>
+        <p class="promise">Further weekly letters on collectibles, and on energy and commodities, from the Alpha333 portfolio.</p>
+        <div class="meta">
+          <p><strong>For</strong> Readers who want a short, regular brief on those subjects, once the titles are ready.</p>
+          <p><strong>Each issue</strong> Details, prices and sign-up will follow here when the letters open.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--last" id="questions">
+  <div class="container">
+    <p class="label">Questions</p>
+    <h2>Before you join</h2>
+    <div class="section-rule"></div>
+    <div class="faq">
+      <div class="faq-item">
+        <h3>Are the letters free?</h3>
+        <p>No. Digital Art Weekly and Thinking Dojo Weekly are paid letters, at £6 a month or £60 a year. The yearly price is two months free. Titles listed as coming soon are not open for sign-up yet.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I subscribe?</h3>
+        <p>Choose a letter above and use the subscribe button. Checkout is handled securely by Kit. You can join one letter and ignore the rest.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I cancel?</h3>
+        <p>You can cancel any time. Payments are handled securely by Kit, and every email includes a way to manage your subscription. You can leave one letter and stay on any other you chose.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What do you do with my email?</h3>
+        <p>We use it to send the letter you subscribed to, and occasional recommendations from other Alpha333 letters and products. We do not sell your address. See the <a href="https://alpha333.org/privacy/">privacy page</a> for the full policy.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is this advice?</h3>
+        <p>No. These letters are for general information only. They are not financial, legal or medical advice, and they do not make personal recommendations. Digital Art Weekly does not present art as an investment, and it does not claim that any work will rise in value. Thinking Dojo Weekly is not a medical, mental-health or behaviour programme. The Precedent Desk, when it opens, will be historical precedent, not advice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">ALPHA<span class="os">333</span></div>
+      <ul class="footer-links">
+        <li><a href="https://alpha333.org/#systems">Portfolio</a></li>
+        <li><a href="https://alpha333.org/books.html">Books</a></li>
+        <li><a href="https://alpha333.org/art.html">Art</a></li>
+        <li><a href="https://alpha333.org/newsletter">Newsletters</a></li>
+        <li><a href="https://amazon.com/author/garryshort" target="_blank" rel="noopener">Amazon</a></li>
+        <li><a href="https://www.linkedin.com/in/oisuite/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://alpha333.org/privacy/">Privacy</a></li>
+        <li><a href="https://alpha333.org/terms/">Terms</a></li>
+        <li><a class="footer-mail" href="mailto:hello@alpha333.org">hello@alpha333.org</a></li>
+      </ul>
+      <p class="footer-disclaimer">These letters are for general information only. They are not financial, legal or medical advice, and they do not make personal recommendations. Payments are handled securely by Kit. You can cancel any time.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var nav = document.getElementById('nav');
+  var toggle = document.getElementById('nav-toggle');
+  var links = document.getElementById('nav-links');
+  function onScroll() {
+    if (window.scrollY > 40) nav.classList.add('light');
+    else nav.classList.remove('light');
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive: true});
+  toggle.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
+<script data-goatcounter="https://oi-relay.psiisp.workers.dev/e" async src="/assets/site.js"></script>
+</body>
+</html>
