@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Library — Signal333 Publishing</title>
-<meta name="description" content="Signal333 Publishing — four series of books on AI, strategy, trading, and structured thinking for families. By Garry Short.">
-<meta name="keywords" content="Signal333 Publishing, The AI Operator Series, Opportunity Intelligence, The Market Principle, Raising Thinkers, Garry Short, AI books, business books">
+<title>The Library | Signal333 Ventures</title>
+<meta name="description" content="The Alpha333 library: books on opportunity, judgement and markets from Signal333 Ventures, and a separate series for parents from B-Useful Parenting Systems. By Garry Short.">
+<meta name="keywords" content="Signal333 Ventures, Opportunity Intelligence, The Market Principle, Human Strategy in the Age of AI, The AI Operator, B-Useful Be Series, B-Useful Parenting Systems, Garry Short">
 <link rel="canonical" href="https://alpha333.org/books.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Alpha333">
-<meta property="og:title" content="The Library — Signal333 Publishing">
-<meta property="og:description" content="Signal333 Publishing — four series of books on AI, strategy, trading, and structured thinking for families. By Garry Short.">
+<meta property="og:title" content="The Library | Signal333 Ventures">
+<meta property="og:description" content="The Alpha333 library: books on opportunity, judgement and markets from Signal333 Ventures, and a separate series for parents from B-Useful Parenting Systems. By Garry Short.">
 <meta property="og:url" content="https://alpha333.org/books.html">
-<meta property="og:image" content="https://alpha333.org/covers/web/Aspirational_AI_Builder.jpg">
+<meta property="og:image" content="https://alpha333.org/covers/web/oi-vol1-ai-been-there-done-that.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Bebas+Neue&display=swap');
@@ -63,6 +63,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 /* SERIES SECTION */
 .series{padding:72px 0;border-bottom:1px solid var(--border);}
 .series:last-child{border-bottom:none;}
+.single-grid{grid-template-columns:repeat(auto-fill,minmax(180px,220px));}
 .series-dark{background:var(--dark);padding:72px 0;}
 .series-eyebrow{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--brand-blue);margin-bottom:8px;}
 .series-dark .series-eyebrow{color:var(--brand-blue);}
@@ -94,6 +95,28 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .btn-series-dark{border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.7);}
 .btn-series-dark:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.5);color:#fff;}
 
+/* CARD EXTRAS */
+.book-desc{font-size:0.84rem;color:var(--body-text);line-height:1.55;margin-bottom:14px;flex-grow:1;}
+.series-dark .book-desc{color:rgba(255,255,255,0.62);}
+.book-price{font-size:0.82rem;font-weight:500;color:var(--text);margin-bottom:10px;}
+.series-dark .book-price{color:#fff;}
+.book-price[hidden]{display:none;}
+.btn-buy{display:block;text-align:center;font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;padding:9px 12px;border-radius:4px;background:var(--accent);color:#fff;transition:opacity 0.2s;}
+.btn-buy:hover{opacity:0.85;}
+.link-apple{display:block;text-align:center;font-size:0.74rem;color:var(--muted);margin-top:8px;text-decoration:underline;text-underline-offset:2px;}
+.series-dark .link-apple{color:rgba(255,255,255,0.45);}
+.link-apple:hover{color:var(--accent);}
+.byline{font-size:0.83rem;color:var(--muted);margin-top:-28px;margin-bottom:40px;}
+.series-dark .byline{color:rgba(255,255,255,0.4);}
+
+/* PARENTING (separate imprint) */
+.series-family{background:#f7f3ec;border-top:6px solid #e6dccb;}
+.series-family .series-eyebrow{color:#8a6d3b;}
+.series-family .btn-buy{background:#1f2a44;}
+.series-family .link-apple:hover{color:#8a6d3b;}
+.series-family .book-cover{aspect-ratio:5/8;box-shadow:0 4px 20px rgba(31,42,68,0.15);}
+.family-note{font-size:0.8rem;color:var(--muted);margin-top:8px;max-width:640px;}
+
 /* SIGNAL333 FOOTER */
 .pub-footer{background:var(--dark);padding:48px 2rem;text-align:center;border-top:1px solid rgba(255,255,255,0.06);}
 .pub-footer-name{font-family:var(--display);font-size:1.6rem;color:#fff;letter-spacing:0.06em;margin-bottom:8px;}
@@ -113,280 +136,246 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 <nav>
   <div class="nav-logo">ALPHA<span class="os">333</span></div>
   <ul class="nav-links">
-    <li><a href="#ai-series">AI Series</a></li>
-    <li><a href="#oi-series">OI Series</a></li>
-    <li><a href="#trading">Trading</a></li>
-    <li><a href="#parenting">Parenting</a></li>
+    <li><a href="#oi-series">Opportunity Intelligence</a></li>
+    <li><a href="#ai-series">AI Books</a></li>
+    <li><a href="#trading">The Market Principle</a></li>
+    <li><a href="#parenting">B-Useful Be Series</a></li>
   </ul>
-  <a href="https://alpha333.org/" class="nav-back">← Alpha333</a>
+  <a href="https://alpha333.org/" class="nav-back">&larr; Alpha333</a>
 </nav>
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-eyebrow">Signal333 Publishing</div>
+  <div class="hero-eyebrow">By Garry Short</div>
   <h1 class="hero-title" style="font-weight:inherit">THE LIBRARY</h1>
-  <p class="hero-sub">Four series. One philosophy. Written from inside real institutional-level work — not theory.</p>
+  <p class="hero-sub">The Alpha333 library. Books on opportunity, judgement and markets, and a separate series for parents, from Signal333 Ventures and B-Useful Parenting Systems. By Garry Short.</p>
   <div class="hero-divider"></div>
 </div>
 
-<!-- ── AI OPERATOR SERIES ─────────────────────────── -->
-<section id="ai-series" class="series">
-  <div class="container">
-    <p class="series-eyebrow">Signal333 Publishing</p>
-    <h2 class="series-title">The AI Operator Series</h2>
-    <p class="series-desc">For operators, builders, and strategic thinkers. Written alongside the development of real Tier-1 infrastructure assets. This is not theory — it is documented execution.</p>
-    <div class="book-grid">
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/Aspirational_AI_Builder.jpg" width="600" height="900" alt="Aspirational AI Builder" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Aspirational AI Builder</span></div>'">
-        </div>
-        <p class="book-title">Aspirational AI Builder</p>
-        <p class="book-sub">Book One — From Aspirational to Operational</p>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/Human_Strategy_AI.jpg" width="600" height="900" alt="Human Strategy in the Age of AI" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Human Strategy in the Age of AI</span></div>'">
-        </div>
-        <p class="book-title">Human Strategy in the Age of AI</p>
-        <p class="book-sub">Book Two — Using Machines to Strengthen Thinking</p>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/The_AI_Operator.jpg" width="600" height="900" alt="The AI Operator" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The AI Operator</span></div>'">
-        </div>
-        <p class="book-title">The AI Operator</p>
-        <p class="book-sub">Book Three — Real Business Building with AI</p>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/The_AI_Operator_Method.jpg" width="600" height="900" alt="The AI Operator Method" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The AI Operator Method</span></div>'">
-        </div>
-        <p class="book-title">The AI Operator Method</p>
-        <p class="book-sub">Book Four — The Refinement / Compression Loop</p>
-      </div>
-    </div>
-    <div class="series-footer">
-      <a href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" class="btn-series">View on Apple Books</a>
-      <span class="series-note">Complete Professional Editions also available on Kobo and Google Play Books through Signal333 Publishing.</span>
-    </div>
-  </div>
-</section>
-
-<!-- ── OPPORTUNITY INTELLIGENCE ───────────────────── -->
+<!-- OPPORTUNITY INTELLIGENCE -->
 <section id="oi-series" class="series-dark series">
   <div class="container">
     <p class="series-eyebrow">Opportunity Intelligence</p>
-    <h2 class="series-title">The OI Series</h2>
-    <p class="series-desc">Ten volumes on signal, pattern, decision, and strategy. A complete framework for thinking clearly about opportunity in complex environments.</p>
+    <h2 class="series-title">Opportunity Intelligence</h2>
+    <p class="series-desc">Seven volumes on signal, pattern, decision and strategy. A framework for thinking clearly about opportunity in complex environments. By Garry Short. Published by Signal333 Ventures.</p>
     <div class="book-grid">
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI01_AI_Been_There_Done_That_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="AI Been There Done That" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>AI — Been There, Done That</span></div>'">
-        </div>
-        <p class="book-title">AI — Been There, Done That</p>
-        <p class="book-sub">Vol. 1</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol1-ai-been-there-done-that.jpg" width="600" height="900" alt="AI - Been There, Done That"></div>
+        <p class="book-title">AI - Been There, Done That</p>
+        <p class="book-sub">Volume 1</p>
+        <p class="book-desc">What the present wave of AI looks like when you have already watched earlier technology cycles, and how to read it as opportunity rather than novelty.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI02_The_Signal_Economy_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Signal Economy" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The Signal Economy</span></div>'">
-        </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol2-the-signal-economy.jpg" width="600" height="900" loading="lazy" alt="The Signal Economy"></div>
         <p class="book-title">The Signal Economy</p>
-        <p class="book-sub">Vol. 2</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-sub">Volume 2</p>
+        <p class="book-desc">How value moves towards the people who notice a signal early, and how to tell a real signal from noise.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI04_Pattern_Thinkers_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Pattern Thinkers" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Pattern Thinkers</span></div>'">
-        </div>
-        <p class="book-title">Pattern Thinkers</p>
-        <p class="book-sub">Vol. 3</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI05_The_Decision_Layer_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Decision Layer" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The Decision Layer</span></div>'">
-        </div>
-        <p class="book-title">The Decision Layer</p>
-        <p class="book-sub">Vol. 4</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI06_The_Strategy_Engine_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Strategy Engine" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The Strategy Engine</span></div>'">
-        </div>
-        <p class="book-title">The Strategy Engine</p>
-        <p class="book-sub">Vol. 5</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI08_Attention_Discipline_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Attention Discipline" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Attention Discipline</span></div>'">
-        </div>
-        <p class="book-title">Attention Discipline</p>
-        <p class="book-sub">Vol. 6</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI03_Signal_Infrastructure_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Signal Infrastructure" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Signal Infrastructure</span></div>'">
-        </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol3-signal-infrastructure.jpg" width="600" height="900" loading="lazy" alt="Signal Infrastructure"></div>
         <p class="book-title">Signal Infrastructure</p>
-        <p class="book-sub">Vol. 7</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-sub">Volume 3</p>
+        <p class="book-desc">How to set up the habits and systems that help you notice opportunity early, before it is obvious.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI07_Model_Builders_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Model Builders" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Model Builders</span></div>'">
-        </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol4-pattern-thinkers.jpg" width="600" height="900" loading="lazy" alt="Pattern Thinkers"></div>
+        <p class="book-title">Pattern Thinkers</p>
+        <p class="book-sub">Volume 4</p>
+        <p class="book-desc">How to see the structure underneath a crowded field of information, and why that remains a human advantage.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+      </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol5-the-decision-layer.jpg" width="600" height="900" loading="lazy" alt="The Decision Layer"></div>
+        <p class="book-title">The Decision Layer</p>
+        <p class="book-sub">Volume 5</p>
+        <p class="book-desc">Where judgement sits: how real decisions get made, and how to choose what happens next.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+      </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol6-model-builders.jpg" width="600" height="900" loading="lazy" alt="Model Builders"></div>
         <p class="book-title">Model Builders</p>
-        <p class="book-sub">Vol. 8</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-sub">Volume 6</p>
+        <p class="book-desc">How careful thinkers form a working picture of a complex system, and how to test that picture.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI09_The_Signal_Mind_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Signal Mind" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>The Signal Mind</span></div>'">
-        </div>
-        <p class="book-title">The Signal Mind</p>
-        <p class="book-sub">Vol. 9</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/OI10_Strategic_Silence_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Strategic Silence" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Strategic Silence</span></div>'">
-        </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/oi-vol7-strategic-silence.jpg" width="600" height="900" loading="lazy" alt="Strategic Silence"></div>
         <p class="book-title">Strategic Silence</p>
-        <p class="book-sub">Vol. 10</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-sub">Volume 7</p>
+        <p class="book-desc">Why the most powerful moves are often quiet, and how to wait without losing your position.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
     </div>
     <div class="series-footer">
-      <a href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank" class="btn-series btn-series-dark">Explore the Series</a>
-      <a href="https://amazon.com/author/garryshort" target="_blank" class="btn-series btn-series-dark">View on Amazon</a>
-      <a href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" class="btn-series btn-series-dark">View on Apple Books</a>
+      <a href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank" rel="noopener" class="btn-series btn-series-dark">Explore the Series</a>
     </div>
   </div>
 </section>
 
-<!-- ── THE MARKET PRINCIPLE ───────────────────────── -->
-<section id="trading" class="series">
+<!-- AI BOOKS -->
+<section id="ai-series" class="series">
   <div class="container">
-    <p class="series-eyebrow">Trading</p>
+    <p class="series-eyebrow">Signal333 Ventures</p>
+    <h2 class="series-title">AI Books One and Two</h2>
+    <p class="series-desc">Two books on using AI with clear judgement. By Garry Short. Published by Signal333 Ventures.</p>
+    <div class="book-grid single-grid">
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/ai-book1-human-strategy-in-the-age-of-ai.jpg" width="600" height="900" loading="lazy" alt="Human Strategy in the Age of AI"></div>
+        <p class="book-title">Human Strategy in the Age of AI</p>
+        <p class="book-sub">Book One</p>
+        <p class="book-desc">How to use AI to think more clearly, ask better questions and make stronger decisions, without handing over your judgement.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+      </div>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/ai-book2-the-ai-operator.jpg" width="600" height="900" loading="lazy" alt="The AI Operator"></div>
+        <p class="book-title">The AI Operator</p>
+        <p class="book-sub">Book Two</p>
+        <p class="book-desc">How to use AI as a practical instrument in real work, from the first idea through to something that holds up in use.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE MARKET PRINCIPLE -->
+<section id="trading" class="series-dark series">
+  <div class="container">
+    <p class="series-eyebrow">Signal333 Ventures</p>
     <h2 class="series-title">The Market Principle</h2>
-    <p class="series-desc">Financial Market lessons gained from "time served."</p>
-    <div class="book-grid" style="grid-template-columns:repeat(3,1fr);max-width:640px;">
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/The_Market_Principle_cover.jpg" width="600" height="900" loading="lazy" alt="The Market Principle">
-        </div>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+    <p class="series-desc">A standalone book. It is not part of a trilogy or a series. By Garry Short. Published by Signal333 Ventures.</p>
+    <div class="book-grid single-grid">
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/the-market-principle.jpg" width="600" height="900" loading="lazy" alt="The Market Principle"></div>
+        <p class="book-title">The Market Principle</p>
+        <p class="book-sub">A standalone book</p>
+        <p class="book-desc">Lessons from a working life in financial markets: how to read signals, take a position, and have the patience to wait.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-    </div>
-    <div class="series-footer">
-      <a href="https://amazon.com/author/garryshort" target="_blank" class="btn-series">View on Amazon</a>
-      <a href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" class="btn-series">View on Apple Books</a>
     </div>
   </div>
 </section>
 
-<!-- ── RAISING THINKERS ───────────────────────────── -->
-<section id="parenting" class="series-dark series">
+<!-- B-USEFUL BE SERIES (separate imprint: no Signal333 or market links in this section) -->
+<section id="parenting" class="series series-family">
   <div class="container">
-    <p class="series-eyebrow">Raising Thinkers</p>
-    <h2 class="series-title">Practical Systems, Not Parenting Theories</h2>
-    <p class="series-desc">Ten books for parents who want structure, not theory. From behaviour and calm to safe exits and the long game — a complete thinking framework for children aged 7 to 13.</p>
+    <p class="series-eyebrow">B-Useful Parenting Systems</p>
+    <h2 class="series-title">The B-Useful Be Series</h2>
+    <p class="series-desc">Five practical books for parents and carers of children aged about 7 to 16. Each one stands on its own, and all five use the same method: Notice, Think it through, Plan, Act, Review. By Garry Short. Published by B-Useful Parenting Systems.</p>
     <div class="book-grid">
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/BU01_Behaviour_and_Calm_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Behaviour and Calm" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Behaviour and Calm</span></div>'">
-        </div>
-        <p class="book-title">Behaviour and Calm</p>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/be-1-smart.jpg" width="600" height="960" loading="lazy" alt="Be Smart"></div>
+        <p class="book-title">Be Smart</p>
         <p class="book-sub">Book 1</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-desc">A practical guide for parents, on helping children think clearly, check what is true, and plan ahead.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/BU02_Routines_and_Daily_Structure_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Routines and Daily Structure" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Routines and Daily Structure</span></div>'">
-        </div>
-        <p class="book-title">Routines and Daily Structure</p>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/be-2-calm.jpg" width="600" height="960" loading="lazy" alt="Be Calm"></div>
+        <p class="book-title">Be Calm</p>
         <p class="book-sub">Book 2</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-desc">A practical guide for parents, on steadier days, calmer behaviour, and children who can run more of their own routine.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover">
-          <img src="covers/web/BU03_Thinking_and_Decision_Making_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Thinking and Decision Making" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Thinking and Decision Making</span></div>'">
-        </div>
-        <p class="book-title">Thinking and Decision Making</p>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/be-3-aware.jpg" width="600" height="960" loading="lazy" alt="Be Aware"></div>
+        <p class="book-title">Be Aware</p>
         <p class="book-sub">Book 3</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-desc">A practical guide for parents, on helping children notice when something feels wrong, and know who to tell.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU04_When_Something_Feels_Wrong_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="When Something Feels Wrong" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>When Something Feels Wrong</span></div>'"></div>
-        <p class="book-title">When Something Feels Wrong</p>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/be-4-connected.jpg" width="600" height="960" loading="lazy" alt="Be Connected"></div>
+        <p class="book-title">Be Connected</p>
         <p class="book-sub">Book 4</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-desc">A practical guide for parents, on helping children choose their friends, handle group pressure, and stay themselves.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU05_Your_Circle_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Your Circle" onerror="this.parentElement.innerHTML='<div class=\'book-cover-placeholder\'><span>Your Circle</span></div>'"></div>
-        <p class="book-title">Your Circle</p>
+      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
+        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+        <div class="book-cover"><img src="covers/web/be-5-ready.jpg" width="600" height="960" loading="lazy" alt="Be Ready"></div>
+        <p class="book-title">Be Ready</p>
         <p class="book-sub">Book 5</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU06_The_Pressure_Test_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Pressure Test"></div>
-        <p class="book-title">The Pressure Test</p>
-        <p class="book-sub">Book 6</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU07_Safe_Exits_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Safe Exits"></div>
-        <p class="book-title">Safe Exits</p>
-        <p class="book-sub">Book 7</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU08_Speaking_Up_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Speaking Up"></div>
-        <p class="book-title">Speaking Up</p>
-        <p class="book-sub">Book 8</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU09_Reading_the_Room_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="Reading the Room"></div>
-        <p class="book-title">Reading the Room</p>
-        <p class="book-sub">Book 9</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
-      </div>
-      <div class="book-card">
-        <div class="book-cover"><img src="covers/web/BU10_The_Long_Game_cover_1600x2400.jpg" width="600" height="900" loading="lazy" alt="The Long Game"></div>
-        <p class="book-title">The Long Game</p>
-        <p class="book-sub">Book 10</p>
-        <a href="https://amazon.com/author/garryshort" target="_blank" class="book-link">Amazon →</a>
+        <p class="book-desc">A practical guide for parents, on helping children read a situation, plan the way out, and act with confidence.</p>
+        <p class="book-price" hidden></p>
+        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
+        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
       </div>
     </div>
-    <div class="series-footer">
-      <a href="https://amazon.com/author/garryshort" target="_blank" class="btn-series btn-series-dark">View on Amazon</a>
-      <a href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" class="btn-series btn-series-dark">View on Apple Books</a>
-      <span class="series-note">B-Useful Parenting Systems · Raising Thinkers Series</span>
-    </div>
+    <p class="family-note">These books offer general information for parents and carers. They are not medical, psychological or legal advice. If a child is in danger, call 999.</p>
   </div>
 </section>
 
 <!-- FOOTER -->
 <div class="pub-footer">
-  <div class="pub-footer-name">Signal333 Publishing</div>
-  <p class="pub-footer-sub">Think clearly. Decide deliberately. Execute with discipline.</p>
+  <div class="pub-footer-name">Signal333 Ventures</div>
+  <p class="pub-footer-sub">Think clearly. Decide deliberately.</p>
   <div class="pub-footer-links">
     <a href="https://alpha333.org/">Alpha333</a>
     <a href="https://oi-ecosystem.github.io/opportunity-intelligence/">Opportunity Intelligence</a>
     <a href="https://oi-ecosystem.github.io/operator-stack/">Operator Stack</a>
-    <a href="https://amazon.com/author/garryshort" target="_blank">Amazon Author Page</a>
-    <a href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank">Access the System</a>
+    <a href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Amazon UK Author Page</a>
+    <a href="https://www.amazon.com/author/garryshort" target="_blank" rel="noopener">Amazon US Author Page</a>
+    <a href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books Author Page</a>
     <a href="/newsletter/">Newsletters</a>
     <a href="/privacy/">Privacy</a>
     <a href="/terms/">Terms</a>
   </div>
 </div>
 
+<script>
+/* Per-book store links and prices. Fill data-amazon-uk / data-apple / data-price on a card and it takes over from the author page. */
+document.querySelectorAll('.book-card').forEach(function(c){
+  var uk=c.dataset.amazonUk, ap=c.dataset.apple, pr=c.dataset.price;
+  if(uk) c.querySelector('.btn-buy').href=uk;
+  if(ap) c.querySelector('.link-apple').href=ap;
+  if(pr){var p=c.querySelector('.book-price');p.textContent=pr;p.hidden=false;}
+});
+</script>
 <script data-goatcounter="https://oi-relay.psiisp.workers.dev/e" async src="/assets/site.js"></script>
 </body>
 </html>
