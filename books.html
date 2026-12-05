@@ -241,27 +241,25 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   <div class="container">
     <p class="series-eyebrow">Signal333 Ventures</p>
     <h2 class="series-title">AI Books One and Two</h2>
-    <p class="series-desc">Two books on using AI with clear judgement. By Garry Short. Published by Signal333 Ventures.</p>
+    <p class="series-desc">Two books on using AI with clear judgement. By Garry Short. Published by Signal333 Ventures. Available on Apple Books.</p>
     <div class="book-grid single-grid">
-      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
-        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+      <div class="book-card" data-store="apple" data-apple="" data-price="">
+        <!-- Sold on Apple Books only (not on Amazon). Fill data-apple with this book's Apple link and data-price with the price. Empty = Apple author page / no price shown. -->
         <div class="book-cover"><img src="covers/web/ai-book1-human-strategy-in-the-age-of-ai.jpg" width="600" height="900" loading="lazy" alt="Human Strategy in the Age of AI"></div>
         <p class="book-title">Human Strategy in the Age of AI</p>
         <p class="book-sub">Book One</p>
         <p class="book-desc">How to use AI to think more clearly, ask better questions and make stronger decisions, without handing over your judgement.</p>
         <p class="book-price" hidden></p>
-        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
-        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+        <a class="btn-buy" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Buy on Apple Books</a>
       </div>
-      <div class="book-card" data-amazon-uk="" data-amazon-us="" data-apple="" data-price="">
-        <!-- Links to fill in after re-upload: data-amazon-uk, data-amazon-us, data-apple. Price: data-price (e.g. £9.99). Empty = author page / no price shown. -->
+      <div class="book-card" data-store="apple" data-apple="" data-price="">
+        <!-- Sold on Apple Books only (not on Amazon). Fill data-apple with this book's Apple link and data-price with the price. Empty = Apple author page / no price shown. -->
         <div class="book-cover"><img src="covers/web/ai-book2-the-ai-operator.jpg" width="600" height="900" loading="lazy" alt="The AI Operator"></div>
         <p class="book-title">The AI Operator</p>
         <p class="book-sub">Book Two</p>
         <p class="book-desc">How to use AI as a practical instrument in real work, from the first idea through to something that holds up in use.</p>
         <p class="book-price" hidden></p>
-        <a class="btn-buy" href="https://www.amazon.co.uk/author/garryshort" target="_blank" rel="noopener">Buy on Amazon</a>
-        <a class="link-apple" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Apple Books</a>
+        <a class="btn-buy" href="https://books.apple.com/us/author/garry-short/id1492874228" target="_blank" rel="noopener">Buy on Apple Books</a>
       </div>
     </div>
   </div>
@@ -371,8 +369,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 /* Per-book store links and prices. Fill data-amazon-uk / data-apple / data-price on a card and it takes over from the author page. */
 document.querySelectorAll('.book-card').forEach(function(c){
   var uk=c.dataset.amazonUk, ap=c.dataset.apple, pr=c.dataset.price;
-  if(uk) c.querySelector('.btn-buy').href=uk;
-  if(ap) c.querySelector('.link-apple').href=ap;
+  var btn=c.querySelector('.btn-buy'), al=c.querySelector('.link-apple');
+  if(c.dataset.store==='apple'){ if(ap) btn.href=ap; }
+  else { if(uk) btn.href=uk; if(ap&&al) al.href=ap; }
   if(pr){var p=c.querySelector('.book-price');p.textContent=pr;p.hidden=false;}
 });
 </script>
