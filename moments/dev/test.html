@@ -1,0 +1,14 @@
+<!doctype html><html><body><script type="module">
+import { computeFit } from "../fit/core.js";
+import { renderFromSeed } from "../fit/render.js";
+window.renderCase = async (c, scale = 1) => {
+  const f = await computeFit(c.person, c.text, c.type, c.date, c.scores);
+  const t0 = performance.now();
+  const r = await renderFromSeed({ mtype: c.type, date: f.date, q: f.quantised, master: f.master_seed, words: c.type === "custom" ? c.text : null, feat: f.features, scale });
+  const ms = performance.now() - t0;
+  const blob = await r.canvas.convertToBlob({ type: "image/png" });
+  const buf = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  return { code: r.code, palette: r.palette, mirrored: r.mirrored, hidden: r.hidden, ms, png: btoa(s) };
+};
+window.ready = true;
+</script></body></html>
