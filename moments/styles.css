@@ -154,3 +154,8 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 .keep-btns .btn{text-align:center}
 .later{padding:22px;max-width:560px;margin:26px auto 0;display:grid;gap:10px}
 .later input[type=file]{font:inherit;font-size:14px}
+.gift-link{display:grid;gap:8px;margin:8px 0 4px}
+.gift-link input{font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+#rcv-img{width:100%;border-radius:8px;margin:10px 0}
+.received-note{font-family:Georgia,serif;font-style:italic;font-size:1.25rem;color:var(--navy)}
+[hidden]{display:none !important}

@@ -5,7 +5,7 @@ import { suggestScores } from "./fit/scores.js";
 
 const $ = s => document.querySelector(s);
 // The order bridge (Cloudflare Worker). It receives only the finished picture and its print reference.
-const ORDER_API = "https://tandinsky-orders.psiisp.workers.dev";
+const ORDER_API = "https://lis-orders.psiisp.workers.dev";   // its own worker; TA_ndinsky's is separate
 const LIVE = /(^|\.)alpha333\.org$/.test(location.hostname);
 const FULL_SCALE = 3;   // 4800 x 2700: fits every phone's canvas limit; about 290 dpi at A3
 let last = null;        // the inputs of the picture on screen, kept in this page only
@@ -86,10 +86,12 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: FULL_SCALE });
     const blob = await toJpeg(big.canvas);
     // keep what the reveal card needs in this tab only; it never leaves the device
-    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel })); } catch (e) {}
+    // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
+    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85) })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
-    if (gift) { params.gift = "1"; params.note = $("#gift-note").value.trim(); }
+    if (gift) params.gift = "1";
+    if (product === "gift") params.note = $("#gift-note").value.trim();
     await checkout(product, blob, params);
   } catch (err) { note(err.message); document.querySelectorAll("[data-buy]").forEach(x => x.disabled = false); }
 }));
@@ -102,23 +104,55 @@ async function afterCheckout(session) {
     const p = await (await fetch(`${ORDER_API}/lis/paid?session=${encodeURIComponent(session)}`)).json();
     if (!p.code) throw new Error(p.error || "We could not find this order.");
     $("#keep-code").textContent = p.code;
+    let rv = null; try { rv = JSON.parse(sessionStorage.getItem("lis-reveal") || "null"); } catch (e) {}
+    const card = async () => { if (rv && rv.code === p.code && rv.small) { const im = new Image(); im.src = rv.small; await im.decode(); link("#dl-reveal", await revealCard(im, rv), `life-in-shapes-${p.code}-fingerprint-card.jpg`); } };
+    if (p.gift) {   // the buyer keeps the fingerprint; the picture goes to them
+      $("#keep-title").textContent = "Your gift is ready";
+      $("#keep-text").textContent = p.product === "gift"
+        ? "Send them the private link below. Keep your fingerprint card: it has your words on it, to show them once they've guessed."
+        : "Your print is being made and will be posted to them. Keep your fingerprint card: it has your words on it, to show them once they've guessed.";
+      if (p.product === "gift") {
+        const url = `${location.origin}${location.pathname}?gift=${encodeURIComponent(session)}`;
+        $("#gift-link").value = url; $("#gift-link-box").hidden = false;
+        $("#gift-copy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("#gift-copy").textContent = "Copied"; } catch (e) { $("#gift-link").select(); } };
+        if (navigator.share) { $("#gift-share").hidden = false; $("#gift-share").onclick = () => navigator.share({ title: "A moment for you", text: "Remember this? Guess the moment.", url }).catch(() => {}); }
+      }
+      await card();
+      $("#keep-status").textContent = (rv && rv.code === p.code) ? "Your words never left this device." : "Open this page on the device you bought on to make your fingerprint card.";
+      return;
+    }
     $("#keep-text").textContent = p.product === "download"
       ? "Your picture is ready. Download it full size and as a phone wallpaper. Keep the full-size file: upload it here whenever you like to order a print."
-      : (p.gift ? "Your gift print is being made and will be posted to them. Here is your own copy of the picture, and your reveal card for when they have guessed."
-                : "Your print is being made and will be posted to you. Here is your own copy of the picture too.");
-    let blob = null;
-    for (let i = 0; i < 6 && !blob; i++) {
-      const r = await fetch(`${ORDER_API}/lis/download?session=${encodeURIComponent(session)}`);
-      if (r.ok) blob = await r.blob(); else await new Promise(res => setTimeout(res, 3000));
-    }
-    if (!blob) throw new Error("Your picture is still being prepared. Refresh this page in a minute.");
+      : "Your print is being made and will be posted to you. Here is your own copy of the picture too.";
+    const blob = await fetchPicture(`${ORDER_API}/lis/download?session=${encodeURIComponent(session)}`);
     const img = await createImageBitmap(blob);
     link("#dl-full", blob, `life-in-shapes-${p.code}.jpg`);
     link("#dl-wall", await wallpaper(img), `life-in-shapes-${p.code}-wallpaper.jpg`);
-    let rv = null; try { rv = JSON.parse(sessionStorage.getItem("lis-reveal") || "null"); } catch (e) {}
-    if (rv && rv.code === p.code && rv.words) link("#dl-reveal", await revealCard(img, rv), `life-in-shapes-${p.code}-reveal.jpg`);
-    $("#keep-status").textContent = "Downloads are available from this page for 90 days. Bookmark it if you like.";
+    await card();
+    $("#keep-status").textContent = `You can download again from this page for ${p.keepDays} days. After that the picture is deleted, so keep your copy.`;
   } catch (err) { $("#keep-status").textContent = err.message; }
+}
+async function fetchPicture(u) {
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch(u); if (r.ok) return r.blob();
+    if (r.status !== 409) { const e = await r.json().catch(() => ({})); throw new Error(e.error || "We could not open this picture."); }
+    await new Promise(res => setTimeout(res, 3000));
+  }
+  throw new Error("The picture is still being prepared. Refresh this page in a minute.");
+}
+async function openGift(session) {   // the recipient's view
+  const sec = $("#received"); sec.hidden = false; sec.scrollIntoView({ block: "start" });
+  try {
+    const g = await (await fetch(`${ORDER_API}/lis/gift-info?session=${encodeURIComponent(session)}`)).json();
+    if (!g.code) throw new Error(g.error || "We could not find this gift.");
+    $("#rcv-code").textContent = g.code; $("#rcv-note").textContent = g.note ? `“${g.note}”` : "";
+    const blob = await fetchPicture(`${ORDER_API}/lis/gift?session=${encodeURIComponent(session)}`);
+    const img = await createImageBitmap(blob);
+    $("#rcv-img").src = URL.createObjectURL(blob); $("#rcv-img").hidden = false;
+    link("#rcv-full", blob, `life-in-shapes-${g.code}.jpg`);
+    link("#rcv-wall", await wallpaper(img), `life-in-shapes-${g.code}-wallpaper.jpg`);
+    $("#rcv-status").textContent = "Keep your copy: this link stops working after 30 days, and the picture is then deleted.";
+  } catch (err) { $("#rcv-status").textContent = err.message; }
 }
 function link(sel, blob, name) { const a = $(sel); a.href = URL.createObjectURL(blob); a.download = name; a.hidden = false; }
 function canvasOf(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -128,13 +162,16 @@ async function wallpaper(img) {   // a portrait phone wallpaper cut from the mid
   const sh = img.height * 0.86, sw = sh * W / H, sx = (img.width - sw) / 2, sy = img.height * 0.035;
   g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H); return blobOf(c);
 }
-async function revealCard(img, rv) {   // the picture with the buyer's words underneath, made here and never sent
-  const W = 1600, pic = Math.round(W * img.height / img.width), H = pic + 360, c = canvasOf(W, H), g = c.getContext("2d");
+async function revealCard(img, rv) {   // the fingerprint card: the picture with the buyer's words underneath, made here and never sent
+  const W = 1600, pic = Math.round(W * img.height / img.width), m = canvasOf(1, 1).getContext("2d");
+  m.font = "italic 40px Georgia, serif";
+  const lines = []; let line = "";
+  for (const w of `“${rv.words}”`.split(" ")) { const t = line ? line + " " + w : w; if (m.measureText(t).width > W - 160 && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  const H = pic + 60 + lines.length * 54 + 90, c = canvasOf(W, H), g = c.getContext("2d");
   g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, pic);
   g.fillStyle = "#14213d"; g.font = "italic 40px Georgia, serif"; g.textBaseline = "top";
-  const words = `“${rv.words}”`.split(" "); let line = "", y = pic + 50;
-  for (const w of words) { const t = line ? line + " " + w : w; if (g.measureText(t).width > W - 160) { g.fillText(line, 80, y); y += 54; line = w; } else line = t; }
-  if (line) g.fillText(line, 80, y);
+  lines.forEach((l, i) => g.fillText(l, 80, pic + 50 + i * 54));
   g.font = "22px Georgia, serif"; g.fillStyle = "#b8913b"; g.fillText(`Life in Shapes · ${rv.code} · Made at alpha333.org`, 80, H - 60);
   return blobOf(c);
 }
@@ -170,6 +207,8 @@ document.querySelectorAll("[data-later]").forEach(b => b.addEventListener("click
 }));
 const paidSession = new URLSearchParams(location.search).get("paid");
 if (paidSession) afterCheckout(paidSession);
+const giftSession = new URLSearchParams(location.search).get("gift");
+if (giftSession) openGift(giftSession);
 
 // full screen view of the picture (seeing it is free; the file itself is what is bought)
 $("#full").addEventListener("click", async () => {

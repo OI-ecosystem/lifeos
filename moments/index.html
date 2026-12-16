@@ -108,13 +108,14 @@
           </div>
           <button class="btn btn-quiet" type="button" id="gift-open">Give it as a gift</button>
           <div id="gift-panel" class="gift-panel" hidden>
-            <p class="small">We post the print to them. Add a short note if you like (it goes with the order, never your words about the moment).</p>
-            <label class="field">Note for them (optional)<input id="gift-note" maxlength="200" value="One moment with you. Can you guess which?"></label>
+            <p class="small">They get the picture. You keep its fingerprint. Only the two of you know what it means.</p>
+            <label class="field">A line for them (optional, shown with a digital gift)<input id="gift-note" maxlength="200" value="Remember this? Guess the moment."></label>
             <div class="buy-row">
-              <button class="btn" type="button" data-buy="a3" data-gift="1">Send A3 · £39</button>
-              <button class="btn" type="button" data-buy="a2" data-gift="1">Send A2 · £79</button>
+              <button class="btn btn-gold" type="button" data-buy="gift">Send it digitally · £4.50</button>
+              <button class="btn" type="button" data-buy="a3" data-gift="1">Post them an A3 · £39</button>
+              <button class="btn" type="button" data-buy="a2" data-gift="1">Post them an A2 · £79</button>
             </div>
-            <p class="small">Or keep it for £4.50 and send them the file yourself.</p>
+            <p class="small">Digital: you get a private link to send them. Print: posted to their address.</p>
           </div>
           <p class="small" id="buy-note" hidden></p>
         </div>
@@ -132,12 +133,37 @@
       <h2 id="keep-title">Your moment is yours</h2>
       <p id="keep-text"></p>
       <p class="code-line">Fingerprint code<br><strong id="keep-code"></strong></p>
+      <div class="gift-link" id="gift-link-box" hidden>
+        <p class="small">Send them this private link (WhatsApp, text, email, a card). It opens their picture for 30 days.</p>
+        <input id="gift-link" readonly>
+        <div class="buy-row"><button class="btn" type="button" id="gift-copy">Copy link</button><button class="btn btn-quiet" type="button" id="gift-share" hidden>Share…</button></div>
+      </div>
       <div class="buy-row keep-btns">
         <a class="btn btn-gold" id="dl-full" href="#" download hidden>Download full size</a>
         <a class="btn" id="dl-wall" href="#" download hidden>Download phone wallpaper</a>
-        <a class="btn btn-quiet" id="dl-reveal" href="#" download hidden>Download your reveal card</a>
+        <a class="btn btn-quiet" id="dl-reveal" href="#" download hidden>Download your fingerprint card</a>
       </div>
       <p class="small" id="keep-status">Preparing your picture…</p>
+    </div>
+  </div>
+</section>
+
+<!-- A GIFT, OPENED BY ITS RECIPIENT -->
+<section class="keep" id="received" hidden>
+  <div class="wrap">
+    <div class="card keep-card">
+      <span class="label">A moment for you</span>
+      <h2>Someone has given you a moment.</h2>
+      <p class="received-note" id="rcv-note"></p>
+      <img id="rcv-img" alt="Your Life in Shapes picture" hidden>
+      <p>It's a moment you shared, turned into shapes. Can you guess which one? Tell them, and they'll show you the words behind it.</p>
+      <p class="code-line">Fingerprint code<br><strong id="rcv-code"></strong></p>
+      <div class="buy-row keep-btns">
+        <a class="btn btn-gold" id="rcv-full" href="#" download hidden>Download full size</a>
+        <a class="btn" id="rcv-wall" href="#" download hidden>Download phone wallpaper</a>
+      </div>
+      <p class="small" id="rcv-status">Opening your picture…</p>
+      <p><a class="btn btn-quiet" href="#make">Make one for someone</a></p>
     </div>
   </div>
 </section>
@@ -213,10 +239,11 @@
       <span class="label">Give it</span>
       <h2>Give someone a moment, not a photo.</h2>
       <p>Describe your favourite moment with them, and we'll send them the picture. Can they guess which moment it is?</p>
+      <p><strong>They get the picture. You keep the fingerprint.</strong> A shared moment kept as a shape, with a code only the two of you know the meaning of. A photo shows what it looked like. This keeps what it meant.</p>
       <ul class="ticks">
-        <li>The print goes to their door, with a short note if you want one.</li>
-        <li>You keep your own copy of the picture.</li>
-        <li>You get a reveal card, the picture with your words underneath, to show them once they've guessed.</li>
+        <li>Send it digitally for £4.50: a private link that opens their picture.</li>
+        <li>Or post them a print, A3 or A2.</li>
+        <li>You get a fingerprint card, the picture with your words underneath, to show them once they've guessed.</li>
         <li>Your words never leave your device.</li>
       </ul>
     </div>
