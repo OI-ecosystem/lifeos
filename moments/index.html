@@ -106,12 +106,39 @@
             <button class="btn" type="button" data-buy="a3">Print A3 · £39</button>
             <button class="btn" type="button" data-buy="a2">Print A2 · £79</button>
           </div>
-          <button class="btn btn-quiet" type="button" data-buy="gift">Give it as a gift</button>
-          <p class="small" id="buy-note" hidden>Checkout opens when Life in Shapes launches. Join the list at the bottom of the page to hear first.</p>
+          <button class="btn btn-quiet" type="button" id="gift-open">Give it as a gift</button>
+          <div id="gift-panel" class="gift-panel" hidden>
+            <p class="small">We post the print to them. Add a short note if you like (it goes with the order, never your words about the moment).</p>
+            <label class="field">Note for them (optional)<input id="gift-note" maxlength="200" value="One moment with you. Can you guess which?"></label>
+            <div class="buy-row">
+              <button class="btn" type="button" data-buy="a3" data-gift="1">Send A3 · £39</button>
+              <button class="btn" type="button" data-buy="a2" data-gift="1">Send A2 · £79</button>
+            </div>
+            <p class="small">Or keep it for £4.50 and send them the file yourself.</p>
+          </div>
+          <p class="small" id="buy-note" hidden></p>
         </div>
       </div>
     </div>
     <p id="working" class="working" hidden>Calculating your picture…</p>
+  </div>
+</section>
+
+<!-- THANK YOU (after checkout) -->
+<section class="keep" id="keep" hidden>
+  <div class="wrap">
+    <div class="card keep-card">
+      <span class="label">Thank you</span>
+      <h2 id="keep-title">Your moment is yours</h2>
+      <p id="keep-text"></p>
+      <p class="code-line">Fingerprint code<br><strong id="keep-code"></strong></p>
+      <div class="buy-row keep-btns">
+        <a class="btn btn-gold" id="dl-full" href="#" download hidden>Download full size</a>
+        <a class="btn" id="dl-wall" href="#" download hidden>Download phone wallpaper</a>
+        <a class="btn btn-quiet" id="dl-reveal" href="#" download hidden>Download your reveal card</a>
+      </div>
+      <p class="small" id="keep-status">Preparing your picture…</p>
+    </div>
   </div>
 </section>
 
@@ -165,6 +192,16 @@
       <div class="step card"><h3>Print it</h3><p class="price">A3 £39 · A2 £79</p><p>Giclée print on 250gsm museum-quality archival matte paper, with a white border. Frame not included. Printed and delivered to your door.</p></div>
     </div>
     <p class="center"><strong>Download today, print any time.</strong> Downloaded your picture? You can order a print of it whenever you like.</p>
+    <div class="card later" id="later">
+      <h3>Print a picture you downloaded</h3>
+      <p class="small">Choose the full-size file exactly as you downloaded it. We read its fingerprint from the mark in the corner.</p>
+      <input type="file" id="later-file" accept="image/jpeg">
+      <p class="small" id="later-status"></p>
+      <div class="buy-row" id="later-btns" hidden>
+        <button class="btn" type="button" data-later="a3">Print A3 · £39</button>
+        <button class="btn" type="button" data-later="a2">Print A2 · £79</button>
+      </div>
+    </div>
   </div>
 </section>
 

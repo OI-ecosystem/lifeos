@@ -147,3 +147,10 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 .kit-fallback .btn{margin-bottom:8px}
 #find-mark,#full{font-size:14px;padding:10px 12px}
 .pic-wrap:fullscreen .reveal,.pic-wrap.big .reveal{display:none}
+.gift-panel{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.keep{background:var(--paper)}
+.keep-card{padding:28px;max-width:760px}
+.keep-btns{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:16px 0}
+.keep-btns .btn{text-align:center}
+.later{padding:22px;max-width:560px;margin:26px auto 0;display:grid;gap:10px}
+.later input[type=file]{font:inherit;font-size:14px}
