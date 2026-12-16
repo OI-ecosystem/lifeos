@@ -78,6 +78,9 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
   if (!last) return;
   if (!LIVE) { note("Checkout opens when Life in Shapes launches. Join the list at the bottom of the page to hear first."); return; }
   const product = b.dataset.buy, gift = b.dataset.gift === "1";
+  // Digital items start at once, so the buyer agrees first with the tick box next to the button.
+  const box = product === "download" ? $("#consent-download") : product === "gift" ? $("#consent-gift") : null;
+  if (box && !box.checked) { note("Please tick the box above the button to agree first."); box.focus(); return; }
   document.querySelectorAll("[data-buy]").forEach(x => x.disabled = true);
   try {
     note("Making your full-size picture. This can take a little while on a phone…");
@@ -92,6 +95,7 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     const params = { ref: f.print_reference };
     if (gift) params.gift = "1";
     if (product === "gift") params.note = $("#gift-note").value.trim();
+    if (box) params.consent = "1";
     await checkout(product, blob, params);
   } catch (err) { note(err.message); document.querySelectorAll("[data-buy]").forEach(x => x.disabled = false); }
 }));

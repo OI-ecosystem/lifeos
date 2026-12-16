@@ -159,3 +159,5 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 #rcv-img{width:100%;border-radius:8px;margin:10px 0}
 .received-note{font-family:Georgia,serif;font-style:italic;font-size:1.25rem;color:var(--navy)}
 [hidden]{display:none !important}
+.consent{display:flex;gap:8px;align-items:flex-start;line-height:1.4;cursor:pointer}
+.consent input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--gold)}
