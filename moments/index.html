@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life in Shapes · Fingerprint a moment in time</title>
+<meta name="description" content="Describe one moment from your life in your own words, and get a picture that is its fingerprint: calculated from your words, your day and you. A sister line to TA_ndinsky.">
+<meta property="og:title" content="Life in Shapes · Fingerprint a moment in time">
+<meta property="og:description" content="A photo shows where you were. This shows what it meant.">
+<meta property="og:image" content="https://alpha333.org/moments/media/poster.jpg">
+<link rel="icon" href="media/logo.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top" aria-label="Life in Shapes"><img src="media/logo.svg" alt="Life in Shapes"></a>
+    <nav>
+      <a href="#make">Make yours</a>
+      <a href="#uses">Ways to use it</a>
+      <a href="#how">How it works</a>
+      <a href="#prices">Prices</a>
+      <a href="#gift">Give it</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <img class="banner" src="media/banner.svg" alt="Life in Shapes">
+    <h1>Fingerprint a moment in time.</h1>
+    <p class="lead">Describe one moment from your life, in your own words, and get a picture that is its fingerprint: calculated from your words, your day and you.</p>
+    <a class="btn btn-gold" href="#make">Make your picture</a>
+    <figure class="hero-pic">
+      <img src="examples/05-wedding.jpg" alt="An example picture: two linked rings for a wedding day in the rain">
+      <figcaption>Example moment: <em>"Our wedding day in the rain, and nobody cared because everyone was dancing."</em></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- MAKE -->
+<section class="make" id="make">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Make your picture</span><h2>Describe one moment</h2>
+      <p>Seeing your picture is free. Nothing you type leaves this page.</p></div>
+
+    <form id="moment-form" class="card form" autocomplete="off">
+      <fieldset>
+        <legend>What kind of moment?</legend>
+        <div class="chips" id="kinds">
+          <label><input type="radio" name="kind" value="custom" data-hint="Our first date, the café by the river…"><span>A new relationship</span></label>
+          <label><input type="radio" name="kind" value="holiday" data-hint="Our first morning in Lisbon, the whole bay below us…"><span>A holiday</span></label>
+          <label><input type="radio" name="kind" value="wedding" checked data-hint="Our wedding day in the rain, and nobody cared…"><span>A wedding</span></label>
+          <label><input type="radio" name="kind" value="anniversary" data-hint="Twenty five years married, back at the bench where he proposed…"><span>An anniversary</span></label>
+          <label><input type="radio" name="kind" value="milestone" data-hint="Dad turned seventy, the whole family in his garden…"><span>A birthday</span></label>
+          <label><input type="radio" name="kind" value="new_baby" data-hint="She was born just after dawn and the room went quiet…"><span>A new baby</span></label>
+          <label><input type="radio" name="kind" value="loss" data-hint="The day we said goodbye to Grandad. His chair by the window…"><span>Remembering someone</span></label>
+        </div>
+        <details class="more-kinds"><summary>More kinds of moment</summary>
+          <div class="chips">
+            <label><input type="radio" name="kind" value="new_job" data-hint="First day in the new job, a desk by the window…"><span>A new job</span></label>
+            <label><input type="radio" name="kind" value="moving_home" data-hint="We collected the keys at noon and the empty rooms were full of light…"><span>Moving home</span></label>
+            <label><input type="radio" name="kind" value="graduation" data-hint="Three years of deadlines, then we threw our caps into the sky…"><span>A graduation</span></label>
+            <label><input type="radio" name="kind" value="reconciliation" data-hint="Coffee after a year of silence, and by the end we were laughing…"><span>Making up</span></label>
+            <label><input type="radio" name="kind" value="custom" data-hint="Tea, rain on the window, and nowhere to be…"><span>Your own moment</span></label>
+          </div>
+          <p class="small">A harder moment, if that is the one you want to keep:</p>
+          <div class="chips"><label><input type="radio" name="kind" value="argument" data-hint="A row about moving north. We both said things we did not mean…"><span>An argument</span></label></div>
+        </details>
+      </fieldset>
+
+      <label class="field">What happened?
+        <textarea id="words" rows="3" maxlength="400" required placeholder="Our wedding day in the rain, and nobody cared…"></textarea>
+        <span class="small">Write it in your own words. Every word counts: rain, the sea, a garden, a number of years. Anything you want kept in the picture, write it in.</span>
+      </label>
+
+      <div class="row2">
+        <label class="field">Your name<input id="name" required maxlength="80" placeholder="Your name"></label>
+        <label class="field">Your date of birth<input id="dob" type="date" required></label>
+      </div>
+      <p class="small">Your name and date of birth make the picture yours alone. They stay in this browser and are never sent anywhere.</p>
+
+      <details class="fine"><summary>Fine-tune your picture (optional)</summary>
+        <p class="small">We suggest how the moment felt from the kind of moment and a few of your words. Move any slider to make it yours.</p>
+        <div id="sliders"></div>
+      </details>
+
+      <button class="btn btn-gold" type="submit" id="make-btn">Make this picture</button>
+    </form>
+
+    <div id="result" class="result" hidden>
+      <div class="pic-wrap"><canvas id="pic" aria-label="Your picture"></canvas><canvas id="reveal" class="reveal" aria-hidden="true"></canvas></div>
+      <div class="result-side card">
+        <p class="code-line">Fingerprint code<br><strong id="code"></strong></p>
+        <p class="today"><strong>Your moment in time lasts for today.</strong> Tomorrow the same words make a different picture, so keep this one before midnight.</p>
+        <button class="btn btn-quiet" type="button" id="find-mark">Find the hidden mark</button>
+        <div class="buy">
+          <button class="btn btn-gold" type="button" data-buy="download">Keep it · £4.50</button>
+          <p class="small">Download it today, full size, with a phone wallpaper version included. It's also your record of this moment: upload it here whenever you like and we'll print it for you.</p>
+          <div class="buy-row">
+            <button class="btn" type="button" data-buy="a3">Print A3 · £39</button>
+            <button class="btn" type="button" data-buy="a2">Print A2 · £79</button>
+          </div>
+          <button class="btn btn-quiet" type="button" data-buy="gift">Give it as a gift</button>
+          <p class="small" id="buy-note" hidden>Checkout opens when Life in Shapes launches. Join the list at the bottom of the page to hear first.</p>
+        </div>
+      </div>
+    </div>
+    <p id="working" class="working" hidden>Calculating your picture…</p>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="film">
+  <div class="wrap">
+    <video src="media/life-in-shapes.mp4" poster="media/poster.jpg" muted playsinline loop autoplay preload="metadata"></video>
+  </div>
+</section>
+
+<!-- USES -->
+<section class="uses" id="uses">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Ways to use it</span><h2>One moment. As many uses as life has.</h2>
+      <p>A photo shows where you were. This shows what it meant.</p></div>
+    <div class="use-grid">
+      <article class="use"><img src="examples/12-custom-tea-rain-window.jpg" alt="" ><h3>For yourself</h3><p>Keep a moment you never want to lose, on your wall, or as your phone wallpaper and lock screen.</p><p class="eg">"Tea, rain on the window, and nowhere to be."</p></article>
+      <article class="use"><img src="examples/04-anniversary.jpg" alt="" ><h3>For the two of you</h3><p>The day you met, a new relationship, your wedding, an anniversary, Valentine's Day.</p><p class="eg">"Twenty five years married": twenty five rings.</p></article>
+      <article class="use"><img src="examples/06-new-baby.jpg" alt="" ><h3>For your family</h3><p>A new baby, a first home, a milestone birthday, Mother's Day and Father's Day.</p><p class="eg">"She was born just after dawn, and the room went quiet."</p></article>
+      <article class="use"><img src="examples/03-holiday.jpg" alt="" ><h3>Holidays</h3><p>A place and a day you want to keep, the way it felt rather than the way it looked.</p><p class="eg">"Our first morning in Lisbon, the whole bay below us."</p></article>
+      <article class="use"><img src="examples/07-loss.jpg" alt="" ><h3>To remember someone</h3><p>Your memories of someone who has gone, kept quietly in the picture.</p><p class="eg">"His chair by the window is still empty."</p></article>
+      <article class="use"><img src="examples/08-new-job.jpg" alt="" ><h3>For the steps forward</h3><p>A new job, a graduation, a first home, the day you finally said what you needed to say.</p><p class="eg">"A desk by the window, and a team that clapped."</p></article>
+      <article class="use use-wide"><img src="examples/19-anniversary-ten-sea.jpg" alt="" ><div><h3>As a gift: guess the moment</h3><p>Describe your favourite moment with someone. We send them the picture, and they have to guess which moment it is. Only the two of you will ever know.</p><a class="link" href="#gift">How gifting works →</a></div></article>
+    </div>
+    <p class="coming">Coming soon: moment cards for birthdays, thank-yous and Christmas.</p>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">How it works</span><h2>Calculated from your words</h2></div>
+    <ol class="points">
+      <li><h3>It reflects you</h3><p>The picture comes from who you are, the day you make it, and every word you write. Anything particular you want kept, you write into the description.</p></li>
+      <li><h3>Your fingerprint is kept in it forever</h3><p>Every picture carries its own fingerprint code, a small black-and-white Moment Mark in the corner, and the same mark hidden somewhere in the art.</p></li>
+      <li><h3>It is yours alone</h3><p>Nobody draws it by hand. It is calculated, and no one else will ever have exactly the same picture.</p></li>
+      <li><h3>Same words, same day, same picture</h3><p>Change one word, the day or the person, and the picture changes. Tomorrow, the same words make a different picture.</p></li>
+      <li><h3>You can see your moment in it</h3><p>Each picture is an abstract shape built around what you described: two linked rings for a wedding, a nest for a new baby, rings of years for an anniversary, an empty place for someone you have lost.</p></li>
+    </ol>
+    <p class="details">It picks up details from your words too: rain, snow, the sea, a garden, stars, music. It notices the season and the light, dawn or evening. And a number becomes a count: twenty five years married gives twenty five rings.</p>
+  </div>
+</section>
+
+<!-- PRICES -->
+<section class="prices" id="prices">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Prices</span><h2>See it free. Keep it for £4.50.</h2></div>
+    <div class="ladder">
+      <div class="step card"><h3>See it</h3><p class="price">Free</p><p>Describe your moment and see your picture at once.</p></div>
+      <div class="step card step-main"><h3>Keep it</h3><p class="price">£4.50</p><p>Download it full size today, with a phone wallpaper version included. It's also your record of the moment.</p></div>
+      <div class="step card"><h3>Print it</h3><p class="price">A3 £39 · A2 £79</p><p>Giclée print on 250gsm museum-quality archival matte paper, with a white border. Frame not included. Printed and delivered to your door.</p></div>
+    </div>
+    <p class="center"><strong>Download today, print any time.</strong> Downloaded your picture? You can order a print of it whenever you like.</p>
+  </div>
+</section>
+
+<!-- GIFT -->
+<section class="gift" id="gift">
+  <div class="wrap gift-in">
+    <img src="examples/17-wedding-snow-music.jpg" alt="" >
+    <div>
+      <span class="label">Give it</span>
+      <h2>Give someone a moment, not a photo.</h2>
+      <p>Describe your favourite moment with them, and we'll send them the picture. Can they guess which moment it is?</p>
+      <ul class="ticks">
+        <li>The print goes to their door, with a short note if you want one.</li>
+        <li>You keep your own copy of the picture.</li>
+        <li>You get a reveal card, the picture with your words underneath, to show them once they've guessed.</li>
+        <li>Your words never leave your device.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGIN + PRIVACY -->
+<section class="origin">
+  <div class="wrap two">
+    <div>
+      <span class="label">Where it came from</span>
+      <h2>A trader's eye for shape</h2>
+      <p>FIT (Fingerprinting Indicative Technology) came from a stock market trader who stumbled into this through a lifetime of pattern recognition.</p>
+      <p>Life in Shapes is a sister line to <a href="/art">TA_ndinsky</a>, art made from the patterns traders trade. Life in Shapes turns that eye for shape onto a moment of your own life.</p>
+    </div>
+    <div>
+      <span class="label">Your privacy</span>
+      <h2>Your words stay with you</h2>
+      <p>Your name, date of birth and words stay in your browser. They are never sent, stored or seen by anyone.</p>
+      <p>A payment carries only your picture's code and the order details.</p>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join" id="join">
+  <div class="wrap join-in">
+    <div>
+      <span class="label">Stay in touch</span>
+      <h2>Join the list</h2>
+      <p>Be first to hear about new ways to keep your moments.</p>
+    </div>
+    <div class="kit"><script async data-uid="ba092d6047" src="https://alpha333.kit.com/ba092d6047/index.js"></script></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="media/logo.svg" alt="Life in Shapes" class="foot-logo">
+    <p>Part of <a href="/">ALPHA333</a> · <a href="/art">TA_ndinsky</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:help@alpha333.org">help@alpha333.org</a></p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
