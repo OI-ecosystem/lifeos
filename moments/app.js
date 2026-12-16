@@ -61,4 +61,14 @@ function drawReveal(h, w, ht) {
 $("#find-mark").addEventListener("click", () => { const c = $("#reveal"); c.classList.toggle("on"); $("#find-mark").textContent = c.classList.contains("on") ? "Hide the hidden mark" : "Find the hidden mark"; });
 document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => { $("#buy-note").hidden = false; }));
 
+// full screen view of the picture (seeing it is free; the file itself is what is bought)
+$("#full").addEventListener("click", async () => {
+  const w = $(".pic-wrap");
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await (w.requestFullscreen || w.webkitRequestFullscreen).call(w); }
+  catch (e) { w.classList.toggle("big"); }
+});
+$(".pic-wrap").addEventListener("click", e => { const w = e.currentTarget; if (w.classList.contains("big")) w.classList.remove("big"); });
+// if the Kit form cannot load (blocked or offline), show a plain link to the sign-up page instead of a blank space
+setTimeout(() => { const k = document.querySelector(".kit"); if (k && !k.querySelector("form")) k.querySelector(".kit-fallback").hidden = false; }, 4000);
+
 buildSliders();

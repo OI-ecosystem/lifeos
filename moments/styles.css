@@ -140,3 +140,10 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 .foot{padding:36px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .foot-logo{height:24px;width:auto}
+.pic-wrap:fullscreen{background:#111;display:flex;align-items:center;justify-content:center}
+.pic-wrap:fullscreen canvas{width:auto;height:auto;max-width:100vw;max-height:100vh;border-radius:0}
+.pic-wrap.big{position:fixed;inset:0;z-index:50;background:#111;display:flex;align-items:center;justify-content:center;padding:12px}
+.pic-wrap.big canvas{max-height:100%;width:auto}
+.kit-fallback .btn{margin-bottom:8px}
+#find-mark,#full{font-size:14px;padding:10px 12px}
+.pic-wrap:fullscreen .reveal,.pic-wrap.big .reveal{display:none}
