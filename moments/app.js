@@ -5,7 +5,7 @@ import { suggestScores } from "./fit/scores.js";
 
 const $ = s => document.querySelector(s);
 // The order bridge (Cloudflare Worker). It receives only the finished picture and its print reference.
-const ORDER_API = "https://lis-orders.psiisp.workers.dev";   // its own worker; TA_ndinsky's is separate
+const ORDER_API = "https://lis-orders.polished-wind-11f7.workers.dev";   // Life in Shapes worker, in the hello@alpha333.org Cloudflare account (TA_ndinsky stays in psiisp)
 const LIVE = /(^|\.)alpha333\.org$/.test(location.hostname);
 const FULL_SCALE = 3;   // 4800 x 2700: fits every phone's canvas limit; about 290 dpi at A3
 let last = null;        // the inputs of the picture on screen, kept in this page only
