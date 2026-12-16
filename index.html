@@ -1118,6 +1118,12 @@ footer{
 .nums-foot{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px;font-weight:400}
 
 /* who is behind it */
+#join{padding:clamp(56px,7vw,88px) 0;background:var(--surface);border-top:1px solid var(--border)}
+.join-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.join-grid p{font-size:16px;max-width:30em}
+.join-form{min-height:60px}
+.join-note{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:860px){.join-grid{grid-template-columns:1fr;gap:24px}}
 #about{padding:clamp(72px,9vw,112px) 0;background:var(--bg2);border-top:1px solid var(--border)}
 .about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
 .about-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:34px 34px 30px;box-shadow:0 4px 20px rgba(0,0,0,0.04)}
@@ -1371,6 +1377,24 @@ footer .footer-links a{font-size:11.5px}
 </section>
 
 <!-- ── WHO IS BEHIND IT ─────────────────────── -->
+<!-- ── JOIN 1LINE WEEKLY (Kit form 73b829ce65) ── -->
+<section id="join">
+  <div class="container">
+    <div class="join-grid">
+      <div class="reveal">
+        <span class="label">Free weekly letter</span>
+        <div class="section-rule"></div>
+        <h2>1LINE Weekly</h2>
+        <p>One story, one idea worth keeping, and one LifeKit333 tool that fits it. Free, every week, in your inbox.</p>
+      </div>
+      <div class="reveal" style="transition-delay:.12s">
+        <div class="join-form"><script async data-uid="73b829ce65" src="https://alpha333.kit.com/73b829ce65/index.js"></script></div>
+        <p class="join-note">One email a week. Unsubscribe any time. Your email is never shared.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="about">
   <div class="container">
     <div class="about-grid">
