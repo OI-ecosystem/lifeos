@@ -45,8 +45,38 @@ form.addEventListener("change", e => {
 });
 words.addEventListener("input", () => { suggest(); showPicked(); });
 
+// ---------------- spelling: ask before drawing, because every letter shapes the picture ----------------
+let dict = null, spellOkFor = null;
+async function loadDict() {
+  if (dict) return dict;
+  try { const t = await (await fetch("fit/words.txt")).text(); dict = new Set(t.split("\n")); } catch (e) { dict = new Set(); }
+  return dict;
+}
+const SUFFIX = /(n't|'re|'s|'ll|'ve|'d|'m)$/;
+async function oddWords(text) {
+  const d = await loadDict(); if (!d.size) return [];
+  const out = [];
+  for (const raw of text.match(/[A-Za-zÀ-ÿ']+/g) || []) {
+    if (/^[A-Z]/.test(raw) && raw.length > 1) continue;   // a capital letter: most likely a name, leave it
+    const w = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^'+|'+$/g, "");
+    if (!w || /^\d/.test(w)) continue;
+    if (w.length === 1) { if (w !== "a" && w !== "i") out.push(raw); continue; }
+    if (d.has(w) || d.has(w.replace(SUFFIX, "")) || (w.includes("'") && SUFFIX.test(w))) continue;
+    if (!out.includes(raw)) out.push(raw);
+  }
+  return out;
+}
+$("#spell-fix").addEventListener("click", () => { $("#spell").hidden = true; words.focus(); });
+$("#spell-ok").addEventListener("click", () => { spellOkFor = words.value.trim(); $("#spell").hidden = true; form.requestSubmit(); });
+words.addEventListener("input", () => { $("#spell").hidden = true; });
+
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  const typed = words.value.trim();
+  if (typed && spellOkFor !== typed) {
+    const odd = await oddWords(typed);
+    if (odd.length) { $("#spell-words").textContent = odd.join(",  "); $("#spell").hidden = false; $("#spell").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  }
   const btn = $("#make-btn"); btn.disabled = true; $("#working").hidden = false; $("#result").hidden = true; $("#buy-note").hidden = true;
   await new Promise(r => setTimeout(r, 30));
   try {

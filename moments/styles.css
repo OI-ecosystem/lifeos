@@ -167,3 +167,6 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 .picked{display:block;margin-top:6px;color:#5c6b55}
 .picked .left{color:#a0522d}
 .mood-share{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffaf0}
+.spell{margin:14px 0;padding:14px 16px;border:2px solid var(--gold);border-radius:12px;background:#fffaf0}
+.spell p{margin:0 0 8px}
+.spell-words{font-family:Georgia,serif;font-size:18px;color:#a0522d}
