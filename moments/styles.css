@@ -161,3 +161,9 @@ summary{cursor:pointer;font-size:14px;color:var(--navy)}
 [hidden]{display:none !important}
 .consent{display:flex;gap:8px;align-items:flex-start;line-height:1.4;cursor:pointer}
 .consent input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--gold)}
+.own-row{align-items:center;gap:12px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.chips .chip-own span{border:2px solid var(--gold);font-weight:600;padding:9px 18px;font-size:15px;background:#fffaf0}
+.own-row>.small{display:inline;padding:0;border:0;border-radius:0;background:none;font-size:13px}
+.picked{display:block;margin-top:6px;color:#5c6b55}
+.picked .left{color:#a0522d}
+.mood-share{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffaf0}

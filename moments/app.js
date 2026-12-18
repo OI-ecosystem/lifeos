@@ -1,5 +1,5 @@
 // Life in Shapes page: everything happens in this browser. Name, date of birth, account key and words never leave it.
-import { computeFit, DIMS, markDecode, MARK_N } from "./fit/core.js";
+import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "./fit/core.js";
 import { renderFromSeed } from "./fit/render.js";
 import { suggestScores } from "./fit/scores.js";
 
@@ -21,6 +21,14 @@ function accountKey() {
 }
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const kind = () => (form.querySelector('input[name="kind"]:checked') || {}).value || "custom";
+const isMood = () => (form.querySelector('input[name="kind"]:checked') || { dataset: {} }).dataset.mood === "1";
+const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function showPicked() {   // which words are shaping the picture, so a misspelt or left-out word is easy to spot
+  const t = words.value.trim(), el = $("#picked"); if (!t) { el.innerHTML = ""; return; }
+  const { used, left } = wordReport(t);
+  el.innerHTML = (used.length ? `Words shaping your picture: ${esc(used.join(", "))}.` : "No special words picked up yet: try the sea, rain, a garden, music, stars, or a number of years.")
+    + (left.length ? ` <span class="left">Left out, because of "no" or "not": ${esc(left.join(", "))}.</span>` : "");
+}
 
 function buildSliders() {
   sliders.innerHTML = DIMS.map(d => `<div class="slider"><span>${LABELS[d]}</span><input type="range" min="0" max="100" id="s-${d}"><output id="o-${d}"></output></div>`).join("");
@@ -35,7 +43,7 @@ function suggest() {
 form.addEventListener("change", e => {
   if (e.target.name === "kind") { const h = e.target.dataset.hint; if (h) words.placeholder = h; touched = false; suggest(); }
 });
-words.addEventListener("input", suggest);
+words.addEventListener("input", () => { suggest(); showPicked(); });
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -50,7 +58,9 @@ form.addEventListener("submit", async e => {
     drawReveal(r.hidden, pic.width, pic.height);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    last = { type, text, f, kindLabel: (form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling?.textContent || "" };
+    last = { type, text, f, focal: r.focal, kindLabel: (form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling?.textContent || "" };
+    $("#mood-share").hidden = !isMood();
+    prepareFull(last);
   } catch (err) {
     alert("Sorry, the picture could not be made: " + (err && err.message ? err.message : err));
   } finally { btn.disabled = false; $("#working").hidden = true; }
@@ -64,6 +74,14 @@ function drawReveal(h, w, ht) {
   c.classList.remove("on");
 }
 $("#find-mark").addEventListener("click", () => { const c = $("#reveal"); c.classList.toggle("on"); $("#find-mark").textContent = c.classList.contains("on") ? "Hide the hidden mark" : "Find the hidden mark"; });
+// Make the full-size picture in the background while the picture is on screen, so checkout opens quickly.
+function prepareFull(p) {
+  p.big = new Promise(res => setTimeout(res, 800)).then(async () => {
+    if (p !== last) return null;
+    const big = await renderFromSeed({ mtype: p.type, date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.type === "custom" ? p.text : null, feat: p.f.features, scale: FULL_SCALE });
+    return toJpeg(big.canvas);
+  }).catch(() => null);
+}
 // ---------------- buying ----------------
 const note = (msg) => { const n = $("#buy-note"); n.textContent = msg; n.hidden = !msg; };
 const toJpeg = async (cv) => cv.convertToBlob ? cv.convertToBlob({ type: "image/jpeg", quality: 0.93 }) : new Promise(r => cv.toBlob(r, "image/jpeg", 0.93));
@@ -83,14 +101,14 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
   if (box && !box.checked) { note("Please tick the box above the button to agree first."); box.focus(); return; }
   document.querySelectorAll("[data-buy]").forEach(x => x.disabled = true);
   try {
-    note("Making your full-size picture. This can take a little while on a phone…");
+    note("Preparing your full-size picture…");
     await new Promise(r => setTimeout(r, 30));
     const { f, type, text } = last;
-    const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: FULL_SCALE });
-    const blob = await toJpeg(big.canvas);
+    let blob = last.big ? await last.big : null;
+    if (!blob) { const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: FULL_SCALE }); blob = await toJpeg(big.canvas); }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
-    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85) })); } catch (e) {}
+    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
     if (gift) params.gift = "1";
@@ -126,12 +144,13 @@ async function afterCheckout(session) {
       return;
     }
     $("#keep-text").textContent = p.product === "download"
-      ? "Your picture is ready. Download it full size and as a phone wallpaper. Keep the full-size file: upload it here whenever you like to order a print."
+      ? "Your picture is ready. Download it full size, as a phone wallpaper and as a profile picture. Keep the full-size file: upload it here whenever you like to order a print."
       : "Your print is being made and will be posted to you. Here is your own copy of the picture too.";
     const blob = await fetchPicture(`${ORDER_API}/lis/download?session=${encodeURIComponent(session)}`);
     const img = await createImageBitmap(blob);
     link("#dl-full", blob, `life-in-shapes-${p.code}.jpg`);
     link("#dl-wall", await wallpaper(img), `life-in-shapes-${p.code}-wallpaper.jpg`);
+    link("#dl-avatar", await avatar(img, rv && rv.code === p.code ? rv.focal : null), `life-in-shapes-${p.code}-profile.jpg`);
     await card();
     $("#keep-status").textContent = `You can download again from this page for ${p.keepDays} days. After that the picture is deleted, so keep your copy.`;
   } catch (err) { $("#keep-status").textContent = err.message; }
@@ -155,17 +174,55 @@ async function openGift(session) {   // the recipient's view
     $("#rcv-img").src = URL.createObjectURL(blob); $("#rcv-img").hidden = false;
     link("#rcv-full", blob, `life-in-shapes-${g.code}.jpg`);
     link("#rcv-wall", await wallpaper(img), `life-in-shapes-${g.code}-wallpaper.jpg`);
+    link("#rcv-avatar", await avatar(img, null), `life-in-shapes-${g.code}-profile.jpg`);
     $("#rcv-status").textContent = "Keep your copy: this link stops working after 30 days, and the picture is then deleted.";
   } catch (err) { $("#rcv-status").textContent = err.message; }
 }
 function link(sel, blob, name) { const a = $(sel); a.href = URL.createObjectURL(blob); a.download = name; a.hidden = false; }
 function canvasOf(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 const blobOf = c => new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
-async function wallpaper(img) {   // a portrait phone wallpaper cut from the middle of the picture
-  const W = 1290, H = 2796, c = canvasOf(W, H), g = c.getContext("2d");
-  const sh = img.height * 0.86, sw = sh * W / H, sx = (img.width - sw) / 2, sy = img.height * 0.035;
-  g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H); return blobOf(c);
+// The artwork inside the picture's mount (the renderer's window: 4.5% border, 11.5% footer, as fractions of the height).
+const art = img => { const u = img.height, b = 0.045 * u; return { x: b, y: b, w: img.width - 2 * b, h: img.height - b - 0.115 * u }; };
+function backdrop(g, img, a, W, H) {   // a soft, blurred, enlarged copy of the artwork fills the background
+  g.fillStyle = "#efe9dd"; g.fillRect(0, 0, W, H);
+  const s = Math.max(W / a.w, H / a.h) * 1.15, dw = a.w * s, dh = a.h * s;
+  try { g.filter = `blur(${Math.round(W / 22)}px)`; } catch (e) {}
+  g.globalAlpha = 0.55; g.drawImage(img, a.x, a.y, a.w, a.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  g.globalAlpha = 1; try { g.filter = "none"; } catch (e) {}
+  g.fillStyle = "rgba(245,240,230,0.35)"; g.fillRect(0, 0, W, H);
 }
+async function wallpaper(img) {   // the whole picture on a tall phone background, with room for the clock at the top
+  const W = 1290, H = 2796, c = canvasOf(W, H), g = c.getContext("2d"), a = art(img);
+  backdrop(g, img, a, W, H);
+  const pw = W * 0.92, ph = pw * img.height / img.width, py = H * 0.56 - ph / 2;
+  g.shadowColor = "rgba(0,0,0,0.25)"; g.shadowBlur = 40; g.shadowOffsetY = 12;
+  g.drawImage(img, (W - pw) / 2, py, pw, ph); g.shadowColor = "transparent";
+  return blobOf(c);
+}
+async function avatar(img, focal) {   // a square profile picture: the artwork around its main shape
+  const S = 1080, c = canvasOf(S, S), g = c.getContext("2d"), a = art(img), side = a.h;
+  const cx = focal ? focal[0] * img.width : a.x + a.w / 2;
+  const sx = Math.min(Math.max(cx - side / 2, a.x), a.x + a.w - side);
+  g.drawImage(img, sx, a.y, side, side, 0, 0, S, S);
+  return blobOf(c);
+}
+async function moodCard(src) {   // the free share for "My mood today": a square of the artwork with the site on it, never the words
+  const W = 1080, H = 1350, c = canvasOf(W, H), g = c.getContext("2d"), a = art(src), side = a.h, S = 900;
+  const cx = last && last.focal ? last.focal[0] * src.width : a.x + a.w / 2, sx = Math.min(Math.max(cx - side / 2, a.x), a.x + a.w - side);
+  g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#14213d"; g.font = "italic 58px Georgia, serif"; g.textAlign = "center"; g.fillText("Guess my mood today", W / 2, 118);
+  g.shadowColor = "rgba(0,0,0,0.18)"; g.shadowBlur = 24; g.shadowOffsetY = 8;
+  g.drawImage(src, sx, a.y, side, side, (W - S) / 2, 175, S, S); g.shadowColor = "transparent";
+  g.font = "36px Georgia, serif"; g.fillStyle = "#14213d"; g.fillText("A shape made from how I feel.", W / 2, 1150);
+  g.font = "32px Georgia, serif"; g.fillStyle = "#b8913b"; g.fillText("Life in Shapes · make yours free at alpha333.org/moments", W / 2, 1255);
+  return blobOf(c);
+}
+$("#mood-share-btn").addEventListener("click", async () => {
+  const blob = await moodCard($("#pic")), file = new File([blob], "my-mood-today.jpg", { type: "image/jpeg" });
+  const data = { files: [file], title: "Guess my mood today", text: "Guess my mood today. Make yours free at alpha333.org/moments" };
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-mood-today.jpg"; document.body.appendChild(a); a.click(); a.remove();
+});
 async function revealCard(img, rv) {   // the fingerprint card: the picture with the buyer's words underneath, made here and never sent
   const W = 1600, pic = Math.round(W * img.height / img.width), m = canvasOf(1, 1).getContext("2d");
   m.font = "italic 40px Georgia, serif";
@@ -225,3 +282,4 @@ $(".pic-wrap").addEventListener("click", e => { const w = e.currentTarget; if (w
 setTimeout(() => { const k = document.querySelector(".kit"); if (k && !k.querySelector("form")) k.querySelector(".kit-fallback").hidden = false; }, 4000);
 
 buildSliders();
+showPicked();

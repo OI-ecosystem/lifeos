@@ -47,7 +47,7 @@ export const personalSignature = (name, dob, account) => sha("FIT-PERSON-1", nor
 const ACCENT_WORDS = {
   rain: "rain raining rainy rained storm stormy drizzle wet puddle puddles umbrella",
   snow: "snow snowing snowy snowed snowman frost frosty ice icy",
-  sea: "sea ocean swim swimming swam lake river beach wave waves surf sail sailing harbour coast shore boat",
+  sea: "sea ocean swim swimming swam lake river beach wave waves surf sail sailing harbour coast shore boat cruise cruising ship yacht ferry",
   garden: "garden gardens flower flowers tree trees meadow field fields bloom blossom roses rose leaves forest woods",
   stars: "star stars night midnight moon moonlight fireworks",
   music: "music song songs sang sing singing band concert dance danced dancing guitar piano choir",
@@ -69,6 +69,20 @@ const PLURAL_HABIT = new Set(["nights", "mornings", "evenings"]);
 const rstripS = w => w.replace(/s+$/, "");
 
 export const featureWords = text => casefold((text || "").normalize("NFKC")).replace(/-/g, " ").match(/[a-z0-9']+/g) || [];
+// Words after "no", "not", "without" or "never" are left out: "no rain" means no rain (FIT 1.2.1, 18 Dec 2026).
+const NEGATORS = new Set(["no", "not", "without", "never", "nor", "zero", "didn't", "wasn't", "weren't", "isn't", "don't", "hardly"]);
+const FILLERS = new Set(["a", "an", "any", "the", "more", "much", "single", "one", "even", "of", "bit", "drop", "sign"]);
+export function keptWords(ws) {
+  const out = []; let skip = 0;
+  for (const w of ws) {
+    if (NEGATORS.has(w)) { skip = 1; continue; }
+    if (skip && FILLERS.has(w)) continue;
+    if (skip) { skip = 0; out.push(null); continue; }   // null marks a word that was left out
+    out.push(w);
+  }
+  return out;
+}
+const leftOut = ws => { const out = []; let skip = 0; for (const w of ws) { if (NEGATORS.has(w)) { skip = 1; continue; } if (skip && FILLERS.has(w)) continue; if (skip) { out.push(w); skip = 0; } } return out; };
 const tens = w => TENS[w] || (w.endsWith("ieth") && TENS[w.slice(0, -4) + "y"]) || 0;
 const unit = w => UNITS[w] || ORD_UNITS[w] || (w.endsWith("th") && UNITS[w.slice(0, -2)]) || 0;
 export function firstCount(words) {
@@ -95,7 +109,7 @@ export function seasonOfDate(date) {
   return [3, 4, 5].includes(m) ? "spring" : [6, 7, 8].includes(m) ? "summer" : [9, 10, 11].includes(m) ? "autumn" : "winter";
 }
 export function features(text, date) {
-  const ws_ = featureWords(text); const acc = [];
+  const all = featureWords(text), ws_ = keptWords(all).filter(Boolean); const acc = [];
   for (const w of ws_) {
     if (PLURAL_HABIT.has(w)) continue;
     const k = W2A[w] || W2A[rstripS(w)];
@@ -104,6 +118,21 @@ export function features(text, date) {
   const first3 = acc.slice(0, 3);
   return { accents: ACCENT_ORDER.filter(a => first3.includes(a)), count: firstCount(ws_),
     season: pick(ws_, SEASON_WORDS) || seasonOfDate(date), light: pick(ws_, LIGHT_WORDS) || "day" };
+}
+// What the picture took from the words, shown under the text box so a misspelt or left-out word is easy to spot.
+export function wordReport(text) {
+  const all = featureWords(text), kept = keptWords(all).filter(Boolean), used = [], seen = new Set();
+  const NAMES = { rain: "rain", snow: "snow", sea: "sea", garden: "garden", stars: "night sky", music: "music", sun: "sun", birds: "birds" };
+  for (const w of kept) {
+    if (PLURAL_HABIT.has(w)) continue;
+    const k = W2A[w] || W2A[rstripS(w)];
+    if (k && !seen.has(w)) { seen.add(w); used.push(w === NAMES[k] ? w : `${w} (${NAMES[k]})`); continue; }
+    for (const [name, tbl] of [["season", SEASON_WORDS], ["light", LIGHT_WORDS]]) for (const [kk, list] of Object.entries(tbl)) {
+      if (!seen.has(w) && (list.split(" ").includes(w) || list.split(" ").includes(rstripS(w)))) { seen.add(w); used.push(w === kk ? w : `${w} (${kk})`); }
+    }
+  }
+  const n = firstCount(kept); if (n) used.push(`${n} (a count)`);
+  return { used, left: leftOut(all) };
 }
 const SEASON_CODE = { spring: "P", summer: "U", autumn: "A", winter: "W" };
 const LIGHT_CODE = { dawn: "D", day: "Y", evening: "E", night: "N" };

@@ -1,5 +1,6 @@
 // The FIT 1.2 motifs, ported call for call from motifs_elite.py, motifs_v2.py, motifs_v3.py, motifs_final.py and motifs_v12.py.
 // Every random draw happens in the same order as in Python, so each picture makes the same choices.
+import { keptWords } from "./core.js";
 import { mix, WHITE, mul, sub, union, gradientFill, hh, shr, pmod } from "./gfx.js";
 
 const PI = Math.PI, cos = Math.cos, sin = Math.sin, int = Math.trunc;
@@ -34,7 +35,7 @@ function line(C, pts, col, w, a = 1) { const m = C.mask().line(pts, Math.max(1, 
 // words and concepts (motifs_v2.words_of, motifs_v3.concepts_of)
 export const wordsOf = text => (text || "").normalize("NFKC").toLowerCase().replace(/ß/g, "ss").match(/[a-z0-9']+/g) || [];
 const CONCEPTS = {
-  water: "sea ocean swim swimming swam lake river beach wave waves surf sail sailing harbour", rise: "sunrise dawn daybreak", set: "sunset dusk",
+  water: "sea ocean swim swimming swam lake river beach wave waves surf sail sailing harbour cruise cruising ship yacht ferry", rise: "sunrise dawn daybreak", set: "sunset dusk",
   sun: "sun sunny sunshine summer", rain: "rain raining rainy storm drizzle wet", snow: "snow snowing winter frost ice", window: "window windows",
   home: "home house room kitchen indoors bed", drink: "tea coffee cup mug cocoa",
   together: "sister brother friend friends together partner husband wife mum dad mother father son daughter family we us",
@@ -46,7 +47,7 @@ const CONCEPTS = {
   fear: "scared afraid anxious worry worried nervous fear",
 };
 const W2C = {}; for (const [k, ws] of Object.entries(CONCEPTS)) for (const w of ws.split(" ")) if (!(w in W2C)) W2C[w] = k;
-export function conceptsOf(words) { const out = []; for (const w of words) { const k = W2C[w] || W2C[w.replace(/s+$/, "")]; if (k && !out.includes(k)) out.push(k); } return out; }
+export function conceptsOf(words) { const out = []; for (const w of keptWords(words).filter(Boolean)) { const k = W2C[w] || W2C[w.replace(/s+$/, "")]; if (k && !out.includes(k)) out.push(k); } return out; }
 export function customLayout(text) {
   const cs = conceptsOf(wordsOf(text || ""));
   if (cs.includes("water") || cs.includes("rise") || cs.includes("set") || cs.includes("sun")) return "custom_sea";
@@ -515,6 +516,7 @@ function spot(cv, fx, fy, R, W, H, { top = false, low = false, keep = 1.7 } = {}
   return [fx > W / 2 ? 0.15 * W : 0.85 * W, top ? 0.22 * H : 0.75 * H];
 }
 const GREEN = [0x5b / 255, 0x7f / 255, 0x5e / 255];
+const SEA_BLUE = [0x2f / 255, 0x6b / 255, 0x9a / 255];
 function leaf(m, x, y, l, w, ang) {
   const pts = []; const lin = (a, b, n) => [...Array(n)].map((_, i) => a + (b - a) * i / (n - 1));
   for (const t of lin(0, 1, 24)) pts.push([t * l, w * sin(PI * t)]); for (const t of lin(1, 0, 24)) pts.push([t * l, -w * sin(PI * t)]);
@@ -538,7 +540,10 @@ export function drawAccents(C, feat, layout, cv, fx, fy, R, W, H, U, ss, cols, i
       const ph = cv.r(0, 6.283), y0 = H * cv.r(0.84, 0.90);
       for (let k = 0; k < 3; k++) {
         const pts = []; for (let i = 0; i < 300; i++) { const t = i / 299; pts.push([t * W, y0 + k * U * 0.022 + U * 0.008 * sin(ph + k * 0.9 + t * 2 * PI * (5 + k))]); }
-        C.paint(C.mask().line(pts, Math.max(1, int((1.6 - 0.3 * k) * ss)), "curve"), k === 0 ? cols[1] : ink, (k === 0 ? 0.55 : 0.30) * (1 - 0.3 * dk));
+        // a touch of sea blue whatever the palette, so water in the words always shows (FIT 1.2.1)
+        const blue = mix(SEA_BLUE, cols[1], 0.15);
+        if (k === 0) C.paint(C.mask().polygon([...pts, [W, y0 + U * 0.075], [0, y0 + U * 0.075]]).blur(U * 0.004), SEA_BLUE, 0.22 * (1 - 0.3 * dk));
+        C.paint(C.mask().line(pts, Math.max(1, int((3.0 - 0.6 * k) * ss)), "curve"), k < 2 ? blue : ink, (k === 0 ? 0.85 : k === 1 ? 0.55 : 0.30) * (1 - 0.3 * dk));
       }
     } else if (a === "garden") {
       const [x, y] = spot(cv, fx, fy, R, W, H, { low: true, keep: 2.0 });

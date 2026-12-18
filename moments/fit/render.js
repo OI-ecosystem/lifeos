@@ -395,5 +395,5 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     const txt = `Life in Shapes  |  ${code}`, tw = og.measureText(txt).width;
     og.fillText(txt, (mx0 - 0.012 * mn) * S - tw, (my0 + ms) * S - fs * 1.1);
   }
-  return { canvas: out, code, palette: pname, motif: MOTIF_NAMES[mtype], mirrored: mirror, dominant: dom, hidden };
+  return { canvas: out, code, palette: pname, motif: MOTIF_NAMES[mtype], mirrored: mirror, dominant: dom, hidden, focal: [(wx0 + fx) / FW, (wy0 + fy) / FH] };
 }
