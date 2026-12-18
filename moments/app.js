@@ -138,7 +138,8 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     if (!blob) { const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: FULL_SCALE }); blob = await toJpeg(big.canvas); }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
-    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal })); } catch (e) {}
+    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
+      wall: { mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
     if (gift) params.gift = "1";
@@ -179,7 +180,7 @@ async function afterCheckout(session) {
     const blob = await fetchPicture(`${ORDER_API}/lis/download?session=${encodeURIComponent(session)}`);
     const img = await createImageBitmap(blob);
     link("#dl-full", blob, `life-in-shapes-${p.code}.jpg`);
-    link("#dl-wall", await wallpaper(img), `life-in-shapes-${p.code}-wallpaper.jpg`);
+    link("#dl-wall", (rv && rv.code === p.code && rv.wall ? await tallWallpaper(rv.wall) : null) || await wallpaper(img), `life-in-shapes-${p.code}-wallpaper.jpg`);
     link("#dl-avatar", await avatar(img, rv && rv.code === p.code ? rv.focal : null), `life-in-shapes-${p.code}-profile.jpg`);
     await card();
     $("#keep-status").textContent = `You can download again from this page for ${p.keepDays} days. After that the picture is deleted, so keep your copy.`;
@@ -228,6 +229,9 @@ async function wallpaper(img) {   // the whole picture on a tall phone backgroun
   g.shadowColor = "rgba(0,0,0,0.25)"; g.shadowBlur = 40; g.shadowOffsetY = 12;
   g.drawImage(img, (W - pw) / 2, py, pw, ph); g.shadowColor = "transparent";
   return blobOf(c);
+}
+async function tallWallpaper(w) {   // the same fingerprint drawn tall for a phone screen (made on the device it was bought on)
+  try { const r = await renderFromSeed({ ...w, size: [600, 1300], scale: 2.15 }); return await toJpeg(r.canvas); } catch (e) { return null; }
 }
 async function avatar(img, focal) {   // a square profile picture: the artwork around its main shape
   const S = 1080, c = canvasOf(S, S), g = c.getContext("2d"), a = art(img), side = a.h;
