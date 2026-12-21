@@ -17,6 +17,7 @@ export const DEFAULTS = {
   graduation: { intensity: 78, warmth: 60, tension: 22, resolution: 80, energy: 66, span: 36 },
   milestone: { intensity: 60, warmth: 55, tension: 20, resolution: 82, energy: 48, span: 40 },
   custom: { intensity: 50, warmth: 50, tension: 40, resolution: 50, energy: 50, span: 40 },
+  pet: { intensity: 60, warmth: 88, tension: 14, resolution: 70, energy: 72, span: 30 },
 };
 
 const RULES = [

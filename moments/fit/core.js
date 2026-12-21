@@ -7,7 +7,8 @@ export const FIT_VERSION = "FIT1.2";
 export const DIMS = ["intensity", "warmth", "tension", "resolution", "energy", "span"];
 export const TYPE_CODES = { argument: "ARG", reconciliation: "REC", holiday: "HOL", anniversary: "ANN",
   new_baby: "NBY", loss: "LOS", new_job: "JOB", moving_home: "MOV", wedding: "WED", graduation: "GRD",
-  milestone: "MIL", custom: "CUS" };
+  milestone: "MIL", custom: "CUS",
+  pet: "PET" };   // FIT 1.3: Paw in Time. New types are APPENDED to SORTED_CODES below, never sorted in.
 export const CODE_TYPES = Object.fromEntries(Object.entries(TYPE_CODES).map(([k, v]) => [v, k]));
 const SEP = "\x1f";
 
@@ -190,7 +191,10 @@ function dataCells() {
   }
   return cells;
 }
-const SORTED_CODES = Object.values(TYPE_CODES).sort();
+// The Moment Mark stores a type as its INDEX in this list (4 bits, up to 16 types). The first 12 are the
+// FIT 1.2 originals in sorted order and must NEVER move or be re-sorted, or every mark already printed on a
+// sold picture would decode to the wrong code. New types are appended at the end only (FIT 1.3: PET).
+const SORTED_CODES = ["ANN", "ARG", "CUS", "GRD", "HOL", "JOB", "LOS", "MIL", "MOV", "NBY", "REC", "WED", "PET"];
 export async function markMatrix(code) {
   const [, t, a, b, c] = code.split("-");
   const v = BigInt("0x" + a + b + c); const ti = SORTED_CODES.indexOf(t);

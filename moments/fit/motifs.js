@@ -502,8 +502,53 @@ function momentForm(c) {
   else construction(c, cs, words, th);
 }
 
+// ---------------- FIT 1.3: Paw in Time ----------------
+// "Companion", drawn paw-aware. The paw window is a 320 x 300 design space scaled to the picture
+// (the same mapping as render.js pawPath), so the motif can give each toe its own small field of
+// colour and fit the companion scene to the main pad: the moment as a warm circle, the companion
+// leaning into it, and an almost-closed gold ring binding the two.
+const PAW_TOES = [[88, 78, 30, 40, -16], [146, 52, 30, 42, 0], [205, 60, 29, 40, 12], [253, 105, 26, 34, 26]];
+function toeMask(C, tx, ty, rx, ry, rot) {
+  const m = C.mask(); const g = m.g; g.save(); g.translate(tx, ty); g.rotate(rot);
+  g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 2 * PI); g.fill(); g.restore(); return m;
+}
+function companion(c) {
+  const { C, ink, ground, gold, er, U, ss, solid, s, cols } = c; const [A, B, D] = twoStrong(cols);
+  const ps = Math.min(C.w, C.h * 320 / 300) * 0.98, k2 = ps / 320;
+  const PX = ex => C.w / 2 + (ex - 160) * k2, PY = ey => C.h / 2 + (ey - 150) * k2;
+  // each toe: its own small field of colour, with one quiet form inside
+  const toeCols = [mix(B, ground, 0.25), mix(gold, A, 0.35), mix(D, ground, 0.20), mix(A, ground, 0.20)];
+  PAW_TOES.forEach(([ex, ey, rx, ry, deg], i) => {
+    const tx = PX(ex), ty = PY(ey), trx = rx * k2 * 0.96, trY = ry * k2 * 0.96, rot = deg * PI / 180;
+    C.paint(toeMask(C, tx, ty, trx, trY, rot), toeCols[i], 0.62, "normal", c.tex);
+    const rr = Math.min(trx, trY) * er.r(0.30, 0.44), ox = er.r(-0.28, 0.28) * trx, oy = er.r(-0.22, 0.30) * trY;
+    const m2 = el(C.mask(), tx + ox, ty + oy, rr);
+    C.shadow(m2, ink, 0.10, 0.006 * U, 0.002 * U, 0.004 * U);
+    C.paint(m2, [gold, mix(A, ink, 0.15), mix(B, ink, 0.20), mix(gold, D, 0.4)][i], 0.92);
+    if (i === 1 || i === 3) C.paint(el(C.mask(), tx + ox, ty + oy, rr * 0.45), ground, 0.9);
+  });
+  // the main pad: a soft field of its own, then the companion scene
+  const pcx = PX(160), pcy = PY(201), pr = 88 * k2;
+  C.paint(el(C.mask(), pcx, pcy, pr * 1.04).blur(pr * 0.25), mix(gold, A, 0.30), 0.28);
+  C.paint(el(C.mask(), pcx, pcy, pr * 0.99), mix(mix(A, ground, 0.75), ground, 0.3), 0.5, "normal", c.tex);
+  const side = er.u() < 0.5 ? -1 : 1;
+  const mR = pr * er.r(0.50, 0.58), mx = pcx - side * pr * er.r(0.10, 0.22), my = pcy - pr * er.r(0.08, 0.18);
+  const big = el(C.mask(), mx, my, mR); solid(big, A, 0.97);
+  C.paint(mul(big, half(C, mx, my, mR, -0.7)), mix(A, WHITE, 0.30), 0.40);
+  const cx2 = mx + side * mR * er.r(1.00, 1.18), cy2 = my + mR * er.r(0.25, 0.55);
+  const small = el(C.mask(), cx2, cy2, mR * er.r(0.44, 0.54)); solid(small, mix(B, gold, 0.20), 0.95);
+  C.paint(mul(big, small), mix(A, ink, 0.35), 0.85);
+  C.paint(mul(small, half(C, cx2, cy2, mR * 0.5, -0.9)), mix(mix(B, gold, 0.2), WHITE, 0.35), 0.45);
+  // the bond: an almost-closed gold ring around the pair, held inside the pad
+  const a0 = er.r(0, 6.283), gapA = 0.40 + 0.45 * (1 - s.resolution);
+  C.paint(stroke(C.mask(), pcx, pcy, pr * 0.82, pr * 0.82, a0 + gapA, a0 + 2 * PI - 0.05, Math.max(2, pr * 0.045), { caps: true, taper: 0.25 }), gold, 0.92);
+  const gx = pcx + pr * 0.82 * cos(a0 + gapA / 2), gy = pcy + pr * 0.82 * sin(a0 + gapA / 2);
+  C.paint(el(C.mask(), gx, gy, pr * 0.045), gold, 1.0);
+  C.paint(el(C.mask(), gx, gy, pr * 0.045, null, { outline: 255, width: Math.max(1, int(1.2 * ss)) }), ink, 0.55);
+}
+
 export const MOTIFS = { new_baby: nest, new_job: ascent2, moving_home: threshold, graduation: rise, milestone: closingArcV12, custom: momentForm,
-  reconciliation: convergence, holiday: openHorizon, anniversary: ringsOfYearsV12, wedding: linkedRings, loss: emptyPlace };
+  reconciliation: convergence, holiday: openHorizon, anniversary: ringsOfYearsV12, wedding: linkedRings, loss: emptyPlace, pet: companion };
 export const COUNTED = new Set(["anniversary", "milestone"]);
 
 // ---------------- FIT 1.2 accents from the words (motifs_v12.py) ----------------
