@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw in Time · Every paw has a story</title>
+<meta name="claude:search" content="Paw in Time by Life in Shapes: describe one moment from your pet's life and see it drawn as their paw, a picture calculated from your words and the day. The pet's colour, treasures and character appear in the paw. Downloads and archival prints.">
+<meta name="description" content="Describe one moment from your pet's life, in your own words, and see it drawn as their paw: their colour, their treasures, their character, kept forever. Powered by Life in Shapes.">
+<meta property="og:title" content="Paw in Time · Every paw has a story">
+<meta property="og:description" content="One moment from their life, drawn as their paw.">
+<meta property="og:image" content="https://alpha333.org/paw/examples/01-golden-ball.jpg">
+<link rel="icon" href="../moments/media/logo.svg">
+<link rel="stylesheet" href="../moments/styles.css">
+<style>
+.hero-pic img{max-width:560px;margin:0 auto}
+.paw-label{display:inline-block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top" aria-label="Life in Shapes"><img src="../moments/media/logo.svg" alt="Life in Shapes"></a>
+    <nav>
+      <a href="#make">Make their paw</a>
+      <a href="#uses">Every pet</a>
+      <a href="#how">How it works</a>
+      <a href="#prices">Prices</a>
+      <a href="#gift">Give it</a>
+      <a href="/moments/">Life in Shapes</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="paw-label">Life in Shapes · Paw in Time</span>
+    <h1>Every paw has a story.</h1>
+    <p class="lead">Describe one moment from your pet's life, in your own words, and see it drawn as their paw: a picture calculated from your words and the day. Their colour, their treasures, their character, kept in the paw forever.</p>
+    <a class="btn btn-gold" href="#make">Make their paw</a>
+    <figure class="hero-pic">
+      <img src="examples/01-golden-ball.jpg" alt="An example paw picture: a golden dog's beach day, with his ball in one toe">
+      <figcaption>Example moment: <em>"Our golden boy Barney, zoomies on the beach, chasing his red ball in the sun."</em></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- MAKE -->
+<section class="make" id="make">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Make their paw</span><h2>Describe one of their moments</h2>
+      <p>Seeing the paw is free. Nothing you type leaves this page. Dog, cat, bird or lizard — the meaning comes from your words.</p></div>
+
+    <form id="moment-form" class="card form" autocomplete="off">
+      <fieldset>
+        <legend>What kind of moment?</legend>
+        <div class="chips" id="kinds">
+          <label><input type="radio" name="kind" value="pet" data-hint="The day she arrived, a tiny thing asleep on a blanket in the kitchen…"><span>The day they arrived</span></label>
+          <label><input type="radio" name="kind" value="pet" checked data-hint="Our golden boy Barney, zoomies on the beach, chasing his red ball in the sun…"><span>An adventure</span></label>
+          <label><input type="radio" name="kind" value="pet" data-hint="Two years old today, a new bone, and the whole garden to himself…"><span>Their birthday</span></label>
+          <label><input type="radio" name="kind" value="pet" data-hint="The ginger menace stole a whole roast chicken off the table and showed no remorse…"><span>A funny moment</span></label>
+          <label><input type="radio" name="kind" value="pet" data-hint="Her last quiet evening by the fire, curled on her blanket, snow outside…"><span>Remembering them</span></label>
+        </div>
+        <div class="chips own-row">
+          <label class="chip-own"><input type="radio" name="kind" value="pet" data-hint="Anything at all: the window seat she owns, the sock he carries everywhere…"><span>Their own moment</span></label>
+          <span class="small">These are just ideas. Describe anything at all.</span>
+        </div>
+      </fieldset>
+
+      <label class="field">What happened?
+        <textarea id="words" rows="3" maxlength="400" required spellcheck="true" lang="en-GB" placeholder="Our golden boy Barney, zoomies on the beach, chasing his red ball in the sun…"></textarea>
+        <span class="small">Write it in your own words. Their colour, a favourite toy, how they moved: anything you want kept in the paw, write it in.</span>
+        <span class="small picked" id="picked" aria-live="polite"></span>
+        <span class="small picked" id="nudge" aria-live="polite"></span>
+      </label>
+
+      <div class="row2">
+        <label class="field">Their name<input id="name" required maxlength="80" placeholder="Barney"></label>
+        <label class="field">Their birthday or gotcha day<input id="dob" type="date" required></label>
+      </div>
+      <p class="small">Their name and date make the paw theirs alone (a best guess is fine, just keep to it). They stay in this browser and are never sent anywhere.</p>
+
+      <details class="fine"><summary>Fine-tune the paw (optional)</summary>
+        <p class="small">We suggest how the moment felt from your words. Move any slider to make it yours.</p>
+        <div id="sliders"></div>
+      </details>
+
+      <div class="spell" id="spell" hidden role="alert">
+        <p><strong>Before we draw it: please check these words.</strong> Every letter shapes the paw, so a typo makes a different one.</p>
+        <p class="spell-words" id="spell-words"></p>
+        <p class="small">Names of pets, people and places are fine as they are.</p>
+        <div class="buy-row"><button class="btn" type="button" id="spell-fix">Fix them</button><button class="btn btn-gold" type="button" id="spell-ok">They're right, draw it</button></div>
+      </div>
+      <button class="btn btn-gold" type="submit" id="make-btn">Draw their paw</button>
+    </form>
+
+    <div id="result" class="result" hidden>
+      <div class="pic-wrap"><canvas id="pic" aria-label="Their paw"></canvas></div>
+      <div class="result-side card">
+        <p class="code-line">Fingerprint code<br><strong id="code"></strong></p>
+        <p class="today"><strong>This paw lasts for today.</strong> Tomorrow the same words make a different picture, so keep this one before midnight.</p>
+        <div class="buy-row"><button class="btn btn-quiet" type="button" id="full">View full screen</button></div>
+        <div class="buy">
+          <label class="consent small"><input type="checkbox" id="consent-download"> <span>I agree that my download starts straight away, and I understand that I lose my right to cancel once it starts. See our <a href="/terms/">terms</a>.</span></label>
+          <button class="btn btn-gold" type="button" data-buy="download">Keep it · £4.50</button>
+          <p class="small">Download it today, full size, with a phone wallpaper and a profile picture included. It's also your record of this moment: upload it here whenever you like and we'll print it for you.</p>
+          <div class="buy-row">
+            <button class="btn" type="button" data-buy="a3">Print A3 · £39</button>
+            <button class="btn" type="button" data-buy="a2">Print A2 · £79</button>
+          </div>
+          <button class="btn btn-quiet" type="button" id="gift-open">Give it as a gift</button>
+          <div id="gift-panel" class="gift-panel" hidden>
+            <p class="small">For a friend's pet, or in sympathy when a much-loved companion has gone. Describe a moment you shared with their pet: they'll know it the second they see it.</p>
+            <label class="field">A line for them (optional, shown with a digital gift)<input id="gift-note" maxlength="200" value="Remember this? A moment with a paw in it."></label>
+            <label class="consent small"><input type="checkbox" id="consent-gift"> <span>For a digital gift: I agree that the gift link is made straight away, and I understand that I lose my right to cancel once it is. See our <a href="/terms/">terms</a>.</span></label>
+            <div class="buy-row">
+              <button class="btn btn-gold" type="button" data-buy="gift">Send it digitally · £4.50</button>
+              <button class="btn" type="button" data-buy="a3" data-gift="1">Post them an A3 · £39</button>
+              <button class="btn" type="button" data-buy="a2" data-gift="1">Post them an A2 · £79</button>
+            </div>
+            <p class="small">Digital: you get a private link to send them. Print: posted to their address.</p>
+          </div>
+          <p class="small" id="buy-note" hidden></p>
+        </div>
+      </div>
+    </div>
+    <p id="working" class="working" hidden>Drawing their paw…</p>
+  </div>
+</section>
+
+<!-- THANK YOU (after checkout) -->
+<section class="keep" id="keep" hidden>
+  <div class="wrap">
+    <div class="card keep-card">
+      <span class="label">Thank you</span>
+      <h2 id="keep-title">Their paw is yours</h2>
+      <p id="keep-text"></p>
+      <p class="code-line">Fingerprint code<br><strong id="keep-code"></strong></p>
+      <div class="gift-link" id="gift-link-box" hidden>
+        <p class="small">Send them this private link (WhatsApp, text, email, a card). It opens their picture for 30 days.</p>
+        <input id="gift-link" readonly>
+        <div class="buy-row"><button class="btn" type="button" id="gift-copy">Copy link</button><button class="btn btn-quiet" type="button" id="gift-share" hidden>Share…</button></div>
+      </div>
+      <div class="buy-row keep-btns">
+        <a class="btn btn-gold" id="dl-full" href="#" download hidden>Download full size</a>
+        <a class="btn" id="dl-wall" href="#" download hidden>Download phone wallpaper</a>
+        <a class="btn" id="dl-avatar" href="#" download hidden>Download profile picture</a>
+        <a class="btn btn-quiet" id="dl-reveal" href="#" download hidden>Download your fingerprint card</a>
+      </div>
+      <p class="small" id="keep-status">Preparing their picture…</p>
+    </div>
+  </div>
+</section>
+
+<!-- A GIFT, OPENED BY ITS RECIPIENT -->
+<section class="keep" id="received" hidden>
+  <div class="wrap">
+    <div class="card keep-card">
+      <span class="label">A paw for you</span>
+      <h2>Someone has sent you a moment with a paw in it.</h2>
+      <p class="received-note" id="rcv-note"></p>
+      <img id="rcv-img" alt="Your Paw in Time picture" hidden>
+      <p>It's a moment with a pet you both know, turned into their paw. Can you guess which moment it is? Tell them, and they'll show you the words behind it.</p>
+      <p class="code-line">Fingerprint code<br><strong id="rcv-code"></strong></p>
+      <div class="buy-row keep-btns">
+        <a class="btn btn-gold" id="rcv-full" href="#" download hidden>Download full size</a>
+        <a class="btn" id="rcv-wall" href="#" download hidden>Download phone wallpaper</a>
+        <a class="btn" id="rcv-avatar" href="#" download hidden>Download profile picture</a>
+      </div>
+      <p class="small" id="rcv-status">Opening your picture…</p>
+      <p><a class="btn btn-quiet" href="#make">Make one for someone</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- USES -->
+<section class="uses" id="uses">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Every pet</span><h2>Their whole life has moments. Each one has a paw.</h2>
+      <p>A photo shows what they looked like. This keeps what the moment meant.</p></div>
+    <div class="use-grid">
+      <article class="use"><img src="examples/01-golden-ball.jpg" alt=""><h3>The adventures</h3><p>First walk, the beach, the forest, the snow they refused to come in from. Their colour and their treasures appear in the paw.</p><p class="eg">"Our golden boy, zoomies on the beach, chasing his red ball."</p></article>
+      <article class="use"><img src="examples/03-ginger-birthday.jpg" alt=""><h3>The milestones</h3><p>The day they arrived, gotcha day, every birthday. A new paw each year: a lifetime, one paw at a time.</p><p class="eg">"Two years old today, a new bone, music in the garden."</p></article>
+      <article class="use"><img src="examples/02-black-cat-fireside.jpg" alt=""><h3>To remember them</h3><p>When they've gone, their quietest, happiest moments are the ones to keep. On the wall, or given in sympathy to someone who has lost theirs.</p><p class="eg">"Her last quiet evening by the fire, curled on her blanket."</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">How it works</span><h2>Calculated from your words</h2></div>
+    <ol class="points">
+      <li><h3>The pet is in the paw</h3><p>Write their colour and they appear in the picture: a golden dog's paw and a black cat's paw read differently at a glance. Their ball, bone, feather or blanket appears as a shape in a toe. Zoomies bring motion; a curled-up sleeper brings stillness.</p></li>
+      <li><h3>Same words, same day, same paw</h3><p>The picture is calculated from your words, the day, and their name. Change one word and the paw changes. Tomorrow, the same words make a different one.</p></li>
+      <li><h3>It is theirs alone</h3><p>Nobody draws it by hand. It is calculated, and no other pet will ever have exactly the same paw.</p></li>
+      <li><h3>Its fingerprint is in the corner</h3><p>Every paw carries its own fingerprint code and a small black-and-white Moment Mark in the corner. The paw itself stays clean: nothing is hidden inside it.</p></li>
+    </ol>
+    <p class="details">It picks up the world around them too: the sea, rain, snow, a garden, music, stars. It notices the season and the light. Powered by Life in Shapes — <a href="/moments/">your own moments live here</a>.</p>
+  </div>
+</section>
+
+<!-- PRICES -->
+<section class="prices" id="prices">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">Prices</span><h2>See it free. Keep it for £4.50.</h2></div>
+    <div class="ladder">
+      <div class="step card"><h3>See it</h3><p class="price">Free</p><p>Describe their moment and see their paw at once.</p></div>
+      <div class="step card step-main"><h3>Keep it</h3><p class="price">£4.50</p><p>Download it full size today, with a phone wallpaper and a profile picture included. It's also your record of the moment.</p></div>
+      <div class="step card"><h3>Print it</h3><p class="price">A3 £39 · A2 £79</p><p>Giclée print on 250gsm museum-quality archival matte paper, with a white border. Frame not included. Printed and delivered to your door.</p></div>
+    </div>
+    <p class="center"><strong>Download today, print any time.</strong> Downloaded their paw? You can order a print of it whenever you like.</p>
+    <div class="card later" id="later">
+      <h3>Print a paw you downloaded</h3>
+      <p class="small">Choose the full-size file exactly as you downloaded it. We read its fingerprint from the mark in the corner.</p>
+      <input type="file" id="later-file" accept="image/jpeg">
+      <p class="small" id="later-status"></p>
+      <div class="buy-row" id="later-btns" hidden>
+        <button class="btn" type="button" data-later="a3">Print A3 · £39</button>
+        <button class="btn" type="button" data-later="a2">Print A2 · £79</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GIFT -->
+<section class="gift" id="gift">
+  <div class="wrap gift-in">
+    <img src="examples/02-black-cat-fireside.jpg" alt="">
+    <div>
+      <span class="label">Give it</span>
+      <h2>For the people who love their pet.</h2>
+      <p>Describe a moment you shared with their pet, and we'll send them the paw. Can they guess which moment it is?</p>
+      <p><strong>And when a much-loved companion has gone,</strong> a paw of their happiest moment says more than flowers ever could. Posted as a print, or sent as a private link, in sympathy.</p>
+      <ul class="ticks">
+        <li>Send it digitally for £4.50: a private link that opens their picture.</li>
+        <li>Or post them a print, A3 or A2.</li>
+        <li>You get a fingerprint card, the paw with your words underneath, to show them once they've guessed.</li>
+        <li>Your words never leave your device.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGIN + PRIVACY -->
+<section class="origin">
+  <div class="wrap two">
+    <div>
+      <span class="label">Where it came from</span>
+      <h2>Powered by Life in Shapes</h2>
+      <p>Paw in Time is built on FIT (Fingerprinting Indicative Technology), the engine behind <a href="/moments/">Life in Shapes</a>, which fingerprints the moments of a human life. This is the same eye for shape, turned on the animals who share it.</p>
+    </div>
+    <div>
+      <span class="label">Your privacy</span>
+      <h2>Your words stay with you</h2>
+      <p>Their name, their date and your words stay in your browser. They are never sent, stored or seen by anyone.</p>
+      <p>A payment carries only the picture's code and the order details.</p>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join" id="join">
+  <div class="wrap join-in">
+    <div>
+      <span class="label">Stay in touch</span>
+      <h2>Join the list</h2>
+      <p>Be first to hear about new ways to keep their moments.</p>
+    </div>
+    <div class="kit"><script async data-uid="ba092d6047" src="https://alpha333.kit.com/ba092d6047/index.js"></script><p class="kit-fallback" hidden><a class="btn btn-gold" href="https://alpha333.kit.com/ba092d6047" target="_blank" rel="noopener">Join the list</a><br><span class="small">Opens our sign-up page. One or two emails a month. Unsubscribe any time.</span></p></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="../moments/media/logo.svg" alt="Life in Shapes" class="foot-logo">
+    <p>Part of <a href="/">ALPHA333</a> · <a href="/moments/">Life in Shapes</a> · <a href="/art">TA_ndinsky</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:hello@alpha333.org">hello@alpha333.org</a></p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

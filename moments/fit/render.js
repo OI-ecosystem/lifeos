@@ -44,7 +44,8 @@ const GOLD = "#b8913b", MOOD_STRENGTH = 1.0;
 const clamp01 = x => Math.max(0, Math.min(1, x));
 function darkness(s) { const a = clamp01((s.tension - 0.50) / 0.25), b = clamp01((0.45 - s.warmth) / 0.15); const x = 1 - (1 - a) * (1 - b); return x * x * (3 - 2 * x); }
 export const MOTIF_NAMES = { argument: "Fracture", reconciliation: "Convergence", holiday: "Open horizon", anniversary: "Rings of years", wedding: "Linked rings",
-  new_baby: "Nest", loss: "Empty place", new_job: "Ascent", moving_home: "Threshold", graduation: "Rise", milestone: "Closing arc", custom: "Moment form" };
+  new_baby: "Nest", loss: "Empty place", new_job: "Ascent", moving_home: "Threshold", graduation: "Rise", milestone: "Closing arc", custom: "Moment form",
+  pet: "Companion" };
 
 const L = (pos, scale, field, linescheme, motion, o = {}) => ({ pos, scale, field, linescheme, motion, kinds: "mixed", strata: 1, lines: 1, clutter: 1, checker: false, arcs: 1, rings: false, sharp: 0, ...o });
 const LAYOUT = {
@@ -63,7 +64,25 @@ const LAYOUT = {
   custom_room: L([[0.38, 0.56], [0.62, 0.56]], 1.05, "room", "vertical", "fall", { kinds: "bar", strata: 0.3, lines: 0.6, clutter: 0.5, arcs: 0.5 }),
   custom_weight: L([[0.45, 0.52], [0.55, 0.52]], 1.05, "rise", "level", "rise", { strata: 0.3, lines: 0.6, clutter: 0.55, arcs: 0.5 }),
   custom_free: L([[0.42, 0.5], [0.58, 0.5]], 1.15, "free", "cross", "scatter", { strata: 0.6, lines: 0.8, clutter: 0.7, checker: true, arcs: 0.8 }),
+  // FIT 1.3 Paw in Time: drawn inside the paw window, so the composition sits central and low (the main pad).
+  pet: L([[0.5, 0.58]], 1.0, "halo", "level", "orbit", { strata: 0.3, lines: 0.5, clutter: 0.55, arcs: 0.6, rings: false }),
 };
+
+// ---------------- FIT 1.3: the paw window (Paw in Time) ----------------
+// One paw: four toes and the main pad, as subpaths of a single path (nonzero fill unions them).
+// Drawn in a 320 x 300 design space, mapped to a box of size `s` centred on (cx, cy).
+function pawPath(g, cx, cy, s) {
+  const k = s / 320, ox = cx - 160 * k, oy = cy - 150 * k;
+  const E = (ex, ey, rx, ry, deg) => g.ellipse(ox + ex * k, oy + ey * k, rx * k, ry * k, deg * Math.PI / 180, 0, 2 * Math.PI);
+  g.beginPath();
+  E(88, 78, 30, 40, -16); E(146, 52, 30, 42, 0); E(205, 60, 29, 40, 12); E(253, 105, 26, 34, 26);
+  g.moveTo(ox + 160 * k, oy + 118 * k);
+  g.bezierCurveTo(ox + 110 * k, oy + 118 * k, ox + 70 * k, oy + 158 * k, ox + 70 * k, oy + 205 * k);
+  g.bezierCurveTo(ox + 70 * k, oy + 254 * k, ox + 112 * k, oy + 284 * k, ox + 160 * k, oy + 284 * k);
+  g.bezierCurveTo(ox + 208 * k, oy + 284 * k, ox + 250 * k, oy + 254 * k, ox + 250 * k, oy + 205 * k);
+  g.bezierCurveTo(ox + 250 * k, oy + 158 * k, ox + 210 * k, oy + 118 * k, ox + 160 * k, oy + 118 * k);
+  g.closePath();
+}
 
 let PAPER = null;
 function paperTile(n = 384) {   // fixed constant: the same paper for every artwork
@@ -123,7 +142,7 @@ function makeContour(C, ground, ink, dk, ew) {
  * Draw a picture. Returns { canvas, code, palette, motif, mirrored, hidden }.
  * scale: output pixels per "size" unit (1 gives 1600 x 900; 4 gives 6400 x 3600 for print).
  */
-export async function renderFromSeed({ mtype, date, q, master, words = null, feat = null, size = [1600, 900], ss = 2, scale = 1, cornerMark = true, mood = true, onStep = null }) {
+export async function renderFromSeed({ mtype, date, q, master, words = null, feat = null, size = [1600, 900], ss = 2, scale = 1, cornerMark = true, mood = true, caption = null, onStep = null }) {
   const step = async (n) => { if (onStep) await onStep(n); };
   const s = Object.fromEntries(DIMS.map(d => [d, q[d] / 100]));
   feat = feat || { accents: [], count: 0, season: seasonOfDate(date), light: "day" };
@@ -339,16 +358,19 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
   await step(4);
 
   if (mirror) { C.mirror(); fx = W - fx; }
-  if (feat.count >= 2 && feat.count <= 12 && !COUNTED.has(mtype)) countPoints(C, feat.count, W, H, U, gold, ink);
-  // 11 hidden Moment Mark
+  if (feat.count >= 2 && feat.count <= 12 && !COUNTED.has(mtype) && mtype !== "pet") countPoints(C, feat.count, W, H, U, gold, ink);
+  // 11 hidden Moment Mark. NOT on pet pictures (FIT 1.3): the paw stays clean; the corner mark does the work.
   const m = await markMatrix(code);
-  const hs = U * rng.r(0.040, 0.060), rot = rng.pick([0, 1, 2, 3]); let hx, hy;
-  for (let a = 0; a < 40; a++) { hx = rng.r(0.08, 0.92) * W; hy = rng.r(0.10, 0.80) * H; if (Math.hypot(hx - fx, hy - fy) > R * 1.3 && !(hx > W * 0.8 && hy > H * 0.78)) break; }
-  let mh = m; for (let r = 0; r < rot; r++) mh = mh[0].map((_, j) => mh.map(row => row[row.length - 1 - j]));   // np.rot90, counter-clockwise
-  const cell = hs / MARK_N, local = C.pixel(Math.min(W - 1, hx), Math.min(H - 1, hy));
-  { const mk = C.mask(); for (let r = 0; r < MARK_N; r++) for (let c = 0; c < MARK_N; c++) if (mh[r][c]) mk.rectangle([hx - hs / 2 + c * cell, hy - hs / 2 + r * cell, hx - hs / 2 + (c + 1) * cell - 1, hy - hs / 2 + (r + 1) * cell - 1]);
-    C.paint(mk, mix(local, ink, 0.38), 0.8); }
-  const hidden = { x: (hx + wx0) / ss, y: (hy + wy0) / ss, size: hs / ss };
+  let hidden = null;
+  if (mtype !== "pet") {
+    const hs = U * rng.r(0.040, 0.060), rot = rng.pick([0, 1, 2, 3]); let hx, hy;
+    for (let a = 0; a < 40; a++) { hx = rng.r(0.08, 0.92) * W; hy = rng.r(0.10, 0.80) * H; if (Math.hypot(hx - fx, hy - fy) > R * 1.3 && !(hx > W * 0.8 && hy > H * 0.78)) break; }
+    let mh = m; for (let r = 0; r < rot; r++) mh = mh[0].map((_, j) => mh.map(row => row[row.length - 1 - j]));   // np.rot90, counter-clockwise
+    const cell = hs / MARK_N, local = C.pixel(Math.min(W - 1, hx), Math.min(H - 1, hy));
+    { const mk = C.mask(); for (let r = 0; r < MARK_N; r++) for (let c = 0; c < MARK_N; c++) if (mh[r][c]) mk.rectangle([hx - hs / 2 + c * cell, hy - hs / 2 + r * cell, hx - hs / 2 + (c + 1) * cell - 1, hy - hs / 2 + (r + 1) * cell - 1]);
+      C.paint(mk, mix(local, ink, 0.38), 0.8); }
+    hidden = { x: (hx + wx0) / ss, y: (hy + wy0) / ss, size: hs / ss };
+  }
 
   // 12 paper grain and vignette, then 12b the gallery mount
   const tile = paperTile(), pw = C.pw, ph = C.ph, img = C.g.getImageData(0, 0, pw, ph), d = img.data;
@@ -363,7 +385,11 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
   const OW = Math.round(size[0] * scale), OH = Math.round(size[1] * scale), out = makeCanvas(OW, OH), og = out.getContext("2d", { willReadFrequently: true });
   const kk = OW / FW;
   // mount paper with grain, and the soft bevel just outside the window
-  const win = makeCanvas(OW, OH), wg = win.getContext("2d"); wg.fillStyle = "#fff"; wg.fillRect(wx0 * kk, wy0 * kk, (wx1 - wx0) * kk, (wy1 - wy0) * kk);
+  // the window: a rectangle for every moment, the paw itself for Paw in Time (FIT 1.3)
+  const pawS = Math.min(W, H * 320 / 300) * 0.98, pawCx = (wx0 + W / 2) * kk, pawCy = (wy0 + H / 2) * kk;
+  const win = makeCanvas(OW, OH), wg = win.getContext("2d"); wg.fillStyle = "#fff";
+  if (mtype === "pet") { pawPath(wg, pawCx, pawCy, pawS * kk); wg.fill(); }
+  else wg.fillRect(wx0 * kk, wy0 * kk, (wx1 - wx0) * kk, (wy1 - wy0) * kk);
   const bev = makeCanvas(OW, OH); blurInto(bev, win, 0.006 * FU * kk);
   const bd = bev.getContext("2d").getImageData(0, 0, OW, OH).data, mountCol = rgb("#f5f2eb"), od = og.createImageData(OW, OH), o = od.data;
   for (let y = 0; y < OH; y++) {
@@ -375,11 +401,20 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     }
   }
   og.putImageData(od, 0, 0);
-  og.drawImage(C.cv, 0, 0, pw, ph, wx0 * kk, wy0 * kk, W * kk, H * kk);
-  // keyline around the window
   const kl = Math.max(1, int(0.0012 * FU)) * kk, kc = ink.map(v => v * 0.9 + 0.1);
-  og.fillStyle = css(kc);
-  og.fillRect(wx0 * kk, wy0 * kk, W * kk, kl); og.fillRect(wx0 * kk, wy1 * kk - kl, W * kk, kl); og.fillRect(wx0 * kk, wy0 * kk, kl, H * kk); og.fillRect(wx1 * kk - kl, wy0 * kk, kl, H * kk);
+  if (mtype === "pet") {
+    og.save(); pawPath(og, pawCx, pawCy, pawS * kk); og.clip();
+    og.drawImage(C.cv, 0, 0, pw, ph, wx0 * kk, wy0 * kk, W * kk, H * kk);
+    og.restore();
+    // keyline around the paw
+    og.strokeStyle = css(kc); og.lineWidth = Math.max(1.5, 2.2 * kl);
+    pawPath(og, pawCx, pawCy, pawS * kk); og.stroke();
+  } else {
+    og.drawImage(C.cv, 0, 0, pw, ph, wx0 * kk, wy0 * kk, W * kk, H * kk);
+    // keyline around the window
+    og.fillStyle = css(kc);
+    og.fillRect(wx0 * kk, wy0 * kk, W * kk, kl); og.fillRect(wx0 * kk, wy1 * kk - kl, W * kk, kl); og.fillRect(wx0 * kk, wy0 * kk, kl, H * kk); og.fillRect(wx1 * kk - kl, wy0 * kk, kl, H * kk);
+  }
   // 10 date bars on the mount (the hidden date)
   og.fillStyle = css(mix(ink, mountCol, 0.25));
   [...date.replace(/-/g, "")].forEach((ch, i) => {
@@ -394,6 +429,12 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     const fs = Math.max(9, int(mn * 0.0135)) * S; og.font = `${fs}px "DejaVu Sans", Verdana, Arial, sans-serif`; og.fillStyle = css(ink); og.textBaseline = "top";
     const txt = `Life in Shapes  |  ${code}`, tw = og.measureText(txt).width;
     og.fillText(txt, (mx0 - 0.012 * mn) * S - tw, (my0 + ms) * S - fs * 1.1);
+    // FIT 1.3: the gallery label (Paw in Time) - the pet's name and the day, bottom left, like a museum plate.
+    // Drawn on the mount only, never in the art; the caller passes it already composed (e.g. "BARNEY · 14 NOV 2026").
+    if (caption) {
+      og.fillStyle = css(mix(ink, rgb("#f5f2eb"), 0.2));
+      og.fillText(String(caption).slice(0, 60), (0.035 * size[0] + 0.085 * mn) * S, (size[1] - int(mn * 0.035)) * S - fs * 1.1);
+    }
   }
   return { canvas: out, code, palette: pname, motif: MOTIF_NAMES[mtype], mirrored: mirror, dominant: dom, hidden, focal: [(wx0 + fx) / FW, (wy0 + fy) / FH] };
 }
