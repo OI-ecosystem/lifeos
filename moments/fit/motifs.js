@@ -521,7 +521,7 @@ const PET_THINGS = { ball: "ball balls tennis", bone: "bone bones chew", stick: 
 const PET_LIVELY = new Set("zoomies zoom fetch chase chased chasing run running ran jump jumped jumping bounce bouncing bounced mad bonkers wild".split(" "));
 const PET_CALM = new Set("curl curled curls purr purrs purred purring sleep sleeping asleep snooze snoozing nap napping lap cuddle cuddled snuggle snuggled dozing still quiet".split(" "));
 const T2THING = {}; for (const [k, ws] of Object.entries(PET_THINGS)) for (const w of ws.split(" ")) if (!(w in T2THING)) T2THING[w] = k;
-function petReading(words) {
+export function petReading(words) {
   const kept = keptWords(wordsOf(words || "")).filter(Boolean);
   let colour = null, manner = null; const things = [];
   for (let i = 0; i < kept.length; i++) {
