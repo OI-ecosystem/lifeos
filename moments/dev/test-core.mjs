@@ -8,4 +8,5 @@ for (const c of cases) {
   const ok = f.code === c.code && f.print_reference === c.ref && JSON.stringify(m) === JSON.stringify(c.mark) && markDecode(m) === c.code;
   if (!ok) { bad++; console.log("MISMATCH", c.slug, f.code, c.code, f.print_reference, c.ref); }
 }
-console.log(`${cases.length - bad}/${cases.length} match the Python reference exactly`);
+const py = cases.filter(c => !c.slug.endsWith("-js")).length;
+console.log(`${cases.length - bad}/${cases.length} match the stored references exactly (${py} from the Python reference; the -js cases are locked from the JS engine, FIT 1.3)`);
