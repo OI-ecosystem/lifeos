@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://oi-engine-licence.polished-wind-11f7.workers.dev; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>OI Engine · Opportunity Intelligence</title>
+<meta name="description" content="Signal, Pattern, Decision and Strategy engines for the Opportunity Intelligence method. Local first.">
+<meta name="theme-color" content="#041214">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+<aside class="rail" aria-label="Main navigation">
+  <a class="brand" href="#/home" aria-label="OI Engine home"><span class="bars"><i></i><i></i><i></i></span><span><b>OI Engine</b><small>Signal333 Ventures</small></span></a>
+  <button class="cap" data-act="capture"><span>+ Capture</span><kbd>C</kbd></button>
+  <button class="searchbtn" data-act="palette"><span>Search and commands</span><kbd>Ctrl K</kbd></button>
+  <nav class="rgroup" aria-label="Desk"><div class="rlabel">Desk</div>
+    <a data-nav="home" href="#/home"><span class="ic"><span class="bars sm"><i></i><i></i><i></i></span></span>Atlas<kbd>H</kbd></a>
+    <a data-nav="review" href="#/review/weekly"><span class="ic">&#9673;</span>Reviews<kbd>R</kbd></a>
+    <a data-nav="scorecard" href="#/scorecard"><span class="ic">&#8776;</span>Scorecard<kbd>S</kbd></a>
+  </nav>
+  <nav class="rgroup" aria-label="Engines"><div class="rlabel">Engines</div>
+    <a data-nav="signals" href="#/signals" class="e-signal"><span class="ic"><svg class="sym" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg></span>Signal<span class="lock" data-lock="signal"></span><kbd>1</kbd></a>
+    <a data-nav="patterns" href="#/patterns" class="e-pattern"><span class="ic"><svg class="sym" width="12" height="12" viewBox="0 0 12 12"><polygon points="6,1 11.5,11 0.5,11"/></svg></span>Pattern<span class="lock" data-lock="pattern"></span><kbd>2</kbd></a>
+    <a data-nav="decisions" href="#/decisions" class="e-decision"><span class="ic"><svg class="sym" width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></span>Decision<span class="lock" data-lock="decision"></span><kbd>3</kbd></a>
+    <a data-nav="strategy" href="#/strategy" class="e-strategy"><span class="ic"><svg class="sym" width="12" height="12" viewBox="0 0 12 12"><polygon points="6,0.6 10.8,3.3 10.8,8.7 6,11.4 1.2,8.7 1.2,3.3"/></svg></span>Strategy<span class="lock" data-lock="strategy"></span><kbd>4</kbd></a>
+  </nav>
+  <nav class="rgroup" aria-label="More"><div class="rlabel">More</div>
+    <a data-nav="learn" href="#/learn"><span class="ic">&#9636;</span>Learn<kbd>L</kbd></a>
+    <a data-nav="settings" href="#/settings"><span class="ic">&#9881;</span>Settings<kbd>,</kbd></a>
+  </nav>
+  <div class="rfoot"><div class="lic" id="licBox"></div><a class="muted small" href="https://alpha333.org" target="_blank" rel="noopener">alpha333.org</a></div>
+</aside>
+<div class="col">
+  <div class="mtop"><a class="brand" href="#/home"><span class="bars"><i></i><i></i><i></i></span><span><b>OI Engine</b><small>Signal333 Ventures</small></span></a><button class="iconbtn" data-act="palette" aria-label="Search">&#8981;</button></div>
+  <div class="ticker" aria-hidden="true"><div class="tk-track" id="tkTrack"></div></div>
+  <nav class="mswitch" id="mswitch" aria-label="Engines"></nav>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+</div>
+<div id="scrim"></div>
+<aside id="drawer" class="drawer" aria-label="Detail" role="complementary"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav class="tabbar" aria-label="Mobile">
+  <a data-nav="home" href="#/home"><span class="bars sm"><i></i><i></i><i></i></span>Atlas</a>
+  <a data-nav="signals" href="#/signals"><svg class="sym" width="16" height="16" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>Signals</a>
+  <button class="fab" data-act="capture" aria-label="Capture a signal">+</button>
+  <a data-nav="review" href="#/review/weekly"><span class="tb-ic">&#9673;</span>Review</a>
+  <a data-nav="scorecard" href="#/scorecard"><span class="tb-ic">&#8776;</span>Score</a>
+</nav>
+<script src="app.js" defer></script>
+</body>
+</html>
