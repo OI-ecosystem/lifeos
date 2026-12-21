@@ -142,7 +142,7 @@ function makeContour(C, ground, ink, dk, ew) {
  * Draw a picture. Returns { canvas, code, palette, motif, mirrored, hidden }.
  * scale: output pixels per "size" unit (1 gives 1600 x 900; 4 gives 6400 x 3600 for print).
  */
-export async function renderFromSeed({ mtype, date, q, master, words = null, feat = null, size = [1600, 900], ss = 2, scale = 1, cornerMark = true, mood = true, onStep = null }) {
+export async function renderFromSeed({ mtype, date, q, master, words = null, feat = null, size = [1600, 900], ss = 2, scale = 1, cornerMark = true, mood = true, caption = null, onStep = null }) {
   const step = async (n) => { if (onStep) await onStep(n); };
   const s = Object.fromEntries(DIMS.map(d => [d, q[d] / 100]));
   feat = feat || { accents: [], count: 0, season: seasonOfDate(date), light: "day" };
@@ -429,6 +429,12 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     const fs = Math.max(9, int(mn * 0.0135)) * S; og.font = `${fs}px "DejaVu Sans", Verdana, Arial, sans-serif`; og.fillStyle = css(ink); og.textBaseline = "top";
     const txt = `Life in Shapes  |  ${code}`, tw = og.measureText(txt).width;
     og.fillText(txt, (mx0 - 0.012 * mn) * S - tw, (my0 + ms) * S - fs * 1.1);
+    // FIT 1.3: the gallery label (Paw in Time) - the pet's name and the day, bottom left, like a museum plate.
+    // Drawn on the mount only, never in the art; the caller passes it already composed (e.g. "BARNEY · 14 NOV 2026").
+    if (caption) {
+      og.fillStyle = css(mix(ink, rgb("#f5f2eb"), 0.2));
+      og.fillText(String(caption).slice(0, 60), (0.035 * size[0] + 0.085 * mn) * S, (size[1] - int(mn * 0.035)) * S - fs * 1.1);
+    }
   }
   return { canvas: out, code, palette: pname, motif: MOTIF_NAMES[mtype], mirrored: mirror, dominant: dom, hidden, focal: [(wx0 + fx) / FW, (wy0 + fy) / FH] };
 }

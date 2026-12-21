@@ -1,4 +1,4 @@
-// VERSION 1.0 (21 Dec 2026) - Paw in Time page. First version, adapted from the Life in Shapes page (moments/app.js).
+// VERSION 1.1 (21 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
 // Everything happens in this browser. The pet's name, date and your words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "../moments/fit/core.js";
 import { renderFromSeed } from "../moments/fit/render.js";
@@ -22,6 +22,9 @@ function accountKey() {
   catch (e) { if (!window.__lisKey) window.__lisKey = make(); return window.__lisKey; }
 }
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const galleryLabel = (name, date) => { const n = (name || "").trim().toUpperCase().slice(0, 24); if (!n) return null;
+  return `${n} · ${+date.slice(8, 10)} ${MONTHS[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}`; };
 const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const NAMES = { ball: "their ball", bone: "their bone", stick: "their stick", feather: "their feather", fish: "their fish", mouse: "their mouse", blanket: "their blanket", collar: "their collar" };
 function showPicked() {   // which words are shaping the paw, plus one gentle nudge at a time (never blocking)
@@ -94,11 +97,12 @@ form.addEventListener("submit", async e => {
     const scores = Object.fromEntries(DIMS.map(d => [d, +$(`#s-${d}`).value / 100]));
     const text = words.value.trim();
     const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: accountKey() }, text, "pet", todayLocal(), scores);
-    const r = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1 });
+    const caption = galleryLabel($("#name").value, f.date);
+    const r = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1, caption });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    last = { text, f, focal: r.focal };
+    last = { text, f, focal: r.focal, caption };
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the paw could not be drawn: " + (err && err.message ? err.message : err));
@@ -109,7 +113,7 @@ form.addEventListener("submit", async e => {
 function prepareFull(p) {
   p.big = new Promise(res => setTimeout(res, 800)).then(async () => {
     if (p !== last) return null;
-    const big = await renderFromSeed({ mtype: "pet", date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.text, feat: p.f.features, size: SIZE, scale: FULL_SCALE });
+    const big = await renderFromSeed({ mtype: "pet", date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.text, feat: p.f.features, size: SIZE, scale: FULL_SCALE, caption: p.caption });
     return toJpeg(big.canvas);
   }).catch(() => null);
 }
@@ -135,9 +139,9 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     await new Promise(r => setTimeout(r, 30));
     const { f, text } = last;
     let blob = last.big ? await last.big : null;
-    if (!blob) { const big = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: FULL_SCALE }); blob = await toJpeg(big.canvas); }
+    if (!blob) { const big = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: FULL_SCALE, caption: last.caption }); blob = await toJpeg(big.canvas); }
     try { sessionStorage.setItem("paw-reveal", JSON.stringify({ code: f.code, words: text, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
-      wall: { mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features } })); } catch (e) {}
+      wall: { mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, caption: last.caption } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
     if (gift) params.gift = "1";
