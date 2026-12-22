@@ -122,6 +122,9 @@ const note = (msg) => { const n = $("#buy-note"); n.textContent = msg; n.hidden 
 const toJpeg = async (cv) => cv.convertToBlob ? cv.convertToBlob({ type: "image/jpeg", quality: 0.93 }) : new Promise(r => cv.toBlob(r, "image/jpeg", 0.93));
 async function checkout(product, blob, params) {
   const q = new URLSearchParams({ product, back: "paw", ...params });
+  // Partner tag (partner.js): only present when the buyer arrived through a partner link in the last 30 days.
+  const partnerTag = typeof window.lisPartner === "function" ? window.lisPartner() : "";
+  if (partnerTag) q.set("partner", partnerTag);
   const r = await fetch(`${ORDER_API}/lis/checkout?${q}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
   const out = await r.json().catch(() => ({}));
   if (!r.ok || !out.url) throw new Error(out.error || "Checkout could not be opened. Please try again.");
