@@ -16,1414 +16,441 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Alpha333", "alternateName": "Signal333 Ventures", "url": "https://alpha333.org/", "email": "hello@alpha333.org", "sameAs": ["https://www.linkedin.com/in/oisuite/"], "description": "Alpha333 — a proprietary IP portfolio spanning financial markets, crypto, infrastructure, intelligence, and emerging digital economies."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Alpha333", "url": "https://alpha333.org/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Bebas+Neue&display=swap');
-
-/* ── TOKENS ──────────────────────────────── */
-:root {
-  --bg:         #f5f7fa;
-  --bg2:        #eef1f5;
-  --surface:    #ffffff;
-  --border:     #e2e8f0;
-  --border-hi:  #cbd5e1;
-  --text:       #0f172a;
-  --body-text:  #334155;
-  --muted:      #64748b;
-  --faint:      #94a3b8;
-  --accent:     #3b82f6;
-  --brand-blue: #3b82f6;
-  --accent-dim: #2563eb;
-  --accent-glow:rgba(59,130,246,0.10);
-  --display: 'Bebas Neue', sans-serif;
-  --body:    'Barlow', sans-serif;
-}
-
-/* ── LIFEOS WORDMARK SYSTEM ──────────────── */
-/* Applied wherever LIFEOS appears as a brand mark */
-/* LIFE = inherit size/colour; OS = ~75% size, brand blue, baseline-aligned */
-.os{
-  color:var(--brand-blue);
-  font-size:0.75em;
-  vertical-align:baseline;
-  letter-spacing:0.04em;
-}
-
-/* Inside buttons: uniform white, full size — no differentiation */
-.btn .os,
-.btn-cta-final .os{
-  color:inherit;
-  font-size:1em;
-  vertical-align:baseline;
-  letter-spacing:inherit;
-}
-
-/* ── RESET ────────────────────────────────── */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;font-size:16px}
-body{
-  background:var(--bg);
-  color:var(--body-text);
-  font-family:var(--body);
-  font-weight:300;
-  line-height:1.7;
-  overflow-x:hidden;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#F7F8FA;font-family:'Barlow',sans-serif;color:#0F172A;-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
-
-/* ── STICKY NAV ───────────────────────────── */
-nav{
-  position:fixed;top:0;left:0;right:0;
-  z-index:100;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 clamp(24px,5vw,72px);
-  height:60px;
-  background:rgba(11,18,32,0.88);
-  backdrop-filter:blur(16px);
-  border-bottom:1px solid rgba(255,255,255,0.06);
-  transition:background .3s, border-color .3s;
-}
-nav.light{
-  background:rgba(245,247,250,0.94);
-  border-bottom:1px solid var(--border);
-}
-
-.nav-logo{
-  font-family:var(--display);
-  font-size:22px;
-  letter-spacing:0.08em;
-  color:#ffffff;
-}
-nav.light .nav-logo{color:var(--text);}
-
-.nav-links{
-  display:flex;gap:clamp(16px,3vw,36px);
-  list-style:none;
-}
-.nav-links a{
-  font-size:12px;
-  letter-spacing:0.15em;
-  text-transform:uppercase;
-  color:rgba(255,255,255,0.5);
-  transition:color .2s;
-}
-nav.light .nav-links a{color:var(--muted);}
-.nav-links a:hover{color:#ffffff;}
-nav.light .nav-links a:hover{color:var(--text);}
-
-.nav-cta{
-  font-size:12px;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  color:var(--accent);
-  border:1px solid rgba(59,130,246,0.45);
-  padding:7px 16px;
-  border-radius:3px;
-  transition:background .2s,border-color .2s;
-}
-.nav-cta:hover{background:rgba(59,130,246,0.12);border-color:var(--accent);}
-
-.nav-hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;}
-.nav-hamburger span{display:block;width:22px;height:1.5px;background:rgba(255,255,255,0.5);margin:5px 0;transition:.2s;}
-nav.light .nav-hamburger span{background:var(--muted);}
-
-/* ── SHARED UTILITIES ────────────────────── */
-.container{
-  max-width:1080px;
-  margin:0 auto;
-  padding:0 clamp(24px,5vw,72px);
-  position:relative;z-index:1;
-}
-
-.label{
-  display:inline-block;
-  font-size:10px;
-  letter-spacing:0.22em;
-  text-transform:uppercase;
-  color:var(--muted);
-  margin-bottom:18px;
-}
-.label--accent{color:var(--accent);}
-
-h2{
-  font-family:var(--display);
-  font-size:clamp(36px,5vw,58px);
-  letter-spacing:0.04em;
-  line-height:1.05;
-  color:var(--text);
-  margin-bottom:20px;
-}
-
-.section-rule{
-  width:40px;height:1px;
-  background:var(--accent);
-  margin-bottom:28px;
-  opacity:.7;
-}
-
-/* Reveal animation */
-.reveal{
-  opacity:0;
-  transform:translateY(24px);
-  transition:opacity .65s ease, transform .65s ease;
-}
-.reveal.visible{opacity:1;transform:none;}
-
-/* ── BUTTONS ──────────────────────────────── */
-.btn{
-  display:inline-block;
-  font-family:var(--body);
-  font-size:12px;
-  font-weight:500;
-  letter-spacing:0.14em;
-  text-transform:uppercase;
-  padding:13px 24px;
-  border-radius:3px;
-  cursor:pointer;
-  transition:all .2s;
-  border:none;
-}
-.btn-primary{
-  background:var(--accent);
-  color:#ffffff;
-}
-.btn-primary:hover{background:var(--accent-dim);transform:translateY(-1px);}
-
-.btn-ghost{
-  background:#ffffff;
-  color:var(--text);
-  border:1px solid var(--border-hi);
-}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
-
-.btn-small{
-  font-size:11px;
-  padding:9px 18px;
-}
-
-/* ── HERO — DARK, COMPACT IDENTITY ─────────── */
-#hero{
-  padding:132px 0 56px;
-  position:relative;
-  overflow:hidden;
-  background:#0b1220;
-}
-
-/* Deep radial glow */
-#hero::before{
-  content:'';
-  position:absolute;
-  inset:0;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 40%,
-      rgba(59,130,246,0.13) 0%,
-      rgba(59,130,246,0.04) 50%,
-      transparent 75%);
-  pointer-events:none;
-}
-
-.hero-inner{
-  text-align:center;
-  max-width:820px;
-  margin:0 auto;
-}
-
-.hero-eyebrow{
-  font-size:11px;
-  letter-spacing:0.3em;
-  text-transform:uppercase;
-  color:rgba(91,150,255,0.85);
-  margin-bottom:28px;
-  opacity:0;
-  animation:fadeUp .6s .1s forwards;
-}
-
-.hero-title{
-  font-family:var(--display);
-  font-size:clamp(80px,14vw,160px);
-  letter-spacing:0.02em;
-  line-height:0.92;
-  color:#ffffff;
-  opacity:0;
-  animation:fadeUp .7s .25s forwards;
-}
-
-.hero-title--compact{
-  font-size:clamp(52px,9vw,96px);
-}
-
-.hero-portfolio-eyebrow{
-  margin-top:20px;
-  opacity:0;
-  animation:fadeUp .7s .4s forwards;
-}
-
-.hero-sub{
-  font-family:var(--display);
-  font-size:clamp(32px,5vw,52px);
-  letter-spacing:0.06em;
-  color:rgba(203,213,225,0.75);
-  margin-top:10px;
-  opacity:0;
-  animation:fadeUp .7s .4s forwards;
-}
-
-.hero-human{
-  font-size:clamp(15px,2vw,19px);
-  font-weight:300;
-  color:#cbd5e1;
-  letter-spacing:0.02em;
-  margin-top:14px;
-  opacity:0;
-  animation:fadeUp .7s .48s forwards;
-}
-
-.hero-arrow{
-  display:flex;align-items:center;justify-content:center;gap:14px;
-  margin:28px 0 16px;
-  opacity:0;
-  animation:fadeUp .7s .55s forwards;
-}
-.hero-arrow-label{
-  font-size:13px;letter-spacing:0.1em;color:rgba(203,213,225,0.7);
-}
-.hero-arrow-line{
-  width:80px;height:1px;background:var(--accent);opacity:.4;
-}
-.hero-arrow-head{
-  font-size:13px;color:var(--accent);letter-spacing:0.08em;font-style:italic;font-weight:300;
-}
-
-.hero-desc{
-  font-size:16px;
-  color:#cbd5e1;
-  max-width:520px;
-  margin:0 auto 36px;
-  font-weight:300;
-  opacity:0;
-  animation:fadeUp .7s .65s forwards;
-}
-
-.hero-desc--compact{
-  margin:14px auto 0;
-  opacity:0;
-  animation:fadeUp .7s .55s forwards;
-}
-
-.hero-buttons{
-  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
-  opacity:0;
-  animation:fadeUp .7s .78s forwards;
-}
-
-/* Ghost button — white outline for dark hero */
-.btn-ghost-dark{
-  display:inline-block;
-  font-family:var(--body);
-  font-size:12px;
-  font-weight:500;
-  letter-spacing:0.14em;
-  text-transform:uppercase;
-  padding:13px 24px;
-  border-radius:3px;
-  cursor:pointer;
-  transition:all .2s;
-  background:transparent;
-  color:#ffffff;
-  border:1px solid rgba(255,255,255,0.28);
-}
-.btn-ghost-dark:hover{
-  background:rgba(255,255,255,0.06);
-  border-color:rgba(255,255,255,0.5);
-}
-
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(20px);}
-  to{opacity:1;transform:none;}
-}
-@keyframes fadeIn{
-  from{opacity:0;}to{opacity:1;}
-}
-
-/* ── PHILOSOPHY — DARK BAND BELOW THE GRID ─── */
-#philosophy{
-  position:relative;
-  overflow:hidden;
-  background:#0b1220;
-  padding:88px 0 80px;
-}
-#philosophy::before{
-  content:'';
-  position:absolute;
-  inset:0;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 40%,
-      rgba(59,130,246,0.11) 0%,
-      rgba(59,130,246,0.03) 50%,
-      transparent 75%);
-  pointer-events:none;
-}
-.phil-statement{
-  font-family:var(--display);
-  font-size:clamp(32px,5vw,52px);
-  letter-spacing:0.06em;
-  color:#ffffff;
-  text-align:center;
-  margin-top:14px;
-}
-.phil-human{
-  font-size:clamp(15px,2vw,19px);
-  font-weight:300;
-  color:#cbd5e1;
-  letter-spacing:0.02em;
-  margin-top:14px;
-  text-align:center;
-}
-.phil-arrow{
-  display:flex;align-items:center;justify-content:center;gap:14px;
-  margin:28px 0 16px;
-}
-.phil-arrow-label{font-size:13px;letter-spacing:0.1em;color:rgba(203,213,225,0.7);}
-.phil-arrow-line{width:80px;height:1px;background:var(--accent);opacity:.4;}
-.phil-arrow-head{font-size:13px;color:var(--accent);letter-spacing:0.08em;font-style:italic;font-weight:300;}
-.phil-desc{
-  font-size:16px;
-  color:#cbd5e1;
-  max-width:560px;
-  margin:0 auto 36px;
-  font-weight:300;
-  text-align:center;
-}
-.phil-buttons{
-  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
-}
-
-/* ── HERO → LIGHT TRANSITION ─────────────── */
-#hero-bridge{
-  height:40px;
-  background:linear-gradient(to bottom, #0b1220, var(--bg));
-}
-#philosophy-bridge{
-  height:60px;
-  background:linear-gradient(to bottom, #0b1220, var(--bg));
-}
-
-/* ── START ANYWHERE (NEW MID SECTION) ────── */
-#start-anywhere{
-  padding:clamp(56px,7vw,96px) 0;
-  background:var(--bg);
-  border-bottom:1px solid var(--border);
-}
-
-.start-anywhere-inner{
-  max-width:680px;
-  margin:0 auto;
-  text-align:center;
-}
-
-.start-anywhere-inner h3{
-  font-family:var(--display);
-  font-size:clamp(28px,4vw,42px);
-  letter-spacing:0.04em;
-  color:var(--text);
-  margin-bottom:10px;
-}
-
-.start-anywhere-inner .sa-sub{
-  font-size:15px;
-  color:var(--muted);
-  margin-bottom:32px;
-}
-
-.sa-items{
-  display:flex;
-  flex-direction:column;
-  gap:0;
-  margin-bottom:28px;
-  text-align:left;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  overflow:hidden;
-  box-shadow:0 2px 12px rgba(0,0,0,0.04);
-}
-
-.sa-item{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  padding:16px 24px;
-  border-bottom:1px solid var(--border);
-  font-size:14px;
-  color:var(--body-text);
-  transition:background .15s;
-}
-.sa-item:last-child{border-bottom:none;}
-.sa-item:hover{background:var(--bg);}
-
-.sa-item-label{
-  font-weight:500;
-  color:var(--text);
-  min-width:90px;
-}
-.sa-item-arrow{
-  color:var(--accent);
-  font-size:13px;
-  flex-shrink:0;
-}
-.sa-item-desc{
-  color:var(--muted);
-  font-size:13px;
-}
-
-.sa-closer{
-  padding:18px 24px;
-  background:linear-gradient(135deg,#f0f6ff,#eef4ff);
-  border-top:1px solid rgba(59,130,246,0.12);
-  display:flex;
-  align-items:center;
-  gap:16px;
-  font-size:14px;
-}
-.sa-closer-label{
-  font-weight:500;
-  color:var(--accent);
-  min-width:90px;
-}
-.sa-closer-arrow{color:var(--accent);font-size:13px;flex-shrink:0;}
-.sa-closer-desc{color:var(--accent-dim);font-size:13px;}
-
-/* ── WHAT IS LIFE OS ──────────────────────── */
-#what{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-}
-
-.what-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:64px;
-  align-items:center;
-}
-
-.what-text p{
-  font-size:16px;
-  color:var(--body-text);
-  margin-bottom:16px;
-  max-width:440px;
-}
-
-.what-pillars{
-  display:flex;flex-direction:column;gap:14px;
-}
-
-.pillar{
-  display:flex;align-items:flex-start;gap:14px;
-  padding:18px 20px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:8px;
-  box-shadow:0 2px 12px rgba(0,0,0,0.04);
-  transition:border-color .2s, box-shadow .2s;
-}
-.pillar:hover{
-  border-color:var(--border-hi);
-  box-shadow:0 4px 20px rgba(0,0,0,0.06);
-}
-
-.pillar-dot{
-  width:8px;height:8px;
-  border-radius:50%;
-  background:var(--accent);
-  margin-top:8px;
-  flex-shrink:0;
-}
-.pillar-name{
-  font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;
-}
-.pillar-desc{font-size:13px;color:var(--muted);}
-
-/* ── TWO LAYERS ───────────────────────────── */
-#layers{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-  background:var(--bg2);
-}
-
-.layers-head{text-align:center;margin-bottom:56px;}
-.layers-head h2{margin-bottom:12px;}
-.layers-head p{font-size:15px;color:var(--body-text);max-width:480px;margin:0 auto;}
-
-.layers-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:24px;
-}
-
-.layer-card{
-  position:relative;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:40px 36px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.04);
-  transition:border-color .25s, box-shadow .25s, transform .25s;
-  overflow:hidden;
-}
-.layer-card::before{
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;
-  height:2px;
-  background:var(--accent);
-  opacity:0;
-  transition:opacity .25s;
-}
-.layer-card:hover{
-  border-color:rgba(59,130,246,0.3);
-  box-shadow:0 8px 32px rgba(59,130,246,0.08);
-  transform:translateY(-3px);
-}
-.layer-card:hover::before{opacity:1;}
-
-.layer-number{
-  font-family:var(--display);
-  font-size:72px;
-  color:var(--border-hi);
-  line-height:1;
-  margin-bottom:12px;
-  letter-spacing:0.02em;
-}
-
-.layer-name{
-  font-family:var(--display);
-  font-size:38px;
-  letter-spacing:0.04em;
-  color:var(--text);
-  margin-bottom:14px;
-}
-
-.layer-desc{
-  font-size:15px;
-  color:var(--body-text);
-  margin-bottom:24px;
-  max-width:320px;
-  line-height:1.65;
-}
-
-.layer-powered{
-  font-size:11px;
-  letter-spacing:0.18em;
-  text-transform:uppercase;
-  color:var(--accent);
-  margin-bottom:22px;
-  display:flex;align-items:center;gap:8px;
-}
-.layer-powered::before{
-  content:'';display:block;
-  width:20px;height:1px;background:var(--accent);
-}
-
-.layer-buttons{display:flex;flex-direction:column;gap:10px;}
-
-.layer-includes{
-  display:flex;flex-wrap:wrap;gap:8px;
-  margin-bottom:24px;
-}
-.layer-includes span{
-  font-size:11px;
-  letter-spacing:0.03em;
-  color:var(--muted);
-  background:var(--bg2);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:5px 12px;
-}
-
-/* ── INSIDE ───────────────────────────────── */
-#inside{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-}
-
-.inside-head{margin-bottom:52px;}
-
-.inside-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:24px;
-}
-
-.inside-card{
-  padding:32px 32px 28px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.04);
-  transition:border-color .2s, box-shadow .2s;
-}
-.inside-card:hover{
-  border-color:rgba(59,130,246,0.25);
-  box-shadow:0 6px 24px rgba(59,130,246,0.07);
-}
-
-.inside-tag{
-  font-size:10px;
-  letter-spacing:0.2em;
-  text-transform:uppercase;
-  color:var(--accent);
-  margin-bottom:14px;
-}
-
-.inside-card h3{
-  font-family:var(--display);
-  font-size:28px;
-  letter-spacing:0.04em;
-  color:var(--text);
-  margin-bottom:12px;
-}
-.inside-card p{
-  font-size:14px;
-  color:var(--body-text);
-  margin-bottom:22px;
-  line-height:1.65;
-  max-width:340px;
-}
-
-/* ── WHO ──────────────────────────────────── */
-#who{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-  background:var(--bg2);
-}
-
-.who-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:64px;
-  align-items:start;
-}
-
-.who-list{
-  list-style:none;
-  display:flex;flex-direction:column;gap:0;
-}
-.who-list li{
-  padding:16px 0;
-  border-bottom:1px solid var(--border);
-  font-size:15px;
-  color:var(--body-text);
-  display:flex;align-items:center;gap:14px;
-  transition:color .2s;
-}
-.who-list li:hover{color:var(--text);}
-.who-list li::before{
-  content:'';
-  display:block;
-  width:5px;height:5px;
-  border-radius:50%;
-  background:var(--accent);
-  flex-shrink:0;
-  opacity:.7;
-}
-
-.who-statement{
-  padding:36px 32px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  border-left:3px solid var(--accent);
-  box-shadow:0 4px 20px rgba(0,0,0,0.04);
-}
-.who-statement blockquote{
-  font-size:18px;
-  font-weight:300;
-  font-style:italic;
-  color:var(--text);
-  line-height:1.6;
-  margin-bottom:20px;
-}
-.who-statement cite{
-  font-size:11px;
-  letter-spacing:0.18em;
-  text-transform:uppercase;
-  color:var(--accent);
-  font-style:normal;
-}
-
-/* ── START ────────────────────────────────── */
-#start{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-}
-
-.start-head{text-align:center;margin-bottom:52px;}
-
-.start-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
-}
-
-.start-card{
-  padding:32px 28px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.04);
-  transition:border-color .2s, box-shadow .2s, transform .2s;
-  position:relative;
-}
-.start-card:hover{
-  border-color:var(--border-hi);
-  box-shadow:0 8px 28px rgba(0,0,0,0.07);
-  transform:translateY(-2px);
-}
-
-.start-card.featured{
-  border-color:rgba(59,130,246,0.3);
-  background:linear-gradient(135deg,#f0f6ff,#eef4ff);
-  box-shadow:0 4px 24px rgba(59,130,246,0.08);
-}
-.start-card.featured::after{
-  content:'FULL SYSTEM';
-  position:absolute;top:16px;right:16px;
-  font-size:9px;letter-spacing:0.2em;
-  color:var(--accent);
-  background:rgba(59,130,246,0.08);
-  padding:3px 8px;border-radius:2px;
-}
-
-.start-num{
-  font-family:var(--display);
-  font-size:48px;
-  color:var(--border-hi);
-  line-height:1;
-  margin-bottom:16px;
-}
-.start-card h3{
-  font-family:var(--display);
-  font-size:24px;
-  letter-spacing:0.04em;
-  color:var(--text);
-  margin-bottom:10px;
-}
-.start-card p{
-  font-size:13px;color:var(--muted);
-  margin-bottom:22px;line-height:1.6;
-}
-
-/* ── SYSTEMS GRID ─────────────────────────── */
-.sys-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:16px;
-}
-@media (max-width:800px){.sys-grid{grid-template-columns:repeat(2,1fr);}}
-@media (max-width:520px){.sys-grid{grid-template-columns:1fr;}}
-
-.sys-card{
-  display:block;
-  padding:22px 20px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.04);
-  transition:border-color .2s, box-shadow .2s, transform .2s;
-  min-height:130px;
-}
-.sys-card:hover{
-  border-color:var(--border-hi);
-  box-shadow:0 8px 28px rgba(0,0,0,0.07);
-  transform:translateY(-2px);
-}
-.sys-card h3{
-  font-family:var(--display);
-  font-size:19px;
-  letter-spacing:0.03em;
-  color:var(--text);
-  margin-bottom:6px;
-}
-.sys-card p{
-  font-size:12px;color:var(--muted);
-  margin-bottom:14px;line-height:1.5;
-}
-.sys-card .sys-go{
-  font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
-  color:var(--accent);
-}
-.sys-card.sys-featured{
-  grid-column:1 / -1;
-  position:relative;
-  padding:32px 30px;
-  background:linear-gradient(135deg,#0b1220,#111c30);
-  border:1px solid rgba(59,130,246,0.4);
-  box-shadow:0 8px 32px rgba(59,130,246,0.15);
-  min-height:auto;
-}
-.sys-card.sys-featured:hover{
-  border-color:var(--accent);
-  box-shadow:0 12px 40px rgba(59,130,246,0.22);
-}
-.sys-card.sys-featured h3{
-  font-size:26px;
-  color:#ffffff;
-}
-.sys-card.sys-featured p{
-  font-size:13.5px;
-  color:rgba(203,213,225,0.85);
-  max-width:640px;
-}
-.sys-card.sys-featured .sys-go{
-  color:#7cb0ff;
-  font-weight:500;
-}
-.sys-featured-badge{
-  display:inline-block;
-  font-size:10px;
-  letter-spacing:0.16em;
-  text-transform:uppercase;
-  color:#7cb0ff;
-  background:rgba(59,130,246,0.14);
-  border:1px solid rgba(59,130,246,0.35);
-  padding:4px 10px;
-  border-radius:3px;
-  margin-bottom:14px;
-}
-
-.sys-card.sys-placeholder{
-  background:var(--bg2);
-  border-style:dashed;
-  cursor:default;
-}
-.sys-card.sys-placeholder:hover{transform:none;box-shadow:0 4px 20px rgba(0,0,0,0.04);}
-.sys-card.sys-placeholder h3{color:var(--faint);}
-.sys-card .sys-go--placeholder{
-  color:var(--faint);
-  background:rgba(148,163,184,0.12);
-  padding:3px 8px;border-radius:2px;
-  display:inline-block;
-}
-
-/* ── FINAL CTA ────────────────────────────── */
-#final{
-  padding:clamp(80px,10vw,140px) 0;
-  border-top:1px solid var(--border);
-  text-align:center;
-  background:var(--bg2);
-  position:relative;
-  overflow:hidden;
-}
-#final::before{
-  content:'';
-  position:absolute;
-  top:50%;left:50%;transform:translate(-50%,-50%);
-  width:700px;height:500px;
-  background:radial-gradient(ellipse, rgba(59,130,246,0.05) 0%, transparent 70%);
-  pointer-events:none;
-}
-
-.final-statement{
-  font-family:var(--display);
-  font-size:clamp(28px,4vw,48px);
-  letter-spacing:0.03em;
-  color:var(--text);
-  max-width:700px;
-  margin:0 auto 14px;
-  line-height:1.15;
-}
-.final-statement em{color:var(--accent);font-style:normal;}
-
-.final-sub{
-  font-size:15px;color:var(--muted);
-  margin-bottom:36px;max-width:400px;margin-left:auto;margin-right:auto;
-}
-
-.final-buttons{
-  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
-  margin-bottom:0;
-}
-
-.btn-cta-final{
-  display:inline-block;
-  font-family:var(--body);
-  font-size:14px;
-  font-weight:600;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  padding:17px 40px;
-  border-radius:4px;
-  cursor:pointer;
-  background:var(--accent);
-  color:#ffffff;
-  border:none;
-  transition:all .2s;
-  box-shadow:0 4px 20px rgba(59,130,246,0.25);
-}
-.btn-cta-final:hover{
-  background:var(--accent-dim);
-  transform:translateY(-2px);
-  box-shadow:0 8px 28px rgba(59,130,246,0.32);
-}
-
-.final-cta-note{
-  font-size:13px;
-  color:var(--muted);
-  margin-top:14px;
-  letter-spacing:0.01em;
-}
-
-/* ── FOOTER ───────────────────────────────── */
-footer{
-  border-top:1px solid var(--border);
-  padding:32px 0;
-  background:var(--surface);
-}
-
-.footer-inner{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:20px;
-}
-.footer-brand{
-  font-family:var(--display);
-  font-size:20px;
-  letter-spacing:0.08em;
-  color:var(--muted);
-}
-.footer-links{
-  display:flex;gap:28px;list-style:none;flex-wrap:wrap;
-}
-.footer-links a{
-  font-size:11px;letter-spacing:0.15em;text-transform:uppercase;
-  color:var(--faint);transition:color .2s;
-}
-.footer-links a:hover{color:var(--text);}
-.footer-copy{
-  font-size:11px;color:var(--faint);
-  letter-spacing:0.1em;
-}
-
-/* ── RESPONSIVE ───────────────────────────── */
-@media(max-width:768px){
-  .nav-links,.nav-cta{display:none;}
-  .nav-hamburger{display:block;}
-
-  .what-grid,
-  .layers-grid,
-  .inside-grid,
-  .who-grid,
-  .start-grid{
-    grid-template-columns:1fr;
-    gap:20px;
-  }
-  .what-text p{max-width:100%;}
-  .hero-buttons{flex-direction:column;align-items:center;}
-  .final-buttons{flex-direction:column;align-items:center;}
-  .footer-inner{flex-direction:column;text-align:center;}
-  .footer-links{justify-content:center;}
-}
-
-/* ── REBUILD, NOV 2026 ───────────────────── */
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:3px}
-#systems{padding:16px 0 72px}
-.sys-card{position:relative;min-height:150px}
-.sys-card h3{font-size:21px}
-.sys-card h3.keepcase{font-family:var(--body);font-weight:800;font-size:20px;letter-spacing:0;line-height:1.3;text-transform:none}
-.sys-card p{font-size:14px;line-height:1.55;color:var(--body-text);font-weight:400}
-.sys-card .sys-go{font-size:11.5px;font-weight:500}
-.sys-card.sys-featured p{font-size:15.5px}
-.sys-next{display:block;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.6;color:rgba(203,213,225,.9);max-width:640px}
-.sys-next .st{margin:0 10px 0 0;vertical-align:1px}
-.sys-card.sys-placeholder p,.sys-card.sys-quiet p{color:var(--muted)}
-.sys-card.sys-quiet{background:var(--bg2);border-style:dashed}
-.sys-card.sys-quiet:hover{transform:none;box-shadow:0 4px 20px rgba(0,0,0,0.04)}
-.st{display:inline-block;margin-bottom:10px;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:10px;white-space:nowrap}
-.st-soon{color:#475569;background:#e2e8f0}
-.st-dev{color:#92400e;background:#fef3c7}
-.sys-group{margin-top:38px}
-.sys-group-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-.sys-group-name{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.sys-group-rule{flex:1;height:1px;background:var(--border-hi)}
-.sys-row{display:grid;gap:16px}
-.sys-row.n3{grid-template-columns:repeat(3,1fr)}
-.sys-row.n4{grid-template-columns:repeat(4,1fr)}
-.sys-row.n2{grid-template-columns:repeat(2,1fr)}
-.sys-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px}
-.sys-pair.w31{grid-template-columns:3fr 1fr}
-.sys-row.n1{grid-template-columns:1fr}
-.sys-pair .sys-group{margin-top:38px}
-
-/* entry point */
-#who{padding:clamp(72px,9vw,120px) 0}
-.who-top{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end;margin-bottom:44px}
-.who-top h2{margin-bottom:0}
-.who-top .who-list li{font-size:16px;font-weight:400}
-.who-quote{font-size:19px;font-weight:300;font-style:italic;color:var(--text);line-height:1.6;border-left:3px solid var(--accent);padding-left:22px;margin-top:28px}
-.entry{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.04);padding:30px 34px 22px}
-.entry-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:10px}
-.entry-head h3{font-family:var(--display);font-size:30px;letter-spacing:.04em;color:var(--text);line-height:1.1}
-.entry-head p{font-size:14.5px;color:var(--muted);font-weight:400}
-.entry-list{list-style:none;columns:2;column-gap:48px}
-.entry-list li{break-inside:avoid;border-bottom:1px solid var(--border)}
-.entry-list a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:15px 0;font-size:15.5px;font-weight:400;color:var(--body-text);transition:color .2s}
-.entry-list a b{font-weight:500;color:var(--accent-dim);white-space:nowrap;font-size:14px}
-.entry-list a:hover{color:var(--text)}
-.entry-list a:hover b{text-decoration:underline;text-underline-offset:3px}
-
-/* art */
-#art{position:relative;background:#0b1220;color:#cbd5e1;padding:clamp(80px,10vw,128px) 0 clamp(72px,9vw,112px);overflow:hidden}
-#art::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 70% 20%,rgba(245,158,11,0.10) 0%,transparent 70%);pointer-events:none}
-.art-head{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:end}
-.art-wide{position:relative;z-index:1;max-width:1240px;margin:48px auto 0;padding:0 clamp(16px,3vw,32px)}
-.art-main{display:block;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12)}
-.art-main img{width:100%;height:auto}
-.art-cap{font-size:13px;color:#94a3b8;margin-top:12px;font-weight:400}
-.art-copy .label{color:#fbbf24;text-transform:none;font-size:12px;letter-spacing:.16em;font-weight:500}
-.art-copy h2{color:#fff;font-size:clamp(40px,5.4vw,66px)}
-.art-kicker{font-family:var(--display);font-size:24px;letter-spacing:.08em;color:#fbbf24;margin-bottom:14px}
-.art-copy p{font-size:16.5px;font-weight:300;color:#cbd5e1;margin-bottom:14px;max-width:30em}
-.art-copy h2{margin-bottom:0}
-.art-copy p.art-name{font-size:15px;color:#94a3b8;font-weight:400}
-.art-copy blockquote{font-size:17px;font-style:italic;color:#fff;border-left:3px solid #fbbf24;padding-left:18px;margin:18px 0 26px;max-width:26em}
-.art-btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn-gold{background:#fbbf24;color:#0b1220}
-.btn-gold:hover{background:#fcd34d;transform:translateY(-1px)}
-.art-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:44px;list-style:none}
-.art-strip a{display:block}
-.art-strip img{width:100%;height:auto;border-radius:4px;border:1px solid rgba(255,255,255,.12);transition:transform .25s,box-shadow .25s}
-.art-strip a:hover img{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.5)}
-.art-strip strong{display:block;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.05em;color:#fff;margin-top:10px}
-.art-strip span{display:block;font-size:12.5px;line-height:1.45;color:#94a3b8;font-weight:400}
-
-/* how it fits + numbers */
-#how{padding:clamp(72px,9vw,120px) 0;background:var(--bg)}
-.how-head{text-align:center;max-width:680px;margin:0 auto 44px}
-.how-head p{font-size:17px;color:var(--body-text);font-weight:400}
-.how-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:stretch}
-.how-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:30px 30px 26px;box-shadow:0 4px 20px rgba(0,0,0,0.04)}
-.how-card h3{font-family:var(--display);font-size:34px;letter-spacing:.05em;color:var(--text);line-height:1}
-.how-card p{font-size:15.5px;font-weight:400;margin:10px 0 18px}
-.how-chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
-.how-chips a{display:block;font-size:13px;font-weight:400;color:var(--body-text);background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:5px 12px;transition:border-color .2s,color .2s}
-.how-chips a:hover{border-color:var(--accent);color:var(--accent-dim)}
-.how-arrow{align-self:center;font-family:var(--display);font-size:44px;color:var(--accent)}
-.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;border-top:1px solid var(--border-hi);border-bottom:1px solid var(--border-hi)}
-.num{padding:26px 18px;text-align:center;border-left:1px solid var(--border)}
-.num:first-child{border-left:0}
-.num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(34px,4vw,48px);letter-spacing:.03em;color:var(--text);line-height:1}
-.num span{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:8px;line-height:1.4}
-.nums-foot{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px;font-weight:400}
-
-/* who is behind it */
-#join{padding:clamp(56px,7vw,88px) 0;background:var(--surface);border-top:1px solid var(--border)}
-.join-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.join-grid p{font-size:16px;max-width:30em}
-.join-form{min-height:60px}
-.join-note{font-size:13px;color:var(--muted);margin-top:10px}
-@media(max-width:860px){.join-grid{grid-template-columns:1fr;gap:24px}}
-#about{padding:clamp(72px,9vw,112px) 0;background:var(--bg2);border-top:1px solid var(--border)}
-.about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
-.about-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:34px 34px 30px;box-shadow:0 4px 20px rgba(0,0,0,0.04)}
-.about-card blockquote{font-size:18px;font-weight:300;line-height:1.65;color:var(--text)}
-.about-card cite{display:block;font-size:11px;font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:18px 0 24px}
-.about-btns{display:flex;flex-wrap:wrap;gap:12px}
-.about-grid > div > p{font-size:16px;font-weight:400;max-width:24em}
-
-footer .footer-links a{font-size:11.5px}
-.nav-links.open{display:flex}
-
-@media(max-width:900px){
-  .sys-row.n4{grid-template-columns:repeat(2,1fr)}
-  .sys-row.n3{grid-template-columns:repeat(2,1fr)}
-  .sys-pair,.sys-pair.w31{grid-template-columns:1fr}
-  .art-head{grid-template-columns:1fr;gap:24px}
-  .art-strip{grid-template-columns:repeat(3,1fr)}
-  .nums{grid-template-columns:repeat(3,1fr)}
-  .num:nth-child(4){border-left:0}
-  .num:nth-child(n+4){border-top:1px solid var(--border)}
-  .how-grid{grid-template-columns:1fr}
-  .how-arrow{transform:rotate(90deg);justify-self:center}
-}
-@media(max-width:768px){
-  .who-top,.about-grid{grid-template-columns:1fr;gap:28px}
-  .who-top{align-items:start}
-  .entry{padding:24px 20px 14px}
-  .entry-list{columns:1}
-  .nav-links.open{position:absolute;top:60px;left:0;right:0;flex-direction:column;gap:0;background:#0b1220;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 24px 14px}
-  .nav-links.open a{display:block;padding:13px 0;font-size:13px;color:rgba(255,255,255,.8)}
-  nav.light .nav-links.open{background:#f5f7fa;border-bottom:1px solid var(--border)}
-  nav.light .nav-links.open a{color:var(--text)}
-}
-@media(max-width:520px){
-  .sys-row.n4,.sys-row.n3,.sys-row.n2{grid-template-columns:1fr}
-  .art-strip{grid-template-columns:repeat(2,1fr)}
-  .nums{grid-template-columns:repeat(2,1fr)}
-  .num{border-left:0;border-top:1px solid var(--border)}
-  .num:nth-child(-n+2){border-top:0}
-  .num:nth-child(even){border-left:1px solid var(--border)}
-  .num:last-child{grid-column:1 / -1;border-left:0}
-  .entry-list a{flex-direction:column;gap:2px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
+ul{list-style:none}
+:focus-visible{outline:3px solid #3B82F6;outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,calc(100% - 48px));margin:0 auto}
+
+/* NAV + HERO */
+.hero{position:relative;background:#070E1D;color:#fff;overflow:hidden;
+  background-image:radial-gradient(900px 520px at 82% -10%,rgba(37,99,235,.38),transparent 65%),
+                   radial-gradient(600px 420px at 8% 110%,rgba(217,119,6,.12),transparent 65%)}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 90%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 90%)}
+.nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;height:72px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;font-weight:400;letter-spacing:.08em}
+.logo span{color:#3B82F6}
+.navlinks{display:flex;align-items:center;gap:34px}
+.navlinks a{color:#CBD5E1;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.navlinks a:hover{color:#fff}
+.navlinks .btn-outline{border:1px solid rgba(255,255,255,.45);padding:9px 16px;border-radius:4px;color:#fff;font-weight:500}
+.navlinks .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.burger{display:none;background:none;border:0;cursor:pointer;padding:8px}
+.burger span{display:block;width:22px;height:2px;background:#CBD5E1;margin:5px 0}
+.vis .nm{margin-top:12px;font-size:13.5px;color:#93A3BA}
+.vis blockquote{margin:14px 0 0;padding-left:14px;border-left:2px solid #FACC15;font-style:italic;font-size:14.5px;font-weight:300;line-height:1.55;color:#DBE7FE}
+.lis{background:#FDF6EC;border-top:1px solid #F3E4CB;border-bottom:1px solid #F3E4CB;padding:46px 0}
+.lisw{display:grid;grid-template-columns:52% 44%;gap:4%;align-items:center}
+.lis .lk{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#D97706;margin-bottom:12px}
+.lis h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.08;letter-spacing:.03em;text-transform:uppercase;color:#0F172A;max-width:560px}
+.lis p{margin-top:10px;font-size:14.5px;line-height:1.6;color:#475569}
+.lis .lbtn{margin-top:18px}
+.lis .lbtn a{display:inline-block;background:#0F172A;color:#fff;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:13px 22px;border-radius:4px}
+.lframe{display:block;background:#fff;border:1px solid #F3E4CB;border-radius:12px;padding:12px}
+.lframe .lart{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden}
+.lframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lframe .lcap{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8A94A6;padding:12px 4px 2px}
+.engine{background:#0B1528;padding:40px 0}
+.engine .ek{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#FACC15;margin-bottom:20px}
+.engine .erow{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.engine h5{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:21px;letter-spacing:.05em;text-transform:uppercase;color:#fff;margin-bottom:8px}
+.engine .est{display:inline-block;margin-left:10px;font-family:'Barlow',sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:10px;color:#92400e;background:#fef3c7;vertical-align:3px;white-space:nowrap}
+.engine p{font-size:13.5px;line-height:1.65;color:rgba(203,213,225,.88);max-width:540px}
+@media(max-width:860px){.lisw{grid-template-columns:1fr;gap:24px}.engine .erow{grid-template-columns:1fr;gap:26px}}
+.lead-in p+p{margin-top:10px}
+.lead .osub{font-weight:600;color:#0F172A}
+.lul{list-style:none;margin:12px 0 0;padding:0;max-width:470px}
+.lul li{position:relative;padding-left:16px;margin-top:6px;font-size:14px;line-height:1.55}
+.lul li::before{content:"•";position:absolute;left:2px;color:#2563EB}
+.lead .lclose{margin-top:12px;font-weight:600}
+.hero-body{position:relative;padding:38px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:center}
+.vcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px}
+.vcard video{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;background:#000}
+.vcard .vcap{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#CBD5E1;padding:10px 4px 2px;text-align:center}
+@media(max-width:1000px){.hero-body{grid-template-columns:1fr;gap:30px}.vcard{max-width:340px}}
+
+.eyebrow{font-family:'Barlow',sans-serif;font-weight:500;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#FACC15;display:flex;align-items:center;gap:12px}
+.eyebrow i{display:inline-block;width:28px;height:1px;background:#FACC15;flex:none}
+h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:.035em;text-transform:uppercase;margin:14px 0 14px;max-width:900px}
+h1 em{font-style:normal;color:#93C5FD}
+.sub{font-size:16px;font-weight:300;line-height:1.6;color:#B6C2D4;max-width:760px}
+.router{margin-top:28px}
+.router .q{font-family:'Barlow',sans-serif;font-weight:500;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:#7C8BA3;margin-bottom:14px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#E5EAF2;font-size:13.5px;font-weight:500;white-space:nowrap;transition:border-color .2s,background .2s}
+.pill:hover{border-color:#3B82F6;background:rgba(59,130,246,.14)}
+.pill b{color:#3B82F6;font-weight:600}
+.proof{position:relative;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:repeat(5,1fr)}
+.proof div{padding:18px 0 22px;border-right:1px solid rgba(255,255,255,.08)}
+.proof div:not(:first-child){padding-left:24px}
+.proof div:last-child{border-right:none}
+.proof strong{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.03em;font-size:clamp(32px,3.6vw,42px);line-height:1;display:block}
+.proof span{display:block;margin-top:8px;font-size:12.5px;font-weight:400;color:#93A3BA;letter-spacing:.2px;line-height:1.4;padding-right:10px}
+.proof-foot{position:relative;font-size:12px;color:#7C8BA3;padding:0 0 18px}
+
+/* ARCHITECTURE */
+.arch{padding:40px 0 4px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px}
+.sec-head .k{font-family:'Barlow',sans-serif;font-weight:500;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#2563EB;margin-bottom:12px}
+.sec-head h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(30px,4vw,42px);text-transform:uppercase;letter-spacing:.04em;line-height:1.05}
+.sec-head p{font-size:15px;font-weight:400;color:#64748B;max-width:360px;text-align:right;line-height:1.5}
+
+.pillar{background:#fff;border:1px solid #E2E8F0;border-radius:14px;margin-bottom:16px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(15,23,42,.03),0 10px 30px rgba(15,23,42,.04);scroll-margin-top:16px}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;border-bottom:1px solid #E2E8F0}
+.pbar .num{font-family:'Barlow',sans-serif;font-weight:500;font-size:13px;letter-spacing:2px;color:#2563EB}
+.pbar h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.04em;display:inline-block;margin-left:18px}
+.pbar .aud{font-size:13px;font-weight:400;color:#64748B}
+.pbody{display:grid;grid-template-columns:55% 45%}
+.lead{padding:18px}
+.lead-in{height:100%;border-radius:10px;padding:26px 30px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.lead-in.navy{background:#0B1528;color:#fff;background-image:radial-gradient(420px 260px at 100% 0%,rgba(37,99,235,.35),transparent 70%)}
+.lead-in.blue{background:#EFF5FF;border:1px solid #DBE7FE}
+.lead-in.warm{background:#FDF6EC;border:1px solid #F3E4CB}
+.badge{display:inline-flex;align-items:center;gap:9px;font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:18px}
+.badge i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.badge.gold{color:#FACC15}
+.badge.gold i{background:#FACC15;box-shadow:0 0 0 4px rgba(250,204,21,.18)}
+.badge.bl{color:#1D4ED8}
+.badge.bl i{background:#2563EB}
+.badge.am{color:#B45309}
+.badge.am i{background:#D97706}
+.lead h4{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:32px;line-height:1.02;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+.lead p{font-size:14.5px;font-weight:400;line-height:1.6;max-width:470px}
+.navy p{color:#B6C2D4}
+.blue p,.warm p{color:#475569}
+.cta{margin-top:auto;padding-top:24px}
+.cta a{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:12px 20px;border-radius:4px;transition:filter .2s,transform .2s}
+.cta a:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.navy .cta a,.blue .cta a{background:#2563EB;color:#fff}
+.warm .cta a{background:#0F172A;color:#fff}
+.next{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:13.5px;font-weight:400;line-height:1.6;color:rgba(203,213,225,.9)}
+.next .st{display:inline-block;margin:0 10px 0 0;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:10px;white-space:nowrap;color:#92400e;background:#fef3c7;vertical-align:1px}
+.flagline{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#D97706,#FACC15)}
+
+.idx{border-left:1px solid #E2E8F0;display:flex;flex-direction:column}
+.idx .lbl{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94A3B8;padding:20px 28px 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;border-top:1px solid #EEF2F7;flex:1;min-height:60px;padding-top:12px;padding-bottom:12px;transition:background .15s}
+.row:hover{background:#F8FAFC}
+.row .t{font-size:15.5px;font-weight:600;color:#0F172A;margin-bottom:3px}
+.row .d{font-size:13px;font-weight:400;color:#64748B;line-height:1.45}
+.row .a{color:#2563EB;font-size:18px;flex:none}
+.row:hover .a{transform:translateX(3px)}
+.row .a{transition:transform .15s}
+
+/* VISUAL IP BAND */
+.vis{background:#070E1D;color:#fff;margin-top:32px;position:relative;overflow:hidden;
+  background-image:radial-gradient(700px 400px at 90% 50%,rgba(37,99,235,.25),transparent 70%)}
+.vis .wrap{display:grid;grid-template-columns:52% 48%;gap:40px;align-items:center;padding:40px 0}
+.vis .k{font-family:'Barlow',sans-serif;font-weight:500;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#FACC15;margin-bottom:16px}
+.vis h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(30px,4vw,40px);line-height:1.06;letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px}
+.vis p{font-size:15px;font-weight:300;line-height:1.65;color:#B6C2D4}
+.vis p b{color:#fff;font-weight:600}
+.vbtns{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.vbtns a{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:12px 18px;border-radius:4px;transition:filter .2s,border-color .2s}
+.vbtns .s{background:#2563EB;color:#fff}
+.vbtns .s:hover{filter:brightness(1.12)}
+.vbtns .o{border:1px solid rgba(255,255,255,.4);color:#fff}
+.vbtns .o:hover{border-color:#fff}
+.frames{display:grid;grid-template-columns:1fr;gap:16px;max-width:470px;justify-self:end;width:100%}
+.frame{border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04);padding:12px;display:block}
+.frame .art{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden}
+.frame .art svg,.frame .art img{position:absolute;inset:0;width:100%;height:100%}
+.frame .art img{object-fit:cover}
+.frame .art img.crop{transform:scale(1.2);transform-origin:50% 35%}
+.frame .cap{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#CBD5E1;padding:12px 4px 4px}
+
+/* CLOSE */
+.close{padding:34px 0 0;background:#F7F8FA}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;scroll-margin-top:16px}
+.cc{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:26px 30px}
+.cc .k{font-family:'Barlow',sans-serif;font-weight:500;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#2563EB;margin-bottom:12px}
+.cc h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.cc p{font-size:14.5px;font-weight:400;color:#475569;line-height:1.6}
+.join-form{margin-top:20px;min-height:60px}
+.join-note{font-size:12.5px;color:#94A3B8;margin-top:10px}
+.cc .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.cc .btn{display:inline-block;border-radius:4px;padding:12px 20px;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;transition:filter .2s}
+.cc .btn.pri{background:#2563EB;color:#fff}
+.cc .btn.pri:hover{filter:brightness(1.12)}
+.cc .btn.sec{text-transform:none;letter-spacing:.04em;font-size:14px;border:1px solid #CBD5E1;color:#0F172A;background:#fff}
+.cc .btn.sec:hover{border-color:#2563EB;color:#2563EB}
+.quiet{margin-top:16px;font-size:12.5px;color:#94A3B8}
+.foot{margin-top:26px;border-top:1px solid #E2E8F0;padding:20px 0 26px;display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap;font-size:12.5px;color:#94A3B8}
+.foot ul{display:flex;flex-wrap:wrap;gap:8px 22px}
+.foot a{color:#94A3B8;transition:color .2s}
+.foot a:hover{color:#0F172A}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+}
+@media(max-width:860px){
+  .burger{display:block}
+  .navlinks{display:none;position:absolute;top:72px;left:-24px;right:-24px;flex-direction:column;align-items:stretch;gap:0;background:#0B1528;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 24px 16px}
+  .navlinks.open{display:flex}
+  .navlinks a{padding:13px 0}
+  .navlinks .btn-outline{margin-top:8px;text-align:center}
+  .proof{grid-template-columns:repeat(2,1fr)}
+  .proof div:nth-child(odd){padding-left:0}
+  .proof div:nth-child(even){padding-left:24px;border-right:none}
+  .proof div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.08)}
+  .proof div:nth-child(5){grid-column:1 / -1;padding-left:0;border-right:none}
+  .sec-head{flex-direction:column;align-items:flex-start}
+  .sec-head p{text-align:left;max-width:none}
+  .pbar{flex-direction:column;align-items:flex-start;gap:6px;padding:14px 20px}
+  .pbar h3{display:block;margin:6px 0 0}
+  .pbody{grid-template-columns:1fr}
+  .idx{border-left:0;border-top:1px solid #E2E8F0}
+  .row{padding:12px 20px}
+  .idx .lbl{padding:16px 20px 8px}
+  .vis .wrap{grid-template-columns:1fr;gap:28px}
+  .twocol{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .lead-in{padding:22px 20px}
+  .lead h4{font-size:28px}
+  .frames{grid-template-columns:1fr}
+  .cc{padding:22px 20px}
+  .eyebrow{font-size:11px;letter-spacing:1.8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ── NAV ──────────────────────────────────── -->
-<nav>
-  <a class="nav-logo" href="#hero" aria-label="Alpha333, top of page">ALPHA<span class="os">333</span></a>
-  <ul class="nav-links" id="nav-links">
-    <li><a href="#systems">Portfolio</a></li>
-    <li><a href="#who">Start</a></li>
-    <li><a href="#art">Art</a></li>
-    <li><a href="books.html">Books</a></li>
-    <li><a href="/newsletter/">Newsletters</a></li>
-    <li><a href="#about">Contact</a></li>
-  </ul>
-  <button class="nav-hamburger" aria-label="Menu" aria-controls="nav-links" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
+<section class="hero">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#top" aria-label="Alpha333, top of page">ALPHA<span>333</span></a>
+      <button class="burger" aria-label="Menu" aria-controls="navlinks" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="navlinks" id="navlinks">
+        <a href="#pillar-1">Markets</a><a href="#pillar-2">Tools &amp; Learning</a><a href="#pillar-3">Visual IP &amp; Books</a><a href="#about">Partnerships</a>
+        <a class="btn-outline" href="#about">Contact Founder</a>
+      </div>
+    </nav>
+    <div class="hero-body" id="top">
+      <div class="htxt">
+      <div class="eyebrow"><i></i>Signal333 Ventures &nbsp;·&nbsp; The IP Portfolio</div>
+      <h1>One founder. Three pillars<br>of <em>proprietary IP.</em></h1>
+      <p class="sub">Proprietary products, systems, books, and intelligence infrastructure — created across markets, technology, thinking, and emerging digital economies.</p>
+      <div class="router">
+        <div class="q">What brought you here?</div>
+        <div class="pills">
+          <a class="pill" href="https://signal333.com/" target="_blank" rel="noopener">Spot market opportunities <b>→</b></a>
+          <a class="pill" href="https://lifekit333.com/" target="_blank" rel="noopener">Everyday tools <b>→</b></a>
+          <a class="pill" href="/moments/">Create a keepsake <b>→</b></a>
+          <a class="pill" href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener">Help a young mind think <b>→</b></a>
+          <a class="pill" href="https://tcard333.com/" target="_blank" rel="noopener">Collect &amp; track cards <b>→</b></a>
+          <a class="pill" href="#about">Partners &amp; press <b>→</b></a>
+        </div>
+      </div>
+      </div>
+      <div class="vcard">
+        <video controls preload="none" playsinline poster="alpha333-overview-poster.jpg">
+          <source src="alpha333-overview.mp4" type="video/mp4">
+        </video>
+        <div class="vcap">Watch &nbsp;·&nbsp; The IP portfolio &nbsp;·&nbsp; 2:20</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap proof">
+    <div><strong data-snap="entities">8,520</strong><span>entities tracked by Signal Intelligence</span></div>
+    <div><strong data-snap="signals">512,875</strong><span>signals processed</span></div>
+    <div><strong>21</strong><span>one-line tools in LifeKit333</span></div>
+    <div><strong>7</strong><span>volumes of Opportunity Intelligence</span></div>
+    <div><strong>33</strong><span>works in TA_ndinsky Series One</span></div>
+  </div>
+  <div class="wrap"><p class="proof-foot" data-snap-foot>Signal Intelligence figures: reading of 22 Dec 2026, 02:04 UTC.</p></div>
+</section>
 
-<!-- ── HERO (unchanged) ─────────────────────── -->
-<section id="hero">
-  <div class="container">
-    <div class="hero-inner">
-      <h1 style="font:inherit;letter-spacing:inherit;color:inherit">
-      <span class="hero-title hero-title--compact" style="display:block">ALPHA<span class="os">333</span></span>
-      <span class="label label--accent hero-portfolio-eyebrow">The Alpha333 IP Portfolio</span>
-      </h1>
-      <p class="hero-desc hero-desc--compact">
-        Proprietary products, systems, books, and intelligence infrastructure — built across markets, technology, thinking, and emerging digital economies.
-      </p>
+<main>
+<section class="arch" id="portfolio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="k">The Portfolio Architecture</div>
+        <h2>Three pillars, one house</h2>
+      </div>
+      <p>Every product sits inside one of three pillars, each led by its signature product.</p>
+    </div>
+
+    <!-- PILLAR 01 -->
+    <div class="pillar" id="pillar-1">
+      <div class="pbar">
+        <div><span class="num">PILLAR 01</span><h3>Markets &amp; Intelligence</h3></div>
+        <div class="aud">Traders, investors, collectors and business development</div>
+      </div>
+      <div class="pbody">
+        <div class="lead">
+          <div class="lead-in navy">
+            <div class="flagline"></div>
+            <h4>Signal Intelligence</h4>
+            <p>See tomorrow's opportunities through the lens of history — live signal tracking across crypto, collectibles, AI, and energy, matched against validated historical precedent.</p>
+            <div class="cta"><a href="https://signal333.com/" target="_blank" rel="noopener">Visit Signal Intelligence &nbsp;→</a></div>
+            <div class="next"><span class="st">In development</span>Entities that prove themselves over time will become the precedents future signals are measured against.</div>
+          </div>
+        </div>
+        <div class="idx">
+          <div class="lbl">Also in this pillar</div>
+          <a class="row" href="https://prospect333.com/" target="_blank" rel="noopener"><div><div class="t">Prospect Intelligence</div><div class="d">Tell us your goal. We find who to approach, why, and what to say.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://oi-ecosystem.github.io/airdrop-ecosystem/hunter-intelligence/index.html" target="_blank" rel="noopener"><div><div class="t">Hunter Intelligence</div><div class="d">Airdrop protocol intelligence. 20 protocols ranked on a 7-factor conviction model, with live TVL data and daily briefings.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://tcard333.com/" target="_blank" rel="noopener"><div><div class="t">Card Genesis</div><div class="d">Trading card collector intelligence: precedent, provenance and value trajectory.</div></div><div class="a" aria-hidden="true">→</div></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 02 -->
+    <div class="pillar" id="pillar-2">
+      <div class="pbar">
+        <div><span class="num">PILLAR 02</span><h3>Everyday Tools &amp; Learning</h3></div>
+        <div class="aud">Everyday users, parents and educators</div>
+      </div>
+      <div class="pbody">
+        <div class="lead">
+          <div class="lead-in blue">
+            <h4>LifeKit333</h4>
+            <p>Describe your problem in one line, in your own words, and get a clear, structured read of what it means and what to do next.</p>
+            <ul class="lul">
+              <li>Bills, refunds, complaints and scams</li>
+              <li>Parking charges, work and pay, speeches and gifts</li>
+              <li>Homes: buying, renting and planning</li>
+              <li>Free answers on the blog, and one-off prices on the tools, with no subscriptions</li>
+            </ul>
+            <p class="lclose">21 tools, all at LifeKit333.</p>
+            <div class="cta"><a href="https://lifekit333.com/" target="_blank" rel="noopener">Visit LifeKit333 &nbsp;→</a></div>
+          </div>
+        </div>
+        <div class="idx">
+          <div class="lbl">Also in this pillar</div>
+          <a class="row" href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener"><div><div class="t">Thinking Dojo</div><div class="d">Helping younger minds build structure: notice, decide, act. For ages 7 to 13.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://oi-ecosystem.github.io/operator-stack/" target="_blank" rel="noopener"><div><div class="t">Operator Stack</div><div class="d">Notion templates built as a process stack: an operating system in itself.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://oi-ecosystem.github.io/rcloop/" target="_blank" rel="noopener"><div><div class="t">RC Loop</div><div class="d">A résumé and a personal finance spreadsheet, each built from your own details.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://tools.alpha333.org/" target="_blank" rel="noopener"><div><div class="t">Alpha Tools Hub</div><div class="d">Free short-form tools and puzzles. Quick reads that feed into the 1LINE toolkit.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://oi-ecosystem.github.io/b-useful/" target="_blank" rel="noopener"><div><div class="t">B-Useful</div><div class="d">Practical tools built to be used, not admired.</div></div><div class="a" aria-hidden="true">→</div></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 03 -->
+    <div class="pillar" id="pillar-3">
+      <div class="pbar">
+        <div><span class="num">PILLAR 03</span><h3>Visual IP &amp; Publishing</h3></div>
+        <div class="aud">Readers, art collectors and keepsake makers</div>
+      </div>
+      <div class="pbody">
+        <div class="lead">
+          <div class="lead-in warm">
+            <h4>Opportunity Intelligence</h4>
+            <p class="osub">Seven volumes. One way of thinking.</p>
+            <p>A structured framework for seeing opportunity clearly, written from inside a live Tier-1 process. From the first signal through pattern, decision and strategy to strategic silence.</p>
+            <p>Each stage has its own volume, and four digital engines let you put the method to work.</p>
+            <div class="cta"><a href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank" rel="noopener">Explore the volumes &nbsp;→</a></div>
+          </div>
+        </div>
+        <div class="idx">
+          <div class="lbl">Also in this pillar</div>
+          <a class="row" href="art.html"><div><div class="t">TA_ndinsky</div><div class="d">Art made from the patterns traders trade. Series One: 33 works.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="books.html"><div><div class="t">The Library</div><div class="d">Every book in the portfolio, in one place.</div></div><div class="a" aria-hidden="true">→</div></a>
+          <a class="row" href="https://opensea.io/0xaf403f16e0c582daad19821e035a580faf29de57" target="_blank" rel="noopener"><div><div class="t">RWA's (Real World Assets)</div><div class="d">Rare and scarce designer pieces, offered as tokenised real-world assets.</div></div><div class="a" aria-hidden="true">→</div></a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
-<div id="hero-bridge"></div>
 
-<!-- ── THE PORTFOLIO ────────────────────────── -->
-<section id="systems">
-  <div class="container">
-    <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">The portfolio</h2>
-    <div class="sys-grid">
-      <a class="sys-card sys-featured reveal" href="https://signal333.com/" target="_blank" rel="noopener">
-        <span class="sys-featured-badge">Flagship</span>
-        <div style="font-size:11px;letter-spacing:0.08em;color:var(--accent);text-transform:uppercase;margin-bottom:4px;">Signal333 Ventures</div>
-        <h3>Signal Intelligence</h3>
-        <p>See tomorrow's opportunities through the lens of history — live signal tracking across crypto, collectibles, AI, and energy, matched against validated historical precedent.</p>
-        <span class="sys-go">Visit Signal Intelligence →</span>
-        <span class="sys-next"><span class="st st-dev">In development</span>Entities that prove themselves over time will become the precedents future signals are measured against.</span>
+<section class="vis" id="art">
+  <div class="wrap">
+    <div>
+      <div class="k">TA_ndinsky &nbsp;·&nbsp; Series One &nbsp;·&nbsp; 33 works</div>
+      <h2>Art made from the patterns traders trade.</h2>
+      <p>Candlesticks, breakouts, crashes and the human moments behind them, in bold geometric abstraction. Every work hides a signal. Look closely.</p>
+      <p class="nm">TA is technical analysis: the trader’s craft of reading shape in a chart. The name is a nod to Wassily Kandinsky, whose geometric abstraction inspired the series.</p>
+      <blockquote>“Non-traders see abstract art. Traders see the pattern. The rest is finding the signal.”</blockquote>
+      <div class="vbtns">
+        <a class="s" href="art.html">Enter the gallery &nbsp;→</a>
+        <a class="o" href="art.html#offices">Art for offices and collectors &nbsp;→</a>
+      </div>
+    </div>
+    <div class="frames">
+      <a class="frame" href="art.html" aria-label="TA_ndinsky gallery: The Invisible Market">
+        <div class="art"><img src="the-invisible-market.jpg" alt="The Invisible Market, by TA_ndinsky: red and blue bars of price movement joined by a golden line" loading="lazy"></div>
+        <div class="cap">TA_ndinsky · The Invisible Market</div>
+      </a>
+      <a class="frame" href="art.html" aria-label="TA_ndinsky gallery: March 2020">
+        <div class="art"><img src="march-2020.jpg" alt="March 2020, by TA_ndinsky: one candle, everyone remembers it" loading="lazy"></div>
+        <div class="cap">TA_ndinsky · March 2020</div>
       </a>
     </div>
+  </div>
+</section>
 
-    <div class="sys-group">
-      <div class="sys-group-head"><span class="sys-group-name">Intelligence</span><span class="sys-group-rule"></span></div>
-      <div class="sys-row n3">
-        <a class="sys-card  reveal" href="https://tcard333.com/" target="_blank" rel="noopener"><h3>Card Genesis</h3><p>Trading card collector intelligence: precedent, provenance and value trajectory.</p><span class="sys-go">Visit Card Genesis →</span></a>
-        <a class="sys-card  reveal" href="https://oi-ecosystem.github.io/airdrop-ecosystem/hunter-intelligence/index.html" target="_blank" rel="noopener"><h3>Hunter Intelligence</h3><p>Airdrop protocol intelligence. 20 protocols ranked on a 7-factor conviction model, with live TVL data and daily briefings.</p><span class="sys-go">Visit Hunter Intelligence →</span></a>
-        <a class="sys-card  reveal" href="https://prospect333.com/" target="_blank" rel="noopener"><h3>Prospect Intelligence</h3><p>Tell us your goal. We find who to approach, why, and what to say.</p><span class="sys-go">Visit Prospect333 →</span></a>
-      </div>
+<section class="lis" aria-label="Life in Shapes">
+  <div class="wrap lisw">
+    <div>
+      <div class="lk">Life in Shapes &nbsp;·&nbsp; Live &nbsp;·&nbsp; Free to try</div>
+      <h2>Describe one moment from your life and see it as a picture.</h2>
+      <p>A fingerprint of that moment. Free to try.</p>
+      <div class="lbtn"><a href="/moments/">Make yours &nbsp;→</a></div>
     </div>
-    <div class="sys-group">
-      <div class="sys-group-head"><span class="sys-group-name">Everyday tools</span><span class="sys-group-rule"></span></div>
-      <div class="sys-row n4">
-        <a class="sys-card  reveal" href="https://lifekit333.com/" target="_blank" rel="noopener"><h3>LifeKit333</h3><p>Describe it in one line, in your own words, and get a full, structured read. 21 tools for homes, bills, scams, complaints and more.</p><span class="sys-go">Visit LifeKit333 →</span></a>
-        <a class="sys-card  reveal" href="https://oi-ecosystem.github.io/rcloop/" target="_blank" rel="noopener"><h3>RC Loop</h3><p>A résumé and a personal finance spreadsheet, each built from your own details.</p><span class="sys-go">Visit RC Loop →</span></a>
-        <a class="sys-card  reveal" href="https://oi-ecosystem.github.io/operator-stack/" target="_blank" rel="noopener"><h3>Operator Stack</h3><p>Notion templates built as a process stack: an operating system in itself.</p><span class="sys-go">View Operator Stack →</span></a>
-        <a class="sys-card  reveal" href="https://oi-ecosystem.github.io/b-useful/" target="_blank" rel="noopener"><h3>B-Useful</h3><p>Practical tools built to be used, not admired.</p><span class="sys-go">Visit B-Useful →</span></a>
-      </div>
-    </div>
-    <div class="sys-group">
-      <div class="sys-group-head"><span class="sys-group-name">Learning and books</span><span class="sys-group-rule"></span></div>
-      <div class="sys-row n3">
-        <a class="sys-card  reveal" href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener"><h3>Thinking Dojo</h3><p>Helping younger minds build structure: notice, decide, act. For ages 7 to 13.</p><span class="sys-go">Visit Thinking Dojo →</span></a>
-        <a class="sys-card  reveal" href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank" rel="noopener"><h3>Opportunity Intelligence</h3><p>Seven volumes on signal, pattern, decision and strategy.</p><span class="sys-go">Explore the series →</span></a>
-        <a class="sys-card  reveal" href="books.html"><h3>The Library</h3><p>Every book in the portfolio, in one place.</p><span class="sys-go">Open the library →</span></a>
-      </div>
-    </div>
+    <a class="lframe" href="/moments/" aria-label="Life in Shapes example: Open horizon">
+      <div class="lart"><img src="open-horizon.jpg" alt="Open horizon: a Life in Shapes picture of a holiday moment, a sun arc over a striped horizon" loading="lazy"></div>
+      <div class="lcap">Life in Shapes · Open horizon</div>
+    </a>
+  </div>
+</section>
 
-    <div class="sys-pair w31">
-      <div class="sys-group">
-        <div class="sys-group-head"><span class="sys-group-name">Collectibles and art</span><span class="sys-group-rule"></span></div>
-        <div class="sys-row n4">
-          <a class="sys-card  reveal" href="https://opensea.io/0xaf403f16e0c582daad19821e035a580faf29de57" target="_blank" rel="noopener"><h3 class="keepcase"><span class="kc">RWA's (Real World Assets)</span></h3><p>Rare and scarce designer pieces, offered as tokenised real-world assets.</p><span class="sys-go">View on OpenSea →</span></a>
-          <a class="sys-card  reveal" href="art.html"><h3 class="keepcase"><span class="kc">TA_ndinsky</span></h3><p>Art made from the patterns traders trade. Series One: 33 works.</p><span class="sys-go">Visit the gallery →</span></a>
-          <a class="sys-card  reveal" href="/moments/"><h3 class="keepcase"><span class="kc">Life in Shapes</span></h3><p>Describe one moment from your life and see it as a picture: a fingerprint of that moment. Free to try.</p><span class="sys-go">Make yours →</span></a>
-          <a class="sys-card  reveal" href="/newsletter/"><h3>Newsletters</h3><p>Weekly letters on digital art and children's thinking. Read a free sample first.</p><span class="sys-go">Read the newsletters →</span></a>
-        </div>
+<section class="engine" aria-label="The commercial engine">
+  <div class="wrap">
+    <div class="ek">The Commercial Engine</div>
+    <div class="erow">
+      <div>
+        <h5>Alpha CIS</h5>
+        <p>The Alpha Commercial Intelligence System: one operating engine connecting discovery, qualification, visibility and attribution across the portfolio — owner-approved at every gate.</p>
       </div>
-      <div class="sys-group">
-        <div class="sys-group-head"><span class="sys-group-name">In development</span><span class="sys-group-rule"></span></div>
-        <div class="sys-row n1">
-          <a class="sys-card sys-quiet reveal" href="https://discover333.com/" target="_blank" rel="noopener"><span class="st st-dev">In development</span><h3>Discovery / Visibility Intelligence</h3><p>Automated short-form publishing: how the portfolio gets found. Awaiting platform approval.</p><span class="sys-go">See Discover333 →</span></a>
-        </div>
+      <div>
+        <h5>Discover333 <span class="est">In development</span></h5>
+        <p>Automated short-form publishing: how the portfolio gets found.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── WHO IT IS FOR + ENTRY POINT ──────────── -->
-<section id="who">
-  <div class="container">
-    <div class="who-top">
-      <div class="reveal">
-        <span class="label">Who it is for</span>
-        <div class="section-rule"></div>
-        <h2>Built for<br>people who<br>want more.</h2>
-        <p class="who-quote">"Most people move without understanding. Or understand without moving. ALPHA<span class="os">333</span> bridges the gap."</p>
-      </div>
-      <ul class="who-list reveal" style="transition-delay:.12s">
-        <li>People who want control over their decisions</li>
-        <li>People who want structure, not motivation</li>
-        <li>People who want clarity before acting</li>
-        <li>People who are tired of reacting</li>
-        <li>People ready to operate with intent</li>
-      </ul>
-    </div>
-    <div class="entry reveal" id="entry-point">
-      <div class="entry-head">
-        <h3>Find your entry point</h3>
-        <p>Start with what you need today.</p>
-      </div>
-      <ul class="entry-list">
-          <li><a href="https://lifekit333.com/legit_folder.html" target="_blank" rel="noopener"><span>Is this message a scam?</span><b>LifeKit333 · Legit →</b></a></li>
-          <li><a href="https://lifekit333.com/property_folder.html" target="_blank" rel="noopener"><span>What is my house doing?</span><b>LifeKit333 · Property →</b></a></li>
-          <li><a href="https://lifekit333.com/" target="_blank" rel="noopener"><span>I need clarity on a decision</span><b>LifeKit333 →</b></a></li>
-          <li><a href="https://oi-ecosystem.github.io/rcloop/#resume-sec" target="_blank" rel="noopener"><span>I need a CV</span><b>RC Loop →</b></a></li>
-          <li><a href="https://oi-ecosystem.github.io/rcloop/#sheet-sec" target="_blank" rel="noopener"><span>I want to control my money</span><b>RC Loop · Spreadsheet →</b></a></li>
-          <li><a href="https://oi-ecosystem.github.io/operator-stack/" target="_blank" rel="noopener"><span>I want to plan my week</span><b>Operator Stack →</b></a></li>
-          <li><a href="https://oi-ecosystem.github.io/b-useful/" target="_blank" rel="noopener"><span>I want practical tools, not theory</span><b>B-Useful →</b></a></li>
-          <li><a href="https://signal333.com/" target="_blank" rel="noopener"><span>I want to spot market opportunities</span><b>Signal Intelligence →</b></a></li>
-          <li><a href="https://tcard333.com/" target="_blank" rel="noopener"><span>Is this trading card moving?</span><b>Card Genesis →</b></a></li>
-          <li><a href="https://oi-ecosystem.github.io/airdrop-ecosystem/hunter-intelligence/index.html" target="_blank" rel="noopener"><span>I’m into crypto airdrops</span><b>Hunter Intelligence →</b></a></li>
-          <li><a href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener"><span>I want to help a young mind think clearly</span><b>Thinking Dojo →</b></a></li>
-          <li><a href="books.html"><span>I want the thinking behind all this</span><b>The Books →</b></a></li>
-          <li><a href="/newsletter/"><span>I want a weekly letter</span><b>Newsletters →</b></a></li>
-          <li><a href="art.html"><span>I want art that says what I do</span><b>TA_ndinsky →</b></a></li>
-          <li><a href="https://opensea.io/0xaf403f16e0c582daad19821e035a580faf29de57" target="_blank" rel="noopener"><span>I collect rare designer pieces</span><b>PSiiSP →</b></a></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ── THE ART ──────────────────────────────── -->
-<section id="art">
-  <div class="container">
-    <div class="art-head">
-      <div class="art-copy reveal">
-        <span class="label">TA_ndinsky &middot; Series One &middot; 33 works</span>
-        <div class="art-kicker">Trader meets Kandinsky.</div>
-        <h2>Art made from the patterns traders trade.</h2>
-      </div>
-      <div class="art-copy reveal" style="transition-delay:.12s">
-        <p>Candlesticks, breakouts, crashes and the human moments behind them, in bold geometric abstraction. Every work hides a signal. Look closely.</p>
-        <p class="art-name">TA is technical analysis: the trader’s craft of reading shape in a chart. The name is a nod to Wassily Kandinsky, whose geometric abstraction inspired the series.</p>
-        <blockquote>“Non-traders see abstract art. Traders see the pattern. The rest is finding the signal.”</blockquote>
-        <div class="art-btns">
-          <a class="btn btn-gold" href="art.html">Enter the gallery</a>
-          <a class="btn btn-ghost-dark" href="art.html#offices">Art for offices and collectors</a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="art-wide reveal">
-    <a class="art-main" href="art.html"><img src="art/web/the-triple-bottom.jpg" width="1400" height="788" loading="lazy" alt="The Triple Bottom, by TA_ndinsky: decades of markets in one sweep of bold geometric abstraction"></a>
-    <p class="art-cap"><em>The Triple Bottom</em> — Grand Master, token #333. Three times the floor was tested. Three times it held.</p>
-  </div>
-  <div class="container">
-    <ul class="art-strip reveal">
-        <li><a href="art.html"><img src="art/web/head-and-shoulders.jpg" width="720" height="405" loading="lazy" alt="Head and Shoulders, by TA_ndinsky"><strong>Head and Shoulders</strong><span>Three towers, one neckline.</span></a></li>
-        <li><a href="art.html"><img src="art/web/cup-and-handle.jpg" width="720" height="405" loading="lazy" alt="Cup and Handle, by TA_ndinsky"><strong>Cup and Handle</strong><span>The base, the pause, the breakout.</span></a></li>
-        <li><a href="art.html"><img src="art/web/black-monday.jpg" width="720" height="405" loading="lazy" alt="Black Monday, by TA_ndinsky"><strong>Black Monday</strong><span>19 October 1987. Three tests of the high, then the fracture.</span></a></li>
-        <li><a href="art.html"><img src="art/web/signal-i.jpg" width="720" height="405" loading="lazy" alt="Signal I, by TA_ndinsky"><strong>Signal I</strong><span>Dawn. A spiral in the wheat.</span></a></li>
-        <li><a href="art.html"><img src="art/web/the-code-of-life.jpg" width="720" height="405" loading="lazy" alt="The Code of Life, by TA_ndinsky"><strong>The Code of Life</strong><span>A double helix, built from candles.</span></a></li>
-        <li><a href="art.html"><img src="art/web/lightning.jpg" width="720" height="405" loading="lazy" alt="Lightning, by TA_ndinsky"><strong>Lightning</strong><span>One bolt through fractured planes.</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ── HOW IT FITS TOGETHER + NUMBERS ───────── -->
-<section id="how">
-  <div class="container">
-    <div class="how-head reveal">
-      <span class="label label--accent">One architecture</span>
-      <h2>Understanding &rarr; Control.</h2>
-      <p>Every system in the portfolio follows the same architecture: understand what matters, then turn that understanding into structure, decisions and forward movement.</p>
-    </div>
-    <div class="how-grid reveal">
-      <div class="how-card">
-        <h3>Understanding</h3>
-        <p>See clearly. Know what matters before you act.</p>
-        <ul class="how-chips"><li><a href="https://signal333.com/" target="_blank" rel="noopener">Signal Intelligence</a></li><li><a href="https://tcard333.com/" target="_blank" rel="noopener">Card Genesis</a></li><li><a href="https://oi-ecosystem.github.io/airdrop-ecosystem/hunter-intelligence/index.html" target="_blank" rel="noopener">Hunter Intelligence</a></li><li><a href="https://oi-ecosystem.github.io/opportunity-intelligence/" target="_blank" rel="noopener">Opportunity Intelligence</a></li><li><a href="https://lifekit333.com/" target="_blank" rel="noopener">LifeKit333</a></li><li><a href="https://thinkingdojo.co.uk/" target="_blank" rel="noopener">Thinking Dojo</a></li></ul>
-      </div>
-      <div class="how-arrow" aria-hidden="true">&rarr;</div>
-      <div class="how-card">
-        <h3>Control</h3>
-        <p>Turn clarity into structured action.</p>
-        <ul class="how-chips"><li><a href="https://oi-ecosystem.github.io/operator-stack/" target="_blank" rel="noopener">Operator Stack</a></li><li><a href="https://oi-ecosystem.github.io/rcloop/" target="_blank" rel="noopener">RC Loop</a></li><li><a href="https://oi-ecosystem.github.io/b-useful/" target="_blank" rel="noopener">B-Useful</a></li></ul>
-      </div>
-    </div>
-    <div class="nums reveal">
-      <div class="num"><b data-snap="entities">6,914</b><span>entities tracked by Signal Intelligence</span></div>
-      <div class="num"><b data-snap="signals">411,768</b><span>signals processed</span></div>
-      <div class="num"><b>21</b><span>one-line tools in LifeKit333</span></div>
-      <div class="num"><b>10</b><span>volumes of Opportunity Intelligence</span></div>
-      <div class="num"><b>33</b><span>works in TA_ndinsky Series One</span></div>
-    </div>
-    <p class="nums-foot" data-snap-foot>Signal Intelligence figures: reading of 15 Nov 2026, 11:01 UTC.</p>
-  </div>
-</section>
-
-<!-- ── WHO IS BEHIND IT ─────────────────────── -->
-<!-- ── JOIN 1LINE WEEKLY (Kit form 73b829ce65) ── -->
-<section id="join">
-  <div class="container">
-    <div class="join-grid">
-      <div class="reveal">
-        <span class="label">Free weekly letter</span>
-        <div class="section-rule"></div>
-        <h2>1LINE Weekly</h2>
+<section class="close">
+  <div class="wrap">
+    <div class="twocol">
+      <div class="cc" id="join">
+        <div class="k">Free weekly letter</div>
+        <h3>1LINE Weekly</h3>
         <p>One story, one idea worth keeping, and one LifeKit333 tool that fits it. Free, every week, in your inbox.</p>
-      </div>
-      <div class="reveal" style="transition-delay:.12s">
         <div class="join-form"><script async data-uid="73b829ce65" src="https://alpha333.kit.com/73b829ce65/index.js"></script></div>
         <p class="join-note">One email a week. Unsubscribe any time. Your email is never shared.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div class="reveal">
-        <span class="label">Who is behind it</span>
-        <div class="section-rule"></div>
-        <h2>One founder.<br>One portfolio.</h2>
+      <div class="cc" id="about">
+        <div class="k">Founder &amp; Partnerships</div>
+        <h3>Signal333 Ventures</h3>
         <p>For partnerships, press, licensing and private enquiries, get in touch directly.</p>
-      </div>
-      <div class="about-card reveal" style="transition-delay:.12s">
-        <blockquote>Stock market trader, business strategist, and infrastructure architect, whose work focuses on how opportunities emerge, how signals reveal them, and how decisions are made under conditions of uncertainty. Holder of patent-protected infrastructure across payment rails, supply chain governance, and insurance risk adjudication.</blockquote>
-        <cite>The founder</cite>
-        <div class="about-btns">
-          <a class="btn btn-primary" href="https://www.linkedin.com/in/oisuite/" target="_blank" rel="noopener">Meet the founder on LinkedIn</a>
-          <a class="btn btn-ghost" href="mailto:hello@alpha333.org" style="text-transform:none;letter-spacing:.04em;font-size:14px">hello@alpha333.org</a>
+        <p style="margin-top:12px">Stock market trader, business strategist, and infrastructure architect, whose work focuses on how opportunities emerge, how signals reveal them, and how decisions are made under conditions of uncertainty. Holder of patent-protected infrastructure across payment rails, supply chain governance, and insurance risk adjudication.</p>
+        <div class="btns">
+          <a class="btn pri" href="https://www.linkedin.com/in/oisuite/" target="_blank" rel="noopener">Meet the founder on LinkedIn</a>
+          <a class="btn sec" href="mailto:hello@alpha333.org">hello@alpha333.org</a>
         </div>
+        <div class="quiet">Additional intelligence systems in private development.</div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ── FOOTER ─────────────────────────────────── -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div class="footer-brand">ALPHA<span class="os">333</span></div>
-      <ul class="footer-links">
-        <li><a href="#systems">Portfolio</a></li>
+    <footer class="foot">
+      <div>© 2026 Signal333 Ventures · alpha333.org</div>
+      <ul>
+        <li><a href="#portfolio">Portfolio</a></li>
         <li><a href="books.html">Books</a></li>
         <li><a href="art.html">Art</a></li>
         <li><a href="/newsletter/">Newsletters</a></li>
@@ -1431,36 +458,20 @@ footer .footer-links a{font-size:11.5px}
         <li><a href="https://www.linkedin.com/in/oisuite/" target="_blank" rel="noopener">LinkedIn</a></li>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/terms/">Terms</a></li>
-        <li><a href="mailto:hello@alpha333.org" style="text-transform:none;letter-spacing:.04em">hello@alpha333.org</a></li>
+        <li><a href="mailto:hello@alpha333.org">hello@alpha333.org</a></li>
       </ul>
-    </div>
+    </footer>
   </div>
-</footer>
+</section>
+</main>
 
 <script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
-    });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  const nav = document.querySelector('nav');
-  const heroEl = document.getElementById('hero');
-  function updateNav(){
-    const heroBottom = heroEl.offsetTop + heroEl.offsetHeight;
-    nav.classList.toggle('light', window.scrollY > heroBottom - 80);
-  }
-  window.addEventListener('scroll', updateNav, {passive:true});
-  updateNav();
-
-  const hamburger = document.querySelector('.nav-hamburger');
-  const links = document.querySelector('.nav-links');
-  hamburger.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var burger = document.querySelector('.burger'), links = document.getElementById('navlinks');
+  burger.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
-  links.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('open'); hamburger.setAttribute('aria-expanded','false'); } });
+  links.addEventListener('click', function (e) { if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded','false'); } });
 
   /* Signal Intelligence figures: read from the file signal333.com publishes hourly.
      If the file cannot be read or is old, the typed figures stay and the line below says which reading they are. */
