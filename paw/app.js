@@ -1,4 +1,4 @@
-// VERSION 1.2 (21 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
+// VERSION 1.3 (24 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
 // Everything happens in this browser. The pet's name, date and your words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "../moments/fit/core.js";
 import { renderFromSeed } from "../moments/fit/render.js";
@@ -11,6 +11,11 @@ const ORDER_API = "https://lis-orders.polished-wind-11f7.workers.dev";
 const LIVE = /(^|\.)alpha333\.org$/.test(location.hostname);
 // Paw pictures are square. 1200 virtual, full size at x3 = 3600 x 3600: fits every phone's canvas limit, about 300 dpi at A3's short side.
 const SIZE = [1200, 1200], FULL_SCALE = 3;
+// A print file has to be the shape of the paper or the printer either crops it or leaves blank bands.
+// A-series paper is 1:1.4142, and the paw is a portrait shape, so prints are drawn portrait at
+// 2976 x 4209: about 254 dpi at A3 and 180 at A2, and under the canvas size a phone browser can manage.
+// The download and the on-screen picture stay square, which is what the buyer saw.
+const PRINT_SIZE = [1488, 2105], PRINT_SCALE = 2;
 let last = null;
 const form = $("#moment-form"), words = $("#words"), sliders = $("#sliders");
 const LABELS = { intensity: "Intensity", warmth: "Warmth", tension: "Tension", resolution: "Resolution", energy: "Energy", span: "Span" };
@@ -150,8 +155,14 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     note("Preparing the full-size paw…");
     await new Promise(r => setTimeout(r, 30));
     const { f, text } = last;
-    let blob = last.big ? await last.big : null;
-    if (!blob) { const big = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: FULL_SCALE, caption: last.caption }); blob = await toJpeg(big.canvas); }
+    const forPrint = product === "a3" || product === "a2";
+    let blob = forPrint ? null : (last.big ? await last.big : null);
+    if (!blob) {
+      note(forPrint ? "Preparing the print file…" : "Preparing the full-size paw…");
+      const big = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text,
+        feat: f.features, size: forPrint ? PRINT_SIZE : SIZE, scale: forPrint ? PRINT_SCALE : FULL_SCALE, caption: last.caption });
+      blob = await toJpeg(big.canvas);
+    }
     try { sessionStorage.setItem("paw-reveal", JSON.stringify({ code: f.code, words: text, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
       wall: { mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, caption: last.caption } })); } catch (e) {}
     note("Opening secure checkout…");
@@ -291,11 +302,29 @@ function readMark(img) {   // sample the 10 x 10 corner Moment Mark. Paw picture
     row.push((d[i] + d[i + 1] + d[i + 2]) / 3 < 110 ? 1 : 0); } m.push(row); }
   return markDecode(m);
 }
+// A picture bought earlier is square, and the paper is portrait. Rather than let the printer crop it or
+// band it, set it on a portrait sheet of its own mount colour, centred, with even margins: a mount, not a
+// mistake. The picture itself is untouched, so the code and the mark still read.
+async function toPrintSheet(file) {
+  try {
+    const img = await createImageBitmap(file);
+    const W = 2976, H = 4209;
+    const c = canvasOf(W, H), g = c.getContext("2d");
+    const probe = canvasOf(1, 1), pg = probe.getContext("2d", { willReadFrequently: true });
+    pg.drawImage(img, 2, 2, 1, 1, 0, 0, 1, 1);               // the mount colour, read from its own corner
+    const [r, gr, b] = pg.getImageData(0, 0, 1, 1).data;
+    g.fillStyle = `rgb(${r},${gr},${b})`; g.fillRect(0, 0, W, H);
+    const k = Math.min(W / img.width, H / img.height) * 0.96, dw = img.width * k, dh = img.height * k;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    return await toJpeg(c);
+  } catch (e) { return file; }   // if anything fails, send what they uploaded rather than nothing
+}
 document.querySelectorAll("[data-later]").forEach(b => b.addEventListener("click", async () => {
   if (!laterFile) return;
   if (!LIVE) { $("#later-status").textContent = "Printing opens when Paw in Time launches."; return; }
   b.disabled = true; $("#later-status").textContent = "Opening secure checkout…";
-  try { await checkout(b.dataset.later, laterFile, { code: laterCode }); } catch (err) { $("#later-status").textContent = err.message; b.disabled = false; }
+  try { await checkout(b.dataset.later, await toPrintSheet(laterFile), { code: laterCode }); }
+  catch (err) { $("#later-status").textContent = err.message; b.disabled = false; }
 }));
 const paidSession = new URLSearchParams(location.search).get("paid");
 if (paidSession) afterCheckout(paidSession);

@@ -8,6 +8,10 @@ const $ = s => document.querySelector(s);
 const ORDER_API = "https://lis-orders.polished-wind-11f7.workers.dev";   // Life in Shapes worker, in the hello@alpha333.org Cloudflare account (TA_ndinsky stays in psiisp)
 const LIVE = /(^|\.)alpha333\.org$/.test(location.hostname);
 const FULL_SCALE = 3;   // 4800 x 2700: fits every phone's canvas limit; about 290 dpi at A3
+// A print file has to be the shape of the paper, or the printer crops it or leaves blank bands.
+// A-series paper is 1.4142:1 and these pictures are landscape, so prints are drawn 4210 x 2976:
+// about 254 dpi at A3, 180 at A2, and inside what a phone browser can draw. The download stays 16:9.
+const PRINT_SIZE = [2105, 1488], PRINT_SCALE = 2;
 let last = null;        // the inputs of the picture on screen, kept in this page only
 const form = $("#moment-form"), words = $("#words"), sliders = $("#sliders");
 const LABELS = { intensity: "Intensity", warmth: "Warmth", tension: "Tension", resolution: "Resolution", energy: "Energy", span: "Span" };
@@ -137,8 +141,15 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     note("Preparing your full-size picture…");
     await new Promise(r => setTimeout(r, 30));
     const { f, type, text } = last;
-    let blob = last.big ? await last.big : null;
-    if (!blob) { const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: FULL_SCALE }); blob = await toJpeg(big.canvas); }
+    const forPrint = product === "a3" || product === "a2";
+    let blob = forPrint ? null : (last.big ? await last.big : null);
+    if (!blob) {
+      note(forPrint ? "Preparing the print file…" : "Preparing your full-size picture…");
+      const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed,
+        words: type === "custom" ? text : null, feat: f.features,
+        ...(forPrint ? { size: PRINT_SIZE, scale: PRINT_SCALE } : { scale: FULL_SCALE }) });
+      blob = await toJpeg(big.canvas);
+    }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
     try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
@@ -297,11 +308,29 @@ function readMark(img) {   // sample the 10 x 10 corner Moment Mark, as placed b
     row.push((d[i] + d[i + 1] + d[i + 2]) / 3 < 110 ? 1 : 0); } m.push(row); }
   return markDecode(m);
 }
+// A picture bought earlier is 16:9 and the paper is 1.414:1. Rather than let the printer crop it or band
+// it, set it on a landscape sheet of its own mount colour, centred, with even margins: a mount, not a
+// mistake. The picture itself is untouched, so the code and the corner mark still read.
+async function toPrintSheet(file) {
+  try {
+    const img = await createImageBitmap(file);
+    const W = 4210, H = 2976;
+    const c = canvasOf(W, H), g = c.getContext("2d");
+    const probe = canvasOf(1, 1), pg = probe.getContext("2d", { willReadFrequently: true });
+    pg.drawImage(img, 2, 2, 1, 1, 0, 0, 1, 1);
+    const [r, gr, b] = pg.getImageData(0, 0, 1, 1).data;
+    g.fillStyle = `rgb(${r},${gr},${b})`; g.fillRect(0, 0, W, H);
+    const k = Math.min(W / img.width, H / img.height) * 0.96, dw = img.width * k, dh = img.height * k;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    return await toJpeg(c);
+  } catch (e) { return file; }
+}
 document.querySelectorAll("[data-later]").forEach(b => b.addEventListener("click", async () => {
   if (!laterFile) return;
   if (!LIVE) { $("#later-status").textContent = "Printing opens when Life in Shapes launches."; return; }
   b.disabled = true; $("#later-status").textContent = "Opening secure checkout…";
-  try { await checkout(b.dataset.later, laterFile, { code: laterCode }); } catch (err) { $("#later-status").textContent = err.message; b.disabled = false; }
+  try { await checkout(b.dataset.later, await toPrintSheet(laterFile), { code: laterCode }); }
+  catch (err) { $("#later-status").textContent = err.message; b.disabled = false; }
 }));
 const paidSession = new URLSearchParams(location.search).get("paid");
 if (paidSession) afterCheckout(paidSession);
