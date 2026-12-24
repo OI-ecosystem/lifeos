@@ -1,4 +1,4 @@
-// VERSION 1.1 (21 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
+// VERSION 1.2 (21 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
 // Everything happens in this browser. The pet's name, date and your words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "../moments/fit/core.js";
 import { renderFromSeed } from "../moments/fit/render.js";
@@ -26,7 +26,10 @@ const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV
 const galleryLabel = (name, date) => { const n = (name || "").trim().toUpperCase().slice(0, 24); if (!n) return null;
   return `${n} · ${+date.slice(8, 10)} ${MONTHS[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}`; };
 const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const NAMES = { ball: "their ball", bone: "their bone", stick: "their stick", feather: "their feather", fish: "their fish", mouse: "their mouse", blanket: "their blanket", collar: "their collar" };
+const NAMES = { ball: "their ball", bone: "their bone", stick: "their stick", feather: "their feather", fish: "their fish",
+  mouse: "their mouse", blanket: "their blanket", collar: "their collar", tooth: "the chewing", rope: "their rope",
+  frisbee: "their frisbee", bowl: "their dinner", toy: "their toy", box: "the box", window: "the window",
+  water: "the water", snow: "the snow", grass: "the grass", sock: "your socks", car: "the car" };
 function showPicked() {   // which words are shaping the paw, plus one gentle nudge at a time (never blocking)
   const t = words.value.trim(), el = $("#picked"), nd = $("#nudge");
   if (!t) { el.innerHTML = ""; nd.innerHTML = ""; return; }
@@ -40,8 +43,14 @@ function showPicked() {   // which words are shaping the paw, plus one gentle nu
   const all = used.concat(extras);
   el.innerHTML = (all.length ? `Words shaping the paw: ${esc(all.join(", "))}.` : "Nothing picked up yet: try their colour, a favourite toy, the sea, a garden, music.")
     + (left.length ? ` <span class="left">Left out, because of "no" or "not": ${esc(left.join(", "))}.</span>` : "");
-  nd.innerHTML = !pet.colour ? "Tip: add their colour — golden, black, ginger — and they'll appear in the paw."
-    : !pet.things.length ? "Tip: name a treasure — their ball, bone, feather, blanket — and it appears in a toe." : "";
+  // One nudge at a time, never blocking. Colour comes first: it sets the whole paw, so a picture without it
+  // has far less of them in it. A very short description gets told so plainly.
+  const thin = all.length < 3;
+  nd.innerHTML = !pet.colour
+    ? `Tip: say their colour — golden, black, ginger, silver — it colours the whole paw${thin ? ", and a few more words about what they were doing will change it a lot" : ""}.`
+    : !pet.things.length ? "Tip: name a favourite thing — their ball, bone, rope, blanket, dinner — and it appears in a toe."
+    : !pet.manner ? "Tip: say what they were doing — tearing about, or curled up asleep — and the paw moves with them."
+    : thin ? "Add a little more and the paw changes with it: where you were, the weather, what they did next." : "";
 }
 
 function buildSliders() {

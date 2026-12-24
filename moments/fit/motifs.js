@@ -515,44 +515,117 @@ const PAW_TOES = [[88, 78, 30, 40, -16], [146, 52, 30, 42, 0], [205, 60, 29, 40,
 const PET_COLOURS = { black: "#2a2b31", white: "#edeae1", grey: "#8a8f98", gray: "#8a8f98", silver: "#aab0b8",
   golden: "#d9a441", yellow: "#dfae3e", ginger: "#c9682c", orange: "#c9682c", red: "#a8432f", brown: "#7a5234",
   chocolate: "#5e3d2b", tan: "#c99a63", cream: "#e6d5b2", tabby: "#a98756", brindle: "#8a6a45", blue: "#6e7b8a" };
-const PET_THINGS = { ball: "ball balls tennis", bone: "bone bones chew", stick: "stick sticks branch twig",
-  feather: "feather feathers wing", fish: "fish fishy salmon tuna", mouse: "mouse mice",
-  blanket: "blanket bed basket cushion sofa", collar: "collar lead leash harness" };
-const PET_LIVELY = new Set("zoomies zoom fetch chase chased chasing run running ran jump jumped jumping bounce bouncing bounced mad bonkers wild".split(" "));
-const PET_CALM = new Set("curl curled curls purr purrs purred purring sleep sleeping asleep snooze snoozing nap napping lap cuddle cuddled snuggle snuggled dozing still quiet".split(" "));
+// What the words say about the pet. Everything here is read from what the owner typed, so the
+// picture answers them; nothing is invented. FIT 1.4 widened this a long way: more treasures,
+// more manner words, and an edge character (jagged or soft) that shapes the forms in the toes.
+const PET_THINGS = {
+  tooth: "chew chewed chewing chews bite bit bites biting teeth tooth gnaw gnawed shredded destroyed",
+  ball: "ball balls tennis football",
+  bone: "bone bones",
+  stick: "stick sticks branch twig log",
+  rope: "rope tug string wool yarn ribbon",
+  frisbee: "frisbee disc hoop",
+  feather: "feather feathers wing",
+  fish: "fish fishy salmon tuna",
+  mouse: "mouse mice vole",
+  bowl: "bowl dinner food biscuits treats supper breakfast kibble",
+  toy: "toy toys squeaky teddy",
+  blanket: "blanket bed basket cushion sofa couch duvet",
+  collar: "collar lead leash harness",
+  box: "box cardboard parcel crate",
+  window: "window windowsill sill doorway stairs",
+  water: "water puddle river lake pond swim swimming splash paddling",
+  snow: "snow snowy frost ice icy",
+  grass: "grass garden field park lawn meadow",
+  sock: "sock socks shoe shoes slipper slippers",
+  car: "car van boot",
+};
+const PET_LIVELY = new Set(("zoomies zoom zooming fetch chase chased chasing run running ran jump jumped jumping bounce bouncing bounced "
+  + "mad bonkers wild daft silly crazy dug digging dig bark barked barking spin spinning skid skidded charge charged tore raced racing "
+  + "pounce pounced leap leapt bounding tearing hurtling").split(" "));
+const PET_CALM = new Set(("curl curled curls purr purrs purred purring sleep sleeping asleep slept snooze snoozing nap napping lap "
+  + "cuddle cuddled snuggle snuggled dozing dozed doze still quiet quietly snoring snored rest resting basking sunbathing content "
+  + "settled tucked dreaming peaceful gentle softly").split(" "));
+const PET_JAG = new Set("chew chewed chewing bite bit biting teeth tooth gnaw shredded destroyed dug digging bark barked barking mad bonkers wild crazy storm".split(" "));
 const T2THING = {}; for (const [k, ws] of Object.entries(PET_THINGS)) for (const w of ws.split(" ")) if (!(w in T2THING)) T2THING[w] = k;
 export function petReading(words) {
   const kept = keptWords(wordsOf(words || "")).filter(Boolean);
-  let colour = null, manner = null; const things = [];
+  let colour = null, manner = null, jag = false; const things = [];
   for (let i = 0; i < kept.length; i++) {
     const w = kept[i], base = w.replace(/s+$/, "");
     const nxt = i + 1 < kept.length ? kept[i + 1] : "";
-    // a colour right before a treasure describes the treasure, not the pet ("his red ball")
+    // a colour word right before a treasure describes the treasure ("his red ball"), not the pet
     if (!colour && PET_COLOURS[w] && !(T2THING[nxt] || T2THING[nxt.replace(/s+$/, "")])) colour = PET_COLOURS[w];
     const t = T2THING[w] || T2THING[base]; if (t && !things.includes(t)) things.push(t);
     if (!manner && PET_LIVELY.has(w)) manner = "lively";
     if (!manner && PET_CALM.has(w)) manner = "calm";
+    if (PET_JAG.has(w) || PET_JAG.has(base)) jag = true;
   }
-  return { colour, things: things.slice(0, 2), manner, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
+  // how the forms are cut: a chewer or a tearaway gets angular shards, a sleeper gets soft rounds
+  const edge = jag || manner === "lively" ? "jagged" : manner === "calm" ? "soft" : null;
+  return { colour, things: things.slice(0, 4), manner, edge, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
 }
 // a treasure as an abstract geometric echo, drawn inside a toe
+// A treasure from the words, drawn inside a toe as an abstract geometric echo: never a picture of
+// the thing, always shapes that stand for it. FIT 1.4 added the second half of this list.
 function drawThing(C, thing, x, y, r, rot, p) {
   const { gold, ink, A, B, ground, ss, solid } = p, main = mix(A, gold, 0.25), dark = mix(B, ink, 0.18);
+  const ca = cos(rot), sa = sin(rot), lw = Math.max(1, int(1.3 * ss));
   if (thing === "ball") { const m = el(C.mask(), x, y, r * 0.62); solid(m, main, 0.95); C.paint(el(C.mask(), x - r * 0.2, y - r * 0.22, r * 0.18), mix(ground, WHITE, 0.5), 0.85); }
-  else if (thing === "bone") { const ca = cos(rot), sa = sin(rot), d = r * 0.52, m = C.mask();
+  else if (thing === "bone") { const d = r * 0.52, m = C.mask();
     el(m, x - d * ca, y - d * sa, r * 0.34); el(m, x + d * ca, y + d * sa, r * 0.34); rotRect(m, x, y, d, r * 0.20, rot); solid(m, mix(ground, WHITE, 0.45), 0.96); }
   else if (thing === "stick") { const m = rotRect(C.mask(), x, y, r * 0.95, r * 0.13, rot + 0.5); solid(m, mix(rgb("#7a5234"), B, 0.25), 0.92); }
   else if (thing === "feather") { const m = C.mask(); leaf(m, x - r * 0.8 * cos(rot + 0.8), y - r * 0.8 * sin(rot + 0.8), r * 1.6, r * 0.30, rot + 0.8); solid(m, dark, 0.90);
     C.paint(C.mask().line([[x - r * 0.8 * cos(rot + 0.8), y - r * 0.8 * sin(rot + 0.8)], [x + r * 0.8 * cos(rot + 0.8), y + r * 0.8 * sin(rot + 0.8)]], Math.max(1, int(1.2 * ss))), ground, 0.8); }
-  else if (thing === "fish") { const ca = cos(rot), sa = sin(rot), m = C.mask();
+  else if (thing === "fish") { const m = C.mask();
     el(m, x, y, r * 0.58, r * 0.34); m.polygon([[x + r * 0.5 * ca, y + r * 0.5 * sa], [x + r * 0.95 * ca - r * 0.3 * sa, y + r * 0.95 * sa + r * 0.3 * ca], [x + r * 0.95 * ca + r * 0.3 * sa, y + r * 0.95 * sa - r * 0.3 * ca]]);
     solid(m, dark, 0.92); C.paint(el(C.mask(), x - r * 0.25 * ca, y - r * 0.25 * sa, r * 0.07), ground, 0.95); }
   else if (thing === "mouse") { const m = el(C.mask(), x, y, r * 0.52, r * 0.38); solid(m, dark, 0.92);
     C.paint(el(C.mask(), x - r * 0.38, y - r * 0.34, r * 0.14), dark, 0.9); C.paint(el(C.mask(), x + r * 0.1, y - r * 0.34, r * 0.14), dark, 0.9); }
   else if (thing === "blanket") { const m = rotRect(C.mask(), x, y, r * 0.75, r * 0.5, rot * 0.3); solid(m, mix(B, ground, 0.25), 0.9);
-    C.paint(C.mask().line([[x - r * 0.6, y], [x + r * 0.6, y]], Math.max(1, int(1.3 * ss))), ground, 0.7); }
+    C.paint(C.mask().line([[x - r * 0.6, y], [x + r * 0.6, y]], lw), ground, 0.7); }
   else if (thing === "collar") { C.paint(el(C.mask(), x, y, r * 0.55, null, { outline: 255, width: Math.max(2, int(r * 0.26)) }), main, 0.95);
     C.paint(el(C.mask(), x, y + r * 0.55, r * 0.12), gold, 1.0); }
+  // ---- FIT 1.4 ----
+  else if (thing === "tooth") { // a bitten edge: a row of shards
+    const m = C.mask(), n = 4, w = r * 1.30, x0 = x - w / 2, yb = y + r * 0.34, yt = y - r * 0.40;
+    for (let i = 0; i < n; i++) { const xa = x0 + (w * i) / n, xb = x0 + (w * (i + 1)) / n;
+      m.polygon([[xa, yb], [(xa + xb) / 2, yt - (i % 2) * r * 0.12], [xb, yb]]); }
+    solid(m, mix(ground, WHITE, 0.55), 0.95);
+    C.paint(C.mask().line([[x0, yb], [x0 + w, yb]], lw), mix(ink, B, 0.4), 0.55); }
+  else if (thing === "rope") { // a twist: two bars crossing, over and over
+    for (let i = -1; i <= 1; i++) { const m = rotRect(C.mask(), x + i * r * 0.34 * ca, y + i * r * 0.34 * sa, r * 0.30, r * 0.11, rot + (i ? i * 0.9 : 0) + 0.4);
+      solid(m, i ? mix(B, ground, 0.3) : mix(main, ground, 0.2), 0.92); } }
+  else if (thing === "frisbee") { C.paint(el(C.mask(), x, y, r * 0.72, r * 0.30, { outline: 255, width: Math.max(2, int(r * 0.17)) }), main, 0.95);
+    C.paint(el(C.mask(), x, y, r * 0.26, r * 0.11), mix(main, ground, 0.45), 0.9); }
+  else if (thing === "bowl") { // a half round with a rim
+    const m = sub(el(C.mask(), x, y - r * 0.08, r * 0.62, r * 0.52), C.mask().rectangle([x - r, y - r, x + r, y - r * 0.08]));
+    solid(m, mix(B, ground, 0.2), 0.93);
+    C.paint(C.mask().rectangle([x - r * 0.70, y - r * 0.14, x + r * 0.70, y - r * 0.02]), mix(main, ink, 0.1), 0.92); }
+  else if (thing === "toy") { // a squeak: a burst of spokes
+    for (let k = 0; k < 7; k++) { const a = rot + k * (2 * PI / 7);
+      C.paint(C.mask().line([[x + r * 0.22 * cos(a), y + r * 0.22 * sin(a)], [x + r * 0.78 * cos(a), y + r * 0.78 * sin(a)]], Math.max(1, int(1.6 * ss))), k % 2 ? main : dark, 0.85); }
+    C.paint(el(C.mask(), x, y, r * 0.22), mix(gold, A, 0.3), 0.95); }
+  else if (thing === "box") { const m = rotRect(C.mask(), x, y, r * 0.58, r * 0.52, rot * 0.2); solid(m, mix(rgb("#c99a63"), ground, 0.25), 0.92);
+    C.paint(C.mask().line([[x - r * 0.55, y - r * 0.18], [x + r * 0.55, y - r * 0.18]], lw), mix(ink, B, 0.4), 0.5);
+    C.paint(C.mask().line([[x, y - r * 0.18], [x, y + r * 0.48]], lw), mix(ink, B, 0.4), 0.4); }
+  else if (thing === "window") { const m = C.mask().rectangle([x - r * 0.56, y - r * 0.56, x + r * 0.56, y + r * 0.56]); solid(m, mix(ground, WHITE, 0.35), 0.9);
+    C.paint(C.mask().rectangle([x - r * 0.56, y - r * 0.56, x + r * 0.56, y + r * 0.56], { outline: 255, width: Math.max(2, int(r * 0.11)) }), mix(ink, B, 0.35), 0.8);
+    C.paint(C.mask().line([[x, y - r * 0.56], [x, y + r * 0.56]], lw), mix(ink, B, 0.35), 0.7);
+    C.paint(C.mask().line([[x - r * 0.56, y], [x + r * 0.56, y]], lw), mix(ink, B, 0.35), 0.7); }
+  else if (thing === "water") { for (let k = 0; k < 3; k++)
+      C.paint(stroke(C.mask(), x, y - r * 0.30 + k * r * 0.30, r * 0.60, r * 0.22, PI * 1.05, PI * 1.95, Math.max(2, r * 0.10), { caps: true }), k === 1 ? mix(rgb("#4f8a8b"), B, 0.2) : mix(rgb("#6e9aa6"), ground, 0.2), 0.88); }
+  else if (thing === "snow") { for (let k = 0; k < 3; k++) { const a = rot + k * (PI / 3);
+      C.paint(C.mask().line([[x - r * 0.62 * cos(a), y - r * 0.62 * sin(a)], [x + r * 0.62 * cos(a), y + r * 0.62 * sin(a)]], Math.max(1, int(1.5 * ss))), mix(ground, WHITE, 0.6), 0.95); }
+    C.paint(el(C.mask(), x, y, r * 0.13), mix(ground, WHITE, 0.6), 0.95); }
+  else if (thing === "grass") { for (let k = -1; k <= 1; k++) { const m = rotRect(C.mask(), x + k * r * 0.30, y + r * 0.10, r * 0.46, r * 0.075, PI / 2 + k * 0.30);
+      solid(m, mix(rgb("#6b7a3a"), ground, 0.15 + 0.08 * Math.abs(k)), 0.9); } }
+  else if (thing === "sock") { const m = C.mask(); rotRect(m, x - r * 0.10, y - r * 0.14, r * 0.18, r * 0.42, rot * 0.2);
+    rotRect(m, x + r * 0.16, y + r * 0.30, r * 0.40, r * 0.17, rot * 0.2); solid(m, mix(B, ground, 0.35), 0.9); }
+  else if (thing === "car") { const m = C.mask().rectangle([x - r * 0.66, y - r * 0.18, x + r * 0.66, y + r * 0.22]);
+    el(m, x, y - r * 0.20, r * 0.34, r * 0.26); solid(m, mix(main, B, 0.3), 0.92);
+    C.paint(el(C.mask(), x - r * 0.38, y + r * 0.26, r * 0.16), mix(ink, ground, 0.2), 0.9);
+    C.paint(el(C.mask(), x + r * 0.38, y + r * 0.26, r * 0.16), mix(ink, ground, 0.2), 0.9); }
 }
 function toeMask(C, tx, ty, rx, ry, rot) {
   const m = C.mask(); const g = m.g; g.save(); g.translate(tx, ty); g.rotate(rot);
@@ -561,38 +634,71 @@ function toeMask(C, tx, ty, rx, ry, rot) {
 function companion(c) {
   const { C, ink, ground, gold, er, U, ss, solid, s, cols } = c; const [A, B, D] = twoStrong(cols);
   const pet = petReading(c.words);
+  // the pet's own colour, when they named one: it washes the whole paw, not one small form
+  const petBase = pet.colour ? rgb(pet.colour) : null;
   const ps = Math.min(C.w, C.h * 320 / 300) * 0.98, k2 = ps / 320;
   const PX = ex => C.w / 2 + (ex - 160) * k2, PY = ey => C.h / 2 + (ey - 150) * k2;
-  // treasures from the words take the outer toes; the rest get quiet forms
-  const toeThing = [null, null, null, null];
-  if (pet.things[0]) toeThing[3] = pet.things[0];
-  if (pet.things[1]) toeThing[0] = pet.things[1];
-  const toeCols = [mix(B, ground, 0.25), mix(gold, A, 0.35), mix(D, ground, 0.20), mix(A, ground, 0.20)];
+  // how the forms are cut: the words decide when they say something, otherwise this picture's own seed does
+  const jag = pet.edge ? pet.edge === "jagged" : er.u() < 0.45;
+  // treasures from the words take the toes, the outer ones first
+  const toeThing = [null, null, null, null], slots = [3, 0, 2, 1];
+  pet.things.forEach((t, i) => { if (i < 4) toeThing[slots[i]] = t; });
+  const toeCols = petBase
+    ? [mix(B, ground, 0.25), mix(petBase, ground, 0.42), mix(D, ground, 0.20), mix(petBase, ground, 0.30)]
+    : [mix(B, ground, 0.25), mix(gold, A, 0.35), mix(D, ground, 0.20), mix(A, ground, 0.20)];
   PAW_TOES.forEach(([ex, ey, rx, ry, deg], i) => {
     const tx = PX(ex), ty = PY(ey), trx = rx * k2 * 0.96, trY = ry * k2 * 0.96, rot = deg * PI / 180;
     C.paint(toeMask(C, tx, ty, trx, trY, rot), toeCols[i], 0.62, "normal", c.tex);
     const rr = Math.min(trx, trY) * er.r(0.30, 0.44), ox = er.r(-0.28, 0.28) * trx, oy = er.r(-0.22, 0.30) * trY;
     if (toeThing[i]) { drawThing(C, toeThing[i], tx + ox * 0.4, ty + oy * 0.4, Math.min(trx, trY) * 0.80, rot, { gold, ink, A, B, ground, ss, solid }); return; }
-    const m2 = el(C.mask(), tx + ox, ty + oy, rr);
-    C.shadow(m2, ink, 0.10, 0.006 * U, 0.002 * U, 0.004 * U);
-    C.paint(m2, [gold, mix(A, ink, 0.15), mix(B, ink, 0.20), mix(gold, D, 0.4)][i], 0.92);
-    if (i === 1 || i === 3) C.paint(el(C.mask(), tx + ox, ty + oy, rr * 0.45), ground, 0.9);
+    const fx = tx + ox, fy = ty + oy, col = [gold, mix(A, ink, 0.15), mix(B, ink, 0.20), mix(gold, D, 0.4)][i];
+    if (jag) {   // a shard, points out: the mark of a chewer or a tearaway
+      const n = 3 + (i % 3), pts = [], m = C.mask();
+      for (let k = 0; k < n * 2; k++) { const a = rot + k * PI / n, rad = rr * (k % 2 ? 0.50 : 1.18); pts.push([fx + rad * cos(a), fy + rad * sin(a)]); }
+      m.polygon(pts); C.shadow(m, ink, 0.10, 0.006 * U, 0.002 * U, 0.004 * U); C.paint(m, col, 0.92);
+    } else {
+      const m2 = el(C.mask(), fx, fy, rr);
+      C.shadow(m2, ink, 0.10, 0.006 * U, 0.002 * U, 0.004 * U);
+      C.paint(m2, col, 0.92);
+      if (i === 1 || i === 3) C.paint(el(C.mask(), fx, fy, rr * 0.45), ground, 0.9);
+    }
   });
-  // the main pad: a soft field of its own, then the companion scene
+  // the main pad: a field in the pet's own colour, then the moment and the pet inside it
   const pcx = PX(160), pcy = PY(201), pr = 88 * k2;
-  C.paint(el(C.mask(), pcx, pcy, pr * 1.04).blur(pr * 0.25), mix(gold, A, 0.30), 0.28);
-  C.paint(el(C.mask(), pcx, pcy, pr * 0.99), mix(mix(A, ground, 0.75), ground, 0.3), 0.5, "normal", c.tex);
-  const side = er.u() < 0.5 ? -1 : 1;
-  const mR = pr * er.r(0.50, 0.58), mx = pcx - side * pr * er.r(0.10, 0.22), my = pcy - pr * er.r(0.08, 0.18);
-  const big = el(C.mask(), mx, my, mR); solid(big, A, 0.97);
-  C.paint(mul(big, half(C, mx, my, mR, -0.7)), mix(A, WHITE, 0.30), 0.40);
-  // the companion IS the pet: its stated colour tints the smaller form
-  const petFill = pet.colour ? mix(rgb(pet.colour), B, 0.15) : mix(B, gold, 0.20);
-  const cx2 = mx + side * mR * er.r(1.00, 1.18), cy2 = my + mR * er.r(0.25, 0.55), sR = mR * er.r(0.44, 0.54);
-  const small = el(C.mask(), cx2, cy2, sR); solid(small, petFill, 0.96);
-  C.paint(el(C.mask(), cx2, cy2, sR, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, pet.colour ? 0.55 : 0.35);
-  C.paint(mul(big, small), mix(petFill, ink, 0.35), 0.85);
-  C.paint(mul(small, half(C, cx2, cy2, sR, -0.9)), mix(petFill, WHITE, 0.35), 0.45);
+  C.paint(el(C.mask(), pcx, pcy, pr * 1.04).blur(pr * 0.25), mix(gold, petBase || A, 0.30), 0.28);
+  C.paint(el(C.mask(), pcx, pcy, pr * 0.99),
+    petBase ? mix(mix(petBase, ground, 0.42), ground, 0.12) : mix(mix(A, ground, 0.75), ground, 0.3),
+    petBase ? 0.66 : 0.5, "normal", c.tex);
+  const petFill = petBase ? mix(petBase, B, 0.15) : mix(B, gold, 0.20);
+  const momentForm = (x, y, R) => { const m = el(C.mask(), x, y, R); solid(m, A, 0.97);
+    C.paint(mul(m, half(C, x, y, R, -0.7)), mix(A, WHITE, 0.30), 0.40); return m; };
+  const petForm = (x, y, R, al = 0.96) => { const m = el(C.mask(), x, y, R); solid(m, petFill, al);
+    C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35);
+    C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; };
+  const meet = (a, b) => C.paint(mul(a, b), mix(petFill, ink, 0.35), 0.85);
+  // four ways the pair can sit. Which one is this picture's own, so two pets never share an arrangement by accident
+  const comp = int(er.u() * 4), side = er.u() < 0.5 ? -1 : 1;
+  if (comp === 0) {            // side by side: the pet beside their moment
+    const mR = pr * er.r(0.50, 0.58), mx = pcx - side * pr * er.r(0.10, 0.22), my = pcy - pr * er.r(0.08, 0.18);
+    const big = momentForm(mx, my, mR);
+    const sR = mR * er.r(0.44, 0.54), cx2 = mx + side * mR * er.r(1.00, 1.18), cy2 = my + mR * er.r(0.25, 0.55);
+    meet(big, petForm(cx2, cy2, sR));
+  } else if (comp === 1) {     // held: the pet inside the moment
+    const mR = pr * er.r(0.58, 0.66), mx = pcx + side * pr * er.r(0.00, 0.08), my = pcy - pr * er.r(0.02, 0.10);
+    const big = momentForm(mx, my, mR);
+    const sR = mR * er.r(0.34, 0.46), cx2 = mx - side * mR * er.r(0.26, 0.40), cy2 = my + mR * er.r(0.10, 0.30);
+    meet(big, petForm(cx2, cy2, sR));
+  } else if (comp === 2) {     // circling: the moment still, the pet going round it
+    const mR = pr * er.r(0.40, 0.48), big = momentForm(pcx, pcy - pr * 0.04, mR);
+    const n = 3, a0 = er.r(0, 6.283);
+    for (let k = 0; k < n; k++) { const a = a0 + k * (2 * PI / n) + er.r(-0.22, 0.22), rad = mR * er.r(1.12, 1.42);
+      const sR = mR * (0.34 - 0.06 * k) * er.r(0.9, 1.2);
+      meet(big, petForm(pcx + rad * cos(a), pcy - pr * 0.04 + rad * sin(a) * 0.92, Math.max(pr * 0.08, sR), 0.94)); }
+  } else {                     // the two of them: near equals, overlapping
+    const mR = pr * er.r(0.44, 0.50), sR = mR * er.r(0.86, 1.02), gapx = mR * er.r(0.70, 0.92);
+    const big = momentForm(pcx - side * gapx * 0.5, pcy - pr * er.r(0.04, 0.12), mR);
+    meet(big, petForm(pcx + side * gapx * 0.5, pcy + pr * er.r(0.00, 0.10), sR));
+  }
   // mannerisms: zoomies scatter motion around the pad; curled-up moments get cradle arcs beneath the pair
   if (pet.manner === "lively") {
     for (let k = 0; k < 6; k++) {
@@ -604,12 +710,16 @@ function companion(c) {
     for (let k = 0; k < 2; k++)
       C.paint(stroke(C.mask(), pcx, pcy + pr * 0.18, pr * (0.58 + 0.14 * k), pr * (0.46 + 0.11 * k), 0.35, PI - 0.35, Math.max(2, pr * 0.028), { caps: true }), k ? mix(B, ground, 0.3) : gold, 0.55);
   }
-  // the bond: an almost-closed gold ring around the pair, held inside the pad
+  // the bond: an almost-closed gold ring around the pair, held inside the pad. How wide the gap sits is the moment's own
   const a0 = er.r(0, 6.283), gapA = 0.40 + 0.45 * (1 - s.resolution);
   C.paint(stroke(C.mask(), pcx, pcy, pr * 0.82, pr * 0.82, a0 + gapA, a0 + 2 * PI - 0.05, Math.max(2, pr * 0.045), { caps: true, taper: 0.25 }), gold, 0.92);
   const gx = pcx + pr * 0.82 * cos(a0 + gapA / 2), gy = pcy + pr * 0.82 * sin(a0 + gapA / 2);
   C.paint(el(C.mask(), gx, gy, pr * 0.045), gold, 1.0);
   C.paint(el(C.mask(), gx, gy, pr * 0.045, null, { outline: 255, width: Math.max(1, int(1.2 * ss)) }), ink, 0.55);
+  if (er.u() < 0.38) {   // some moments carry a second, quieter ring
+    const b0 = a0 + er.r(0.4, 2.2);
+    C.paint(stroke(C.mask(), pcx, pcy, pr * 0.92, pr * 0.92, b0, b0 + er.r(1.6, 3.4), Math.max(1, pr * 0.018), { caps: true, taper: 0.4 }), mix(gold, ground, 0.35), 0.7);
+  }
 }
 
 export const MOTIFS = { new_baby: nest, new_job: ascent2, moving_home: threshold, graduation: rise, milestone: closingArcV12, custom: momentForm,

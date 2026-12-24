@@ -17,7 +17,7 @@ export const DEFAULTS = {
   graduation: { intensity: 78, warmth: 60, tension: 22, resolution: 80, energy: 66, span: 36 },
   milestone: { intensity: 60, warmth: 55, tension: 20, resolution: 82, energy: 48, span: 40 },
   custom: { intensity: 50, warmth: 50, tension: 40, resolution: 50, energy: 50, span: 40 },
-  pet: { intensity: 60, warmth: 88, tension: 14, resolution: 70, energy: 72, span: 30 },
+  pet: { intensity: 60, warmth: 50, tension: 14, resolution: 70, energy: 72, span: 30 },
 };
 
 const RULES = [
@@ -39,6 +39,11 @@ function clamp(n, a, b) {
   return Math.max(a, Math.min(b, n));
 }
 
+const PET_WARM = ["sun", "summer", "fire", "warm", "beach", "play", "birthday", "cuddle", "snuggle", "home",
+  "garden", "golden", "ginger", "orange", "cream", "amber", "sand", "laugh", "happy", "party", "holiday"];
+const PET_COOL = ["snow", "winter", "rain", "frost", "cold", "night", "dark", "quiet", "goodbye", "gone",
+  "miss", "grey", "gray", "silver", "black", "white", "blue", "slate", "storm", "vet", "poorly", "hospital",
+  "alone", "empty", "sleet", "wind"];
 export function suggestScores(type, text) {
   const start = DEFAULTS[type] || DEFAULTS.custom;
   const base = {};
@@ -64,6 +69,15 @@ export function suggestScores(type, text) {
       const verb = rule.dir > 0 ? "raises" : "lowers";
       notes.push(`${word} ${verb} ${rule.dim}`);
     }
+  }
+  // Pets only. Warmth decides which family of colours the picture is drawn from, so if it never moves,
+  // every pet comes out of the same handful of ambers. Here the words set it, the pet's own colour included:
+  // a snowy goodbye runs cool, a summer beach runs warm. No other moment type is touched by this.
+  if (type === "pet") {
+    let w = 0;
+    for (const word of PET_WARM) if (hit(word)) w += 9;
+    for (const word of PET_COOL) if (hit(word)) w -= 9;
+    bumps.warmth += clamp(w, -36, 36);
   }
   const scores = {};
   for (const d of DIMS) scores[d] = clamp(base[d] + bumps[d], 0, 100);

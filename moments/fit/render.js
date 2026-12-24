@@ -427,7 +427,8 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     og.fillStyle = "#000";
     for (let r = 0; r < MARK_N; r++) for (let c = 0; c < MARK_N; c++) if (m[r][c]) og.fillRect((mx0 + c * cl) * S, (my0 + r * cl) * S, (cl - 0.6) * S, (cl - 0.6) * S);
     const fs = Math.max(9, int(mn * 0.0135)) * S; og.font = `${fs}px "DejaVu Sans", Verdana, Arial, sans-serif`; og.fillStyle = css(ink); og.textBaseline = "top";
-    const txt = `Life in Shapes  |  ${code}`, tw = og.measureText(txt).width;
+    // FIT 1.4: a pet picture signs itself Paw in Time, which is what the owner bought and what they will call it.
+    const txt = `${mtype === "pet" ? "Paw in Time" : "Life in Shapes"}  |  ${code}`, tw = og.measureText(txt).width;
     og.fillText(txt, (mx0 - 0.012 * mn) * S - tw, (my0 + ms) * S - fs * 1.1);
     // FIT 1.3: the gallery label (Paw in Time) - the pet's name and the day, bottom left, like a museum plate.
     // Drawn on the mount only, never in the art; the caller passes it already composed (e.g. "BARNEY · 14 NOV 2026").
