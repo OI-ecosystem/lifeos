@@ -563,9 +563,130 @@ export function petReading(words) {
   }
   // how the forms are cut: a chewer or a tearaway gets angular shards, a sleeper gets soft rounds
   const edge = jag || manner === "lively" ? "jagged" : manner === "calm" ? "soft" : null;
-  return { colour, things: things.slice(0, 4), manner, edge, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
+  // what actually happened. The first one named wins, and it becomes the main shape in the paw.
+  let scene = null;
+  for (const w of kept) { const sc = S2SCENE[w] || S2SCENE[w.replace(/s+$/, "")]; if (sc) { scene = sc; break; } }
+  return { colour, things: things.slice(0, 4), manner, edge, scene, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
 }
 // a treasure as an abstract geometric echo, drawn inside a toe
+// ---- FIT 1.5: scenes ----------------------------------------------------------------
+// What actually happened, drawn as the main event inside the pad. The more the owner says, the more
+// the picture stops being an abstract and starts being THEIR moment: a chewed sheet is a torn pale
+// rectangle with the bitten part dark, a dug border is a mound with a dark hole and lumps thrown
+// clear, a scratched door is a panel with claw rakes down it. Say little and the picture stays the
+// abstract pair of forms, which is the honest answer to a few words.
+const PET_SCENES = [
+  ["chew", "chew chewed chewing chews shred shredded shredding destroyed wrecked ruined bit bitten tore torn ripped gnawed"],
+  ["dig", "dig dug digging hole holes soil mud muddy earth flowerbed border borders"],
+  ["scratch", "scratch scratched scratching scrabbling claw clawed claws door doors"],
+  ["swim", "swim swimming swam river lake sea splash splashing puddle paddling waves"],
+  ["snowday", "snow snowy snowball blizzard sleet"],
+  ["window", "window windowsill sill watching"],
+  ["dash", "zoomies zoom zooming ran running raced racing chase chased chasing tearing hurtling bolted fetch"],
+  ["curl", "curled curl asleep sleeping slept snoozing napping dozing cuddled snuggled purring"],
+  ["feed", "dinner bowl breakfast supper biscuits treats kibble stole"],
+];
+const S2SCENE = {}; for (const [k, ws] of PET_SCENES) for (const w of ws.split(" ")) if (!(w in S2SCENE)) S2SCENE[w] = k;
+// a torn little piece, thrown clear of whatever was destroyed
+function shard(m, x, y, r, rot, n) {
+  const pts = []; for (let k = 0; k < n; k++) { const a = rot + k * (2 * PI / n), rad = r * (k % 2 ? 0.52 : 1.0); pts.push([x + rad * cos(a), y + rad * sin(a)]); }
+  m.polygon(pts); return m;
+}
+function drawScene(c, scene, pcx, pcy, pr, petFill, petBase) {
+  const { C, ink, ground, gold, er, ss, solid, s } = c, [A, B, D] = twoStrong(c.cols);
+  const pale = mix(ground, WHITE, 0.62), earth = mix(rgb("#7a5234"), B, 0.30), dark = mix(ink, B, 0.30);
+  const petForm = (x, y, R, al = 0.96) => { const m = el(C.mask(), x, y, R); solid(m, petFill, al);
+    C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35);
+    C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; };
+  if (scene === "chew") {
+    // the thing they destroyed: a pale cloth, one edge bitten away, the ruined part dark, pieces thrown clear
+    const w = pr * 0.80, h = pr * 0.56, rot = er.r(-0.22, 0.22), cx = pcx - pr * 0.10, cy = pcy - pr * 0.06;
+    let cloth = rotRect(C.mask(), cx, cy, w, h, rot);
+    const bite = C.mask(); const n = 5, bx0 = cx + w * 0.10;
+    for (let k = 0; k < n; k++) shard(bite, bx0 + (w * 0.95 * k) / n, cy + h * er.r(-0.5, 0.5), pr * er.r(0.11, 0.19), er.r(0, 3), 7);
+    cloth = sub(cloth, bite);
+    solid(cloth, pale, 0.95);
+    
+    for (let k = 0; k < 3; k++) {   // the ruined part, dark where the damage is
+      const m = shard(C.mask(), cx + w * er.r(0.10, 0.78), cy + h * er.r(-0.55, 0.55), pr * er.r(0.07, 0.13), er.r(0, 3), 6);
+      C.paint(mul(m, cloth), dark, 0.55);
+    }
+    for (let k = 0; k < 7; k++) {   // pieces, thrown clear
+      const a = er.r(0, 6.283), rad = pr * er.r(0.70, 1.12);
+      const m = shard(C.mask(), pcx + rad * cos(a), pcy + rad * sin(a) * 0.86, pr * er.r(0.035, 0.075), er.r(0, 3), 5);
+      C.paint(m, k % 3 ? pale : mix(pale, dark, 0.30), 0.92);
+    }
+    petForm(pcx + pr * er.r(0.26, 0.42), pcy + pr * er.r(0.14, 0.30), pr * er.r(0.26, 0.33));
+  } else if (scene === "dig") {
+    // a mound thrown up, a dark hole in it, lumps everywhere
+    const my = pcy + pr * 0.30, mw = pr * 0.92;
+    C.paint(sub(el(C.mask(), pcx, my, mw, pr * 0.52), C.mask().rectangle([pcx - mw, my, pcx + mw, my + pr * 2])), earth, 0.92);
+    const hx = pcx - pr * er.r(0.04, 0.26), hy = my - pr * er.r(0.04, 0.16);
+    C.paint(el(C.mask(), hx, hy, pr * 0.27, pr * 0.19), mix(dark, earth, 0.25), 0.95);
+    C.paint(el(C.mask(), hx, hy - pr * 0.03, pr * 0.27, pr * 0.19, { outline: 255, width: Math.max(2, int(2 * ss)) }), mix(earth, WHITE, 0.25), 0.6);
+    for (let k = 0; k < 9; k++) {   // lumps of soil in the air
+      const a = er.r(-PI * 0.95, -PI * 0.05), rad = pr * er.r(0.44, 1.02);
+      C.paint(shard(C.mask(), pcx + rad * cos(a), my + rad * sin(a) * 0.86, pr * er.r(0.045, 0.095), er.r(0, 3), 5), k % 2 ? earth : mix(earth, ink, 0.30), 0.9);
+    }
+    petForm(pcx + pr * er.r(0.22, 0.40), my - pr * er.r(0.30, 0.50), pr * er.r(0.26, 0.34));
+  } else if (scene === "scratch") {
+    // the door, and what they did to it
+    const dw = pr * 0.52, dh = pr * 0.86, dx = pcx - pr * er.r(0.04, 0.22);
+    C.paint(C.mask().rectangle([dx - dw, pcy - dh, dx + dw, pcy + dh]), mix(earth, ground, 0.30), 0.92);
+    C.paint(C.mask().rectangle([dx - dw, pcy - dh, dx + dw, pcy + dh], { outline: 255, width: Math.max(2, int(2 * ss)) }), mix(ink, B, 0.4), 0.7);
+    C.paint(C.mask().rectangle([dx - dw * 0.62, pcy - dh * 0.62, dx + dw * 0.62, pcy + dh * 0.18], { outline: 255, width: Math.max(1, int(1.4 * ss)) }), mix(ink, B, 0.35), 0.45);
+    for (let k = 0; k < 4; k++) {   // claw rakes, dark where the paint has gone
+      const y0 = pcy - dh * 0.42 + k * dh * 0.30, xo = er.r(-0.12, 0.12) * dw;
+      C.paint(C.mask().line([[dx - dw * 0.78 + xo, y0], [dx + dw * 0.70 + xo, y0 + dh * er.r(0.16, 0.30)]], Math.max(2, int(2.4 * ss))), dark, 0.80);
+    }
+    petForm(dx + dw * er.r(1.15, 1.45), pcy + pr * er.r(0.10, 0.28), pr * er.r(0.26, 0.33));
+  } else if (scene === "swim") {
+    const n = 5;
+    for (let k = 0; k < n; k++) {
+      const y = pcy - pr * 0.46 + k * pr * 0.24;
+      C.paint(stroke(C.mask(), pcx, y, pr * (0.86 - 0.05 * k), pr * 0.20, PI * 1.02, PI * 1.98, Math.max(2, pr * 0.055), { caps: true }),
+        k % 2 ? mix(rgb("#4f8a8b"), B, 0.25) : mix(rgb("#6e9aa6"), ground, 0.18), 0.86);
+    }
+    const px = pcx + pr * er.r(-0.22, 0.22), py = pcy - pr * er.r(0.02, 0.18), pR = pr * er.r(0.30, 0.38);
+    petForm(px, py, pR);
+    C.paint(mul(el(C.mask(), px, py, pR), C.mask().rectangle([pcx - pr, py + pR * 0.25, pcx + pr, pcy + pr])), mix(rgb("#4f8a8b"), ground, 0.35), 0.45);
+  } else if (scene === "snowday") {
+    C.paint(sub(el(C.mask(), pcx, pcy + pr * 0.52, pr * 0.95, pr * 0.42), C.mask().rectangle([pcx - pr, pcy + pr * 0.52, pcx + pr, pcy + pr * 2])), mix(ground, WHITE, 0.72), 0.95);
+    for (let k = 0; k < 8; k++) {
+      const fx = pcx + pr * er.r(-0.86, 0.86), fy = pcy + pr * er.r(-0.72, 0.34), fr = pr * er.r(0.05, 0.11), rot = er.r(0, 3);
+      for (let j = 0; j < 3; j++) { const a = rot + j * (PI / 3);
+        C.paint(C.mask().line([[fx - fr * cos(a), fy - fr * sin(a)], [fx + fr * cos(a), fy + fr * sin(a)]], Math.max(1, int(1.5 * ss))), mix(ground, WHITE, 0.85), 0.95); }
+    }
+    petForm(pcx + pr * er.r(-0.16, 0.16), pcy + pr * er.r(0.06, 0.22), pr * er.r(0.28, 0.36));
+  } else if (scene === "window") {
+    const w = pr * 0.70;
+    C.paint(C.mask().rectangle([pcx - w, pcy - w, pcx + w, pcy + w]), mix(ground, WHITE, 0.40), 0.92);
+    C.paint(C.mask().rectangle([pcx - w, pcy - w, pcx + w, pcy + w], { outline: 255, width: Math.max(3, int(pr * 0.075)) }), mix(ink, B, 0.35), 0.85);
+    C.paint(C.mask().line([[pcx, pcy - w], [pcx, pcy + w]], Math.max(2, int(2 * ss))), mix(ink, B, 0.35), 0.7);
+    C.paint(C.mask().line([[pcx - w, pcy], [pcx + w, pcy]], Math.max(2, int(2 * ss))), mix(ink, B, 0.35), 0.7);
+    petForm(pcx + w * er.r(-0.34, 0.34), pcy + w * er.r(-0.30, 0.34), pr * er.r(0.24, 0.31));
+  } else if (scene === "dash") {
+    const a0 = er.r(0, 6.283);
+    for (let k = 0; k < 7; k++) {   // the trail they left
+      const a = a0 + k * 0.52, rad = pr * (0.30 + k * 0.095);
+      C.paint(stroke(C.mask(), pcx, pcy, rad, rad * 0.90, a, a + 0.42, Math.max(2, pr * (0.060 - 0.004 * k)), { caps: true }), k % 2 ? gold : mix(A, ink, 0.18), 0.88 - 0.05 * k);
+    }
+    const ha = a0 + 7 * 0.52, hr = pr * (0.30 + 7 * 0.095);
+    petForm(pcx + hr * cos(ha) * 0.92, pcy + hr * sin(ha) * 0.82, pr * er.r(0.26, 0.33));
+  } else if (scene === "curl") {
+    for (let k = 0; k < 4; k++)   // a curl, not a ring: it winds in
+      C.paint(stroke(C.mask(), pcx + pr * 0.02 * k, pcy + pr * 0.03 * k, pr * (0.70 - 0.145 * k), pr * (0.60 - 0.125 * k), 0.5 + k * 0.5, 0.5 + k * 0.5 + 4.0, Math.max(2, pr * 0.050), { caps: true, taper: 0.3 }),
+        k % 2 ? mix(A, ground, 0.20) : mix(petFill, ground, 0.30), 0.80 - 0.07 * k);
+    petForm(pcx + pr * er.r(-0.06, 0.10), pcy + pr * er.r(0.00, 0.14), pr * er.r(0.22, 0.28));
+  } else {   // feed
+    const bw = pr * 0.68, by = pcy + pr * 0.34;
+    C.paint(sub(el(C.mask(), pcx, by, bw, pr * 0.42), C.mask().rectangle([pcx - pr, by - pr * 2, pcx + pr, by])), mix(B, ground, 0.20), 0.93);
+    C.paint(C.mask().rectangle([pcx - bw * 1.08, by - pr * 0.10, pcx + bw * 1.08, by + pr * 0.02]), mix(A, ink, 0.12), 0.92);
+    for (let k = 0; k < 6; k++) C.paint(el(C.mask(), pcx + pr * er.r(-0.44, 0.44), by - pr * er.r(0.14, 0.52), pr * er.r(0.035, 0.065)), k % 2 ? gold : earth, 0.9);
+    petForm(pcx - pr * er.r(0.20, 0.42), pcy - pr * er.r(0.14, 0.32), pr * er.r(0.26, 0.34));
+  }
+}
+
 // A treasure from the words, drawn inside a toe as an abstract geometric echo: never a picture of
 // the thing, always shapes that stand for it. FIT 1.4 added the second half of this list.
 function drawThing(C, thing, x, y, r, rot, p) {
@@ -676,9 +797,12 @@ function companion(c) {
     C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35);
     C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; };
   const meet = (a, b) => C.paint(mul(a, b), mix(petFill, ink, 0.35), 0.85);
-  // four ways the pair can sit. Which one is this picture's own, so two pets never share an arrangement by accident
+  // What happened takes the middle of the paw, when the words said what happened. Said little, and the
+  // picture stays the two abstract forms: the fair answer to a few words, not a guess at their life.
   const comp = int(er.u() * 4), side = er.u() < 0.5 ? -1 : 1;
-  if (comp === 0) {            // side by side: the pet beside their moment
+  if (pet.scene) {
+    drawScene(c, pet.scene, pcx, pcy, pr, petFill, petBase);
+  } else if (comp === 0) {            // side by side: the pet beside their moment
     const mR = pr * er.r(0.50, 0.58), mx = pcx - side * pr * er.r(0.10, 0.22), my = pcy - pr * er.r(0.08, 0.18);
     const big = momentForm(mx, my, mR);
     const sR = mR * er.r(0.44, 0.54), cx2 = mx + side * mR * er.r(1.00, 1.18), cy2 = my + mR * er.r(0.25, 0.55);
