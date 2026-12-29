@@ -114,6 +114,7 @@ form.addEventListener("submit", async e => {
     const caption = galleryLabel($("#name").value, f.date);
     const r = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1, caption });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
+    markPreview(pic);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
     last = { text, f, focal: r.focal, caption };
@@ -122,6 +123,23 @@ form.addEventListener("submit", async e => {
     alert("Sorry, the paw could not be drawn: " + (err && err.message ? err.message : err));
   } finally { btn.disabled = false; $("#working").hidden = true; }
 });
+
+// A preview is a preview. This mark is drawn on the picture ON SCREEN only. Everything bought comes
+// from its own separate render, which this never touches, so a watermark cannot reach a paid file.
+function markPreview(c) {
+  const g = c.getContext("2d"), W = c.width, H = c.height;
+  g.save();
+  g.globalAlpha = 0.16;
+  g.fillStyle = "#14213d";
+  g.font = `600 ${Math.round(W * 0.05)}px Georgia, "Times New Roman", serif`;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.translate(W / 2, H / 2); g.rotate(-Math.PI / 6);
+  const stepY = W * 0.22, stepX = W * 0.40, reach = 4;
+  for (let row = -reach; row <= reach; row++)
+    for (let col = -reach; col <= reach; col++)
+      g.fillText("PREVIEW", col * stepX + (row % 2 ? stepX / 2 : 0), row * stepY);
+  g.restore();
+}
 
 // Make the full-size picture in the background while the paw is on screen, so checkout opens quickly.
 function prepareFull(p) {

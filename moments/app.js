@@ -89,6 +89,7 @@ form.addEventListener("submit", async e => {
     const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: accountKey() }, text, type, todayLocal(), scores);
     const r = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: 1 });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
+    markPreview(pic);
     drawReveal(r.hidden, pic.width, pic.height);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -298,6 +299,23 @@ $("#later-file").addEventListener("change", async e => {
     $("#later-status").textContent = `Found fingerprint ${code}. Choose a size:`; $("#later-btns").hidden = false;
   } catch (err) { $("#later-status").textContent = err.message; }
 });
+// A preview is a preview. This mark is drawn on the picture ON SCREEN only. Everything bought comes
+// from its own separate render, which this never touches, so a watermark cannot reach a paid file.
+function markPreview(c) {
+  const g = c.getContext("2d"), W = c.width, H = c.height;
+  g.save();
+  g.globalAlpha = 0.16;
+  g.fillStyle = "#14213d";
+  g.font = `600 ${Math.round(W * 0.05)}px Georgia, "Times New Roman", serif`;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.translate(W / 2, H / 2); g.rotate(-Math.PI / 6);
+  const stepY = W * 0.22, stepX = W * 0.40, reach = 5;
+  for (let row = -reach; row <= reach; row++)
+    for (let col = -reach; col <= reach; col++)
+      g.fillText("PREVIEW", col * stepX + (row % 2 ? stepX / 2 : 0), row * stepY);
+  g.restore();
+}
+
 function readMark(img) {   // sample the 10 x 10 corner Moment Mark, as placed by the renderer
   const s = img.width / 1600, mn = 900, ms = Math.trunc(mn * 0.055), cl = ms / MARK_N, mx0 = 1600 - Math.trunc(mn * 0.035) - ms, my0 = 900 - Math.trunc(mn * 0.035) - ms;
   const c = canvasOf(Math.ceil(ms * s) + 4, Math.ceil(ms * s) + 4), g = c.getContext("2d", { willReadFrequently: true });
