@@ -114,18 +114,19 @@ form.addEventListener("submit", async e => {
     const caption = galleryLabel($("#name").value, f.date);
     const r = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1, caption });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
-    markPreview(pic);
+    const clean = document.createElement("canvas"); clean.width = pic.width; clean.height = pic.height; clean.getContext("2d").drawImage(r.canvas, 0, 0);
+    markPreview(pic);   // screen only: the fingerprint card and mood card are made from last.clean
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    last = { text, f, focal: r.focal, caption };
+    last = { clean, text, f, focal: r.focal, caption };
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the paw could not be drawn: " + (err && err.message ? err.message : err));
   } finally { btn.disabled = false; $("#working").hidden = true; }
 });
 
-// A preview is a preview. This mark is drawn on the picture ON SCREEN only. Everything bought comes
-// from its own separate render, which this never touches, so a watermark cannot reach a paid file.
+// A preview is a preview. This mark is drawn on the picture ON SCREEN only. The full-size
+// file has its own render, and the cards are made from last.clean. Never build anything from #pic.
 function markPreview(c) {
   const g = c.getContext("2d"), W = c.width, H = c.height;
   g.save();
@@ -181,7 +182,7 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
         feat: f.features, size: forPrint ? PRINT_SIZE : SIZE, scale: forPrint ? PRINT_SCALE : FULL_SCALE, caption: last.caption });
       blob = await toJpeg(big.canvas);
     }
-    try { sessionStorage.setItem("paw-reveal", JSON.stringify({ code: f.code, words: text, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
+    try { sessionStorage.setItem("paw-reveal", JSON.stringify({ code: f.code, words: text, small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
       wall: { mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, caption: last.caption } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };

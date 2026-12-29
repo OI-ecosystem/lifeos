@@ -89,11 +89,12 @@ form.addEventListener("submit", async e => {
     const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: accountKey() }, text, type, todayLocal(), scores);
     const r = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: 1 });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
-    markPreview(pic);
+    const clean = document.createElement("canvas"); clean.width = pic.width; clean.height = pic.height; clean.getContext("2d").drawImage(r.canvas, 0, 0);
+    markPreview(pic);   // screen only: the fingerprint card and mood card are made from last.clean
     drawReveal(r.hidden, pic.width, pic.height);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    last = { type, text, f, focal: r.focal, kindLabel: (form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling?.textContent || "" };
+    last = { clean, type, text, f, focal: r.focal, kindLabel: (form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling?.textContent || "" };
     $("#mood-share").hidden = !isMood();
     prepareFull(last);
   } catch (err) {
@@ -153,7 +154,7 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
-    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: $("#pic").toDataURL("image/jpeg", 0.85), focal: last.focal,
+    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
       wall: { mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
@@ -267,7 +268,7 @@ async function moodCard(src) {   // the free share for "My mood today": a square
   return blobOf(c);
 }
 $("#mood-share-btn").addEventListener("click", async () => {
-  const blob = await moodCard($("#pic")), file = new File([blob], "my-mood-today.jpg", { type: "image/jpeg" });
+  const blob = await moodCard(last.clean), file = new File([blob], "my-mood-today.jpg", { type: "image/jpeg" });
   const data = { files: [file], title: "Guess my mood today", text: "Guess my mood today. Make yours free at alpha333.org/moments" };
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-mood-today.jpg"; document.body.appendChild(a); a.click(); a.remove();
@@ -299,8 +300,8 @@ $("#later-file").addEventListener("change", async e => {
     $("#later-status").textContent = `Found fingerprint ${code}. Choose a size:`; $("#later-btns").hidden = false;
   } catch (err) { $("#later-status").textContent = err.message; }
 });
-// A preview is a preview. This mark is drawn on the picture ON SCREEN only. Everything bought comes
-// from its own separate render, which this never touches, so a watermark cannot reach a paid file.
+// A preview is a preview. This mark is drawn on the picture ON SCREEN only. The full-size
+// file has its own render, and the cards are made from last.clean. Never build anything from #pic.
 function markPreview(c) {
   const g = c.getContext("2d"), W = c.width, H = c.height;
   g.save();
