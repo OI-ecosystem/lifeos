@@ -69,7 +69,8 @@ const ORD_UNITS = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6
 const PLURAL_HABIT = new Set(["nights", "mornings", "evenings"]);
 const rstripS = w => w.replace(/s+$/, "");
 
-export const featureWords = text => casefold((text || "").normalize("NFKC")).replace(/-/g, " ").match(/[a-z0-9']+/g) || [];
+// normText first, so a phone's curly apostrophes and long dashes read the same as a keyboard's (30 Dec 2026).
+export const featureWords = text => normText(text || "").replace(/-/g, " ").match(/[a-z0-9']+/g) || [];
 // Words after "no", "not", "without" or "never" are left out: "no rain" means no rain (FIT 1.2.1, 18 Dec 2026).
 const NEGATORS = new Set(["no", "not", "without", "never", "nor", "zero", "didn't", "wasn't", "weren't", "isn't", "don't", "hardly"]);
 const FILLERS = new Set(["a", "an", "any", "the", "more", "much", "single", "one", "even", "of", "bit", "drop", "sign"]);

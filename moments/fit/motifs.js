@@ -1,6 +1,6 @@
 // The FIT 1.2 motifs, ported call for call from motifs_elite.py, motifs_v2.py, motifs_v3.py, motifs_final.py and motifs_v12.py.
 // Every random draw happens in the same order as in Python, so each picture makes the same choices.
-import { keptWords } from "./core.js";
+import { normText, keptWords } from "./core.js";
 import { mix, rgb, WHITE, mul, sub, union, gradientFill, hh, shr, pmod } from "./gfx.js";
 
 const PI = Math.PI, cos = Math.cos, sin = Math.sin, int = Math.trunc;
@@ -33,7 +33,7 @@ const el = (m, x, y, r, ry = null, o = {}) => { ry = ry === null ? r : ry; retur
 function line(C, pts, col, w, a = 1) { const m = C.mask().line(pts, Math.max(1, int(w)), "curve"); C.paint(m, col, a); }
 
 // words and concepts (motifs_v2.words_of, motifs_v3.concepts_of)
-export const wordsOf = text => (text || "").normalize("NFKC").toLowerCase().replace(/ß/g, "ss").match(/[a-z0-9']+/g) || [];
+export const wordsOf = text => normText(text || "").match(/[a-z0-9']+/g) || [];
 const CONCEPTS = {
   water: "sea ocean swim swimming swam lake river beach wave waves surf sail sailing harbour cruise cruising ship yacht ferry", rise: "sunrise dawn daybreak", set: "sunset dusk",
   sun: "sun sunny sunshine summer", rain: "rain raining rainy storm drizzle wet", snow: "snow snowing winter frost ice", window: "window windows",

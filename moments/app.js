@@ -17,12 +17,10 @@ const form = $("#moment-form"), words = $("#words"), sliders = $("#sliders");
 const LABELS = { intensity: "Intensity", warmth: "Warmth", tension: "Tension", resolution: "Resolution", energy: "Energy", span: "Span" };
 let touched = false;
 
-// The account key: part of the fingerprint, so a name and date of birth alone cannot rebuild your pictures. Kept in this browser.
-function accountKey() {
-  const make = () => (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""));
-  try { let k = localStorage.getItem("lis-account-key"); if (!k) { k = make(); localStorage.setItem("lis-account-key", k); } return k; }
-  catch (e) { if (!window.__lisKey) window.__lisKey = make(); return window.__lisKey; }
-}
+// Same words, same day, same picture, on every device (30 Dec 2026). There used to be a random key per browser in
+// the fingerprint, so a phone and a computer drew different pictures from the same details. Never bring it back.
+const SHARED_KEY = "life-in-shapes";
+try { localStorage.removeItem("lis-account-key"); } catch (e) {}
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const kind = () => (form.querySelector('input[name="kind"]:checked') || {}).value || "custom";
 const isMood = () => (form.querySelector('input[name="kind"]:checked') || { dataset: {} }).dataset.mood === "1";
@@ -86,7 +84,7 @@ form.addEventListener("submit", async e => {
   try {
     const scores = Object.fromEntries(DIMS.map(d => [d, +$(`#s-${d}`).value / 100]));
     const type = kind(), text = words.value.trim();
-    const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: accountKey() }, text, type, todayLocal(), scores);
+    const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: SHARED_KEY }, text, type, todayLocal(), scores);
     const r = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: 1 });
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
     const clean = document.createElement("canvas"); clean.width = pic.width; clean.height = pic.height; clean.getContext("2d").drawImage(r.canvas, 0, 0);

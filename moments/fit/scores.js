@@ -54,6 +54,7 @@ export function suggestScores(type, text) {
   const seen = new Set();
   const tokens = String(text || "")
     .normalize("NFKC")
+    .replace(/[\u2018\u2019\u201B\u2032]/g, "'")   // a phone's curly apostrophe is the same as a keyboard's
     .toLowerCase()
     .split(/[^a-z0-9']+/);
   const hit = (stem) => tokens.some((w) => w === stem || w.startsWith(stem));
