@@ -115,7 +115,11 @@
           <button class="btn btn-quiet" type="button" id="gift-open">Give it as a gift</button>
           <div id="gift-panel" class="gift-panel" hidden>
             <p class="small">For a friend's pet, or in sympathy when a much-loved companion has gone. Describe a moment you shared with their pet: they'll know it the second they see it.</p>
-            <label class="field">A line for them (optional, shown with a digital gift)<input id="gift-note" maxlength="200" value="Remember this? A moment with a paw in it."></label>
+            <div class="chips" role="radiogroup" aria-label="What kind of gift is it?">
+              <label><input type="radio" name="gift-tone" value="happy"><span>A happy memory</span></label>
+              <label><input type="radio" name="gift-tone" value="memory"><span>In memory</span></label>
+            </div>
+            <label class="field">Your message to them (sent with the gift: change it to anything you like)<input id="gift-note" maxlength="200" placeholder="Choose one above first"></label>
             <label class="consent small"><input type="checkbox" id="consent-gift"> <span>For a digital gift: I agree that the gift link is made straight away, and I understand that I lose my right to cancel once it is. See our <a href="/terms/">terms</a>.</span></label>
             <div class="buy-row">
               <button class="btn btn-gold" type="button" data-buy="gift">Send it digitally · £4.50</button>
@@ -164,7 +168,7 @@
       <h2>Someone has sent you a moment with a paw in it.</h2>
       <p class="received-note" id="rcv-note"></p>
       <img id="rcv-img" alt="Your Paw in Time picture" hidden>
-      <p>It's a moment with a pet you both know, turned into their paw. Can you guess which moment it is? Tell them, and they'll show you the words behind it.</p>
+      <p>It's a moment from their life, drawn as their paw. Whoever sent it has the words behind it.</p>
       <p class="code-line">Fingerprint code<br><strong id="rcv-code"></strong></p>
       <div class="buy-row keep-btns">
         <a class="btn btn-gold" id="rcv-full" href="#" download hidden>Download full size</a>

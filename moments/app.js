@@ -137,6 +137,7 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
   const product = b.dataset.buy, gift = b.dataset.gift === "1";
   // Digital items start at once, so the buyer agrees first with the tick box next to the button.
   const box = product === "download" ? $("#consent-download") : product === "gift" ? $("#consent-gift") : null;
+  if (product === "gift" && !document.querySelector('input[name="gift-tone"]:checked')) { note("Please choose first: is this a happy memory, or in memory?"); $('input[name="gift-tone"]').focus(); return; }
   if (box && !box.checked) { note("Please tick the box above the button to agree first."); box.focus(); return; }
   document.querySelectorAll("[data-buy]").forEach(x => x.disabled = true);
   try {
@@ -154,7 +155,7 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
-    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, kind: last.kindLabel, small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
+    try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, note: product === "gift" ? $("#gift-note").value.trim() : "", kind: last.kindLabel, small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
       wall: { mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
@@ -164,7 +165,16 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     await checkout(product, blob, params);
   } catch (err) { note(err.message); document.querySelectorAll("[data-buy]").forEach(x => x.disabled = false); }
 }));
-$("#gift-open").addEventListener("click", () => { $("#gift-panel").hidden = !$("#gift-panel").hidden; });
+// The buyer sets the tone: the message goes in the shared text and on the gift page. They can edit it freely.
+const HAPPY_NOTE = "Remember this? Can you guess the moment?";
+document.querySelectorAll('input[name="gift-tone"]').forEach(r => r.addEventListener("change", () => { $("#gift-note").value = r.value === "memory" ? "Thinking of you, and remembering. With love." : HAPPY_NOTE; }));
+// No default: a cheerful message must never go out about someone who has died because a choice was missed.
+// If the picture itself was made as a remembrance, "In memory" is chosen for them.
+$("#gift-open").addEventListener("click", () => {
+  $("#gift-panel").hidden = !$("#gift-panel").hidden;
+  const kind = form.querySelector('input[name="kind"]:checked');
+  if (kind && kind.nextElementSibling.textContent.trim() === "Remembering someone" && !document.querySelector('input[name="gift-tone"]:checked')) $('input[name="gift-tone"][value="memory"]').click();
+});
 
 // ---------------- after checkout: thank you, download, wallpaper, reveal card ----------------
 async function afterCheckout(session) {
@@ -178,13 +188,13 @@ async function afterCheckout(session) {
     if (p.gift) {   // the buyer keeps the fingerprint; the picture goes to them
       $("#keep-title").textContent = "Your gift is ready";
       $("#keep-text").textContent = p.product === "gift"
-        ? "Send them the private link below. Keep your fingerprint card: it has your words on it, to show them once they've guessed."
-        : "Your print is being made and will be posted to them. Keep your fingerprint card: it has your words on it, to show them once they've guessed.";
+        ? "Send them the private link below. Keep your fingerprint card: it has your words on it, to show them whenever you like."
+        : "Your print is being made and will be posted to them. Keep your fingerprint card: it has your words on it, to show them whenever you like.";
       if (p.product === "gift") {
-        const url = `${location.origin}${location.pathname}?gift=${encodeURIComponent(session)}`;
+        const url = `${location.origin}/moments/gift/?gift=${encodeURIComponent(session)}`;
         $("#gift-link").value = url; $("#gift-link-box").hidden = false;
         $("#gift-copy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("#gift-copy").textContent = "Copied"; } catch (e) { $("#gift-link").select(); } };
-        if (navigator.share) { $("#gift-share").hidden = false; $("#gift-share").onclick = () => navigator.share({ title: "A moment for you", text: "Remember this? Guess the moment.", url }).catch(() => {}); }
+        if (navigator.share) { $("#gift-share").hidden = false; $("#gift-share").onclick = () => navigator.share({ title: "A moment for you", text: (rv && rv.code === p.code && rv.note) || "A moment for you.", url }).catch(() => {}); }
       }
       await card();
       $("#keep-status").textContent = (rv && rv.code === p.code) ? "Your words never left this device." : "Open this page on the device you bought on to make your fingerprint card.";

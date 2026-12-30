@@ -124,7 +124,11 @@
           <button class="btn btn-quiet" type="button" id="gift-open">Give it as a gift</button>
           <div id="gift-panel" class="gift-panel" hidden>
             <p class="small">They get the picture. You keep its fingerprint. Only the two of you know what it means.</p>
-            <label class="field">A line for them (optional, shown with a digital gift)<input id="gift-note" maxlength="200" value="Remember this? Guess the moment."></label>
+            <div class="chips" role="radiogroup" aria-label="What kind of gift is it?">
+              <label><input type="radio" name="gift-tone" value="happy"><span>A happy memory</span></label>
+              <label><input type="radio" name="gift-tone" value="memory"><span>In memory</span></label>
+            </div>
+            <label class="field">Your message to them (sent with the gift: change it to anything you like)<input id="gift-note" maxlength="200" placeholder="Choose one above first"></label>
             <label class="consent small"><input type="checkbox" id="consent-gift"> <span>For a digital gift: I agree that the gift link is made straight away, and I understand that I lose my right to cancel once it is. See our <a href="/terms/">terms</a>.</span></label>
             <div class="buy-row">
               <button class="btn btn-gold" type="button" data-buy="gift">Send it digitally · £4.50</button>
@@ -173,7 +177,7 @@
       <h2>Someone has given you a moment.</h2>
       <p class="received-note" id="rcv-note"></p>
       <img id="rcv-img" alt="Your Life in Shapes picture" hidden>
-      <p>It's a moment you shared, turned into shapes. Can you guess which one? Tell them, and they'll show you the words behind it.</p>
+      <p>It's a moment you share, turned into shapes. Whoever sent it has the words behind it.</p>
       <p class="code-line">Fingerprint code<br><strong id="rcv-code"></strong></p>
       <div class="buy-row keep-btns">
         <a class="btn btn-gold" id="rcv-full" href="#" download hidden>Download full size</a>
