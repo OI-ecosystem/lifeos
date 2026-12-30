@@ -106,6 +106,12 @@
         <p class="code-line">Fingerprint code<br><strong id="code"></strong></p>
         <p class="today"><strong>This paw lasts for today.</strong> Tomorrow the same words make a different picture, so keep this one before midnight.</p>
         <div class="buy-row"><button class="btn btn-quiet" type="button" id="full">View full screen</button></div>
+        <div class="mood-share" id="mood-share" hidden>
+          <p class="small" id="share-line"></p>
+          <button class="btn" type="button" id="mood-share-btn">Share it free</button>
+          <div class="buy-row" id="share-fallback" hidden><a class="btn btn-quiet" id="share-save" href="#" download>Save the card</a><button class="btn btn-quiet" type="button" id="share-copy">Copy link</button></div>
+        </div>
+        <p class="small neighbour">For a person, not a pet? <a href="/moments/">Make one in Life in Shapes &rarr;</a></p>
         <div class="buy">
           <label class="consent small"><input type="checkbox" id="consent-download"> <span>I agree that my download starts straight away, and I understand that I lose my right to cancel once it starts. See our <a href="/terms/">terms</a>.</span></label>
           <button class="btn btn-gold" type="button" data-buy="download">Keep it · £4.50</button>
@@ -157,6 +163,7 @@
         <a class="btn" id="dl-avatar" href="#" download hidden>Download profile picture</a>
         <a class="btn btn-quiet" id="dl-reveal" href="#" download hidden>Download your fingerprint card</a>
       </div>
+      <p><a class="btn btn-quiet" href="#make" id="make-another">Make one for someone you love</a></p>
       <p class="small" id="keep-status">Preparing their picture…</p>
     </div>
   </div>
@@ -292,6 +299,7 @@
   </div>
 </footer>
 
+<script src="../moments/spread.js"></script>
 <script src="../moments/partner.js"></script>
 <script type="module" src="app.js"></script>
 <script data-goatcounter="https://oi-relay.psiisp.workers.dev/e" async src="/assets/site.js"></script>

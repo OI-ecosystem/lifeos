@@ -94,7 +94,8 @@ form.addEventListener("submit", async e => {
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
     last = { clean, type, text, f, focal: r.focal, kindLabel: (form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling?.textContent || "" };
-    $("#mood-share").hidden = !isMood();
+    last.mood = isMood();
+    showShare(); if (window.lisSpread) lisSpread.count("moments-made");
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the picture could not be made: " + (err && err.message ? err.message : err));
@@ -182,6 +183,7 @@ async function afterCheckout(session) {
     const p = await (await fetch(`${ORDER_API}/lis/paid?session=${encodeURIComponent(session)}`)).json();
     if (!p.code) throw new Error(p.error || "We could not find this order.");
     $("#keep-code").textContent = p.code;
+    countPurchase(p, session);
     let rv = null; try { rv = JSON.parse(sessionStorage.getItem("lis-reveal") || "null"); } catch (e) {}
     const card = async () => { if (rv && rv.code === p.code && rv.small) { const im = new Image(); im.src = rv.small; await im.decode(); link("#dl-reveal", await revealCard(im, rv), `life-in-shapes-${p.code}-fingerprint-card.jpg`); } };
     if (p.gift) {   // the buyer keeps the fingerprint; the picture goes to them
@@ -267,23 +269,40 @@ async function avatar(img, focal) {   // a square profile picture: the artwork a
   g.drawImage(img, sx, a.y, side, side, 0, 0, S, S);
   return blobOf(c);
 }
-async function moodCard(src) {   // the free share for "My mood today": a square of the artwork with the site on it, never the words
-  const W = 1080, H = 1350, c = canvasOf(W, H), g = c.getContext("2d"), a = art(src), side = a.h, S = 900;
-  const cx = last && last.focal ? last.focal[0] * src.width : a.x + a.w / 2, sx = Math.min(Math.max(cx - side / 2, a.x), a.x + a.w - side);
-  g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#14213d"; g.font = "italic 58px Georgia, serif"; g.textAlign = "center"; g.fillText("Guess my mood today", W / 2, 118);
-  g.shadowColor = "rgba(0,0,0,0.18)"; g.shadowBlur = 24; g.shadowOffsetY = 8;
-  g.drawImage(src, sx, a.y, side, side, (W - S) / 2, 175, S, S); g.shadowColor = "transparent";
-  g.font = "36px Georgia, serif"; g.fillStyle = "#14213d"; g.fillText("A shape made from how I feel.", W / 2, 1150);
-  g.font = "32px Georgia, serif"; g.fillStyle = "#b8913b"; g.fillText("Life in Shapes · make yours free at alpha333.org/moments", W / 2, 1255);
-  return blobOf(c);
+const remembering = () => !!last && /^Remembering/.test((last.kindLabel || "").trim());
+function shareWords() {   // gentle when it is a remembrance; never cheerful by default when it is not clear
+  if (last.mood) return { headline: "Guess my mood today", sub: "A shape made from how I feel.", line: "<strong>Your mood, as a shape.</strong> Share a small copy free and let your friends guess how you feel today. Your words stay private." };
+  if (remembering()) return { headline: "In memory", sub: "A shape made from a memory.", line: "<strong>Share it, if you would like to.</strong> A small copy is free. Your words stay private." };
+  return { headline: "Guess my moment", sub: "A shape made from one moment.", line: "<strong>Share it free.</strong> A small copy for your friends to guess the moment. Your words stay private." };
 }
+// ---------------- the free share card (Spread Layer 1.0, 30 Dec 2026) ----------------
+// Drawn on this device from last.clean (never #pic), at most 900 pixels wide, with the web address on the
+// picture's own bottom edge. It carries the picture and the headline only: never the words. The link shared
+// is plain alpha333.org/moments/?ref=share&from=moments (no partner tag, no name). Counts are fixed words only.
+function showShare() { $("#share-line").innerHTML = shareWords().line; $("#share-fallback").hidden = true; $("#share-copy").textContent = "Copy link"; $("#mood-share").hidden = false; }
 $("#mood-share-btn").addEventListener("click", async () => {
-  const blob = await moodCard(last.clean), file = new File([blob], "my-mood-today.jpg", { type: "image/jpeg" });
-  const data = { files: [file], title: "Guess my mood today", text: "Guess my mood today. Make yours free at alpha333.org/moments" };
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-mood-today.jpg"; document.body.appendChild(a); a.click(); a.remove();
+  const S = window.lisSpread; if (!last || !S) return;
+  const w = shareWords();
+  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: "Life in Shapes · make yours free at alpha333.org/moments", address: "alpha333.org/moments" });
+  S.count("moments-share-card");
+  const out = await S.share(blob, "life-in-shapes.jpg", w.headline, "moments");
+  if (out === "shared") S.count("moments-share-sent");
+  if (out === "fallback") { link("#share-save", blob, "life-in-shapes.jpg"); $("#share-fallback").hidden = false; }
 });
+$("#share-save").addEventListener("click", () => window.lisSpread && lisSpread.count("moments-card-saved"));
+$("#share-copy").addEventListener("click", async () => {
+  if (!window.lisSpread) return;
+  const url = lisSpread.shareLink("moments");
+  try { await navigator.clipboard.writeText(url); $("#share-copy").textContent = "Link copied"; } catch (e) { prompt("Copy this link:", url); }
+  lisSpread.count("moments-link-copied");
+});
+$("#make-another").addEventListener("click", () => window.lisSpread && lisSpread.count("moments-kept-make-another"));
+function countPurchase(p, session) {   // one count per order (checkout session) on this device; product words only (Stripe stays the record of sales)
+  try { const k = "lis-counted-" + session; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
+  const kind = p.product === "download" ? "keep" : p.product === "gift" ? "gift-digital" : (p.gift ? "gift-print-" : "print-") + p.product;
+  if (window.lisSpread) lisSpread.count("moments-buy-" + kind);
+}
+
 async function revealCard(img, rv) {   // the fingerprint card: the picture with the buyer's words underneath, made here and never sent
   const W = 1600, pic = Math.round(W * img.height / img.width), m = canvasOf(1, 1).getContext("2d");
   m.font = "italic 40px Georgia, serif";
@@ -366,6 +385,7 @@ const paidSession = new URLSearchParams(location.search).get("paid");
 if (paidSession) afterCheckout(paidSession);
 const giftSession = new URLSearchParams(location.search).get("gift");
 if (giftSession) openGift(giftSession);
+if (window.lisSpread && !paidSession && !giftSession) lisSpread.arrival("moments", "Someone shared their moment with you. Make your own, free.");
 
 // full screen view of the picture (seeing it is free; the file itself is what is bought)
 $("#full").addEventListener("click", async () => {

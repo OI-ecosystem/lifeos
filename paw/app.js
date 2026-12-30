@@ -118,7 +118,8 @@ form.addEventListener("submit", async e => {
     markPreview(pic);   // screen only: the fingerprint card and mood card are made from last.clean
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    last = { clean, text, f, focal: r.focal, caption };
+    last = { clean, text, f, focal: r.focal, caption, name: $("#name").value.trim(), kindLabel: ((form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling || {}).textContent || "" };
+    showShare(); if (window.lisSpread) lisSpread.count("paw-made");
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the paw could not be drawn: " + (err && err.message ? err.message : err));
@@ -211,6 +212,7 @@ async function afterCheckout(session) {
     const p = await (await fetch(`${ORDER_API}/lis/paid?session=${encodeURIComponent(session)}`)).json();
     if (!p.code) throw new Error(p.error || "We could not find this order.");
     $("#keep-code").textContent = p.code;
+    countPurchase(p, session);
     let rv = null; try { rv = JSON.parse(sessionStorage.getItem("paw-reveal") || "null"); } catch (e) {}
     const card = async () => { if (rv && rv.code === p.code && rv.small) { const im = new Image(); im.src = rv.small; await im.decode(); link("#dl-reveal", await revealCard(im, rv), `paw-in-time-${p.code}-fingerprint-card.jpg`); } };
     if (p.gift) {
@@ -266,6 +268,41 @@ async function openGift(session) {
   } catch (err) { $("#rcv-status").textContent = err.message; }
 }
 function link(sel, blob, name) { const a = $(sel); a.href = URL.createObjectURL(blob); a.download = name; a.hidden = false; }
+const HAPPY = ["The day they arrived", "An adventure", "Their birthday", "A funny moment"];
+function shareWords() {   // gentle when it is a remembrance; never cheerful by default when it is not clear
+  const n = last.name || "them", k = (last.kindLabel || "").trim();
+  if (/^Remembering/.test(k)) return { headline: `Remembering ${n}`, sub: "Their paw, drawn from a memory.", line: "<strong>Share their paw, if you would like to.</strong> A small copy is free. Your words stay private." };
+  if (HAPPY.includes(k)) return { headline: `Guess what ${n} did`, sub: "Their paw, drawn from one moment.", line: "<strong>Share their paw free.</strong> A small copy for your friends to guess the moment. Your words stay private." };
+  return { headline: `A moment with ${n}`, sub: "Their paw, drawn from one moment.", line: "<strong>Share their paw free.</strong> A small copy for your friends. Your words stay private." };
+}
+// ---------------- the free share card (Spread Layer 1.0, 30 Dec 2026) ----------------
+// Drawn on this device from last.clean (never #pic), at most 900 pixels wide, with the web address on the
+// picture's own bottom edge. It carries the picture and the headline only: never the words. The link shared
+// is plain alpha333.org/paw/?ref=share&from=paw (no partner tag, no name). Counts are fixed words only.
+function showShare() { $("#share-line").innerHTML = shareWords().line; $("#share-fallback").hidden = true; $("#share-copy").textContent = "Copy link"; $("#mood-share").hidden = false; }
+$("#mood-share-btn").addEventListener("click", async () => {
+  const S = window.lisSpread; if (!last || !S) return;
+  const w = shareWords();
+  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: "Paw in Time · make yours free at alpha333.org/paw", address: "alpha333.org/paw" });
+  S.count("paw-share-card");
+  const out = await S.share(blob, "paw-in-time.jpg", w.headline, "paw");
+  if (out === "shared") S.count("paw-share-sent");
+  if (out === "fallback") { link("#share-save", blob, "paw-in-time.jpg"); $("#share-fallback").hidden = false; }
+});
+$("#share-save").addEventListener("click", () => window.lisSpread && lisSpread.count("paw-card-saved"));
+$("#share-copy").addEventListener("click", async () => {
+  if (!window.lisSpread) return;
+  const url = lisSpread.shareLink("paw");
+  try { await navigator.clipboard.writeText(url); $("#share-copy").textContent = "Link copied"; } catch (e) { prompt("Copy this link:", url); }
+  lisSpread.count("paw-link-copied");
+});
+$("#make-another").addEventListener("click", () => window.lisSpread && lisSpread.count("paw-kept-make-another"));
+function countPurchase(p, session) {   // one count per order (checkout session) on this device; product words only (Stripe stays the record of sales)
+  try { const k = "lis-counted-" + session; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
+  const kind = p.product === "download" ? "keep" : p.product === "gift" ? "gift-digital" : (p.gift ? "gift-print-" : "print-") + p.product;
+  if (window.lisSpread) lisSpread.count("paw-buy-" + kind);
+}
+
 function canvasOf(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 const blobOf = c => new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
 // The artwork inside the mount (the renderer's window: 4.5% border, 11.5% footer, as fractions of the height).
@@ -361,6 +398,7 @@ const paidSession = new URLSearchParams(location.search).get("paid");
 if (paidSession) afterCheckout(paidSession);
 const giftSession = new URLSearchParams(location.search).get("gift");
 if (giftSession) openGift(giftSession);
+if (window.lisSpread && !paidSession && !giftSession) lisSpread.arrival("paw", "Someone shared their pet's paw with you. Make one for yours, free.");
 
 // full screen view (seeing it is free; the file itself is what is bought)
 $("#full").addEventListener("click", async () => {
