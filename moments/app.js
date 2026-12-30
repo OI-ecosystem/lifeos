@@ -272,7 +272,7 @@ async function avatar(img, focal) {   // a square profile picture: the artwork a
 const remembering = () => !!last && /^Remembering/.test((last.kindLabel || "").trim());
 function shareWords() {   // gentle when it is a remembrance; never cheerful by default when it is not clear
   if (last.mood) return { headline: "Guess my mood today", sub: "A shape made from how I feel.", line: "<strong>Your mood, as a shape.</strong> Share a small copy free and let your friends guess how you feel today. Your words stay private." };
-  if (remembering()) return { headline: "In memory", sub: "A shape made from a memory.", line: "<strong>Share it, if you would like to.</strong> A small copy is free. Your words stay private." };
+  if (remembering()) return { gentle: true, headline: "In memory", sub: "A shape made from a memory.", line: "<strong>Share it, if you would like to.</strong> A small copy is free. Your words stay private." };
   return { headline: "Guess my moment", sub: "A shape made from one moment.", line: "<strong>Share it free.</strong> A small copy for your friends to guess the moment. Your words stay private." };
 }
 // ---------------- the free share card (Spread Layer 1.0, 30 Dec 2026) ----------------
@@ -283,9 +283,9 @@ function showShare() { $("#share-line").innerHTML = shareWords().line; $("#share
 $("#mood-share-btn").addEventListener("click", async () => {
   const S = window.lisSpread; if (!last || !S) return;
   const w = shareWords();
-  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: "Life in Shapes · make yours free at alpha333.org/moments", address: "alpha333.org/moments" });
+  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: w.gentle ? "Life in Shapes · alpha333.org/moments" : "Life in Shapes · make yours free at alpha333.org/moments", address: "alpha333.org/moments" });
   S.count("moments-share-card");
-  const out = await S.share(blob, "life-in-shapes.jpg", w.headline, "moments");
+  const out = await S.share(blob, "life-in-shapes.jpg", w.headline, "moments", !!w.gentle);
   if (out === "shared") S.count("moments-share-sent");
   if (out === "fallback") { link("#share-save", blob, "life-in-shapes.jpg"); $("#share-fallback").hidden = false; }
 });

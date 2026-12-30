@@ -85,11 +85,11 @@
     return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.9); });
   }
 
-  // share(blob, fileName, headline, product): native share with the card and the link where the device can;
+  // share(blob, fileName, headline, product, gentle): native share with the card and the link where the device can;
   // otherwise reveal the Save and Copy buttons. Returns "shared", "cancelled" or "fallback".
-  async function share(blob, fileName, headline, product) {
+  async function share(blob, fileName, headline, product, gentle) {
     var url = shareLink(product), file = new File([blob], fileName, { type: "image/jpeg" });
-    var data = { files: [file], title: headline, text: headline + "\nMake yours free: " + url };
+    var data = { files: [file], title: headline, text: gentle ? headline + "\n" + url : headline + "\nMake yours free: " + url };   // no sales line next to a memory
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share(data); return "shared"; }
     } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }

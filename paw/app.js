@@ -271,7 +271,7 @@ function link(sel, blob, name) { const a = $(sel); a.href = URL.createObjectURL(
 const HAPPY = ["The day they arrived", "An adventure", "Their birthday", "A funny moment"];
 function shareWords() {   // gentle when it is a remembrance; never cheerful by default when it is not clear
   const n = last.name || "them", k = (last.kindLabel || "").trim();
-  if (/^Remembering/.test(k)) return { headline: `Remembering ${n}`, sub: "Their paw, drawn from a memory.", line: "<strong>Share their paw, if you would like to.</strong> A small copy is free. Your words stay private." };
+  if (/^Remembering/.test(k)) return { gentle: true, headline: `Remembering ${n}`, sub: "Their paw, drawn from a memory.", line: "<strong>Share their paw, if you would like to.</strong> A small copy is free. Your words stay private." };
   if (HAPPY.includes(k)) return { headline: `Guess what ${n} did`, sub: "Their paw, drawn from one moment.", line: "<strong>Share their paw free.</strong> A small copy for your friends to guess the moment. Your words stay private." };
   return { headline: `A moment with ${n}`, sub: "Their paw, drawn from one moment.", line: "<strong>Share their paw free.</strong> A small copy for your friends. Your words stay private." };
 }
@@ -283,9 +283,9 @@ function showShare() { $("#share-line").innerHTML = shareWords().line; $("#share
 $("#mood-share-btn").addEventListener("click", async () => {
   const S = window.lisSpread; if (!last || !S) return;
   const w = shareWords();
-  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: "Paw in Time · make yours free at alpha333.org/paw", address: "alpha333.org/paw" });
+  const blob = await S.card(last.clean, { headline: w.headline, sub: w.sub, footer: w.gentle ? "Paw in Time · alpha333.org/paw" : "Paw in Time · make yours free at alpha333.org/paw", address: "alpha333.org/paw" });
   S.count("paw-share-card");
-  const out = await S.share(blob, "paw-in-time.jpg", w.headline, "paw");
+  const out = await S.share(blob, "paw-in-time.jpg", w.headline, "paw", !!w.gentle);
   if (out === "shared") S.count("paw-share-sent");
   if (out === "fallback") { link("#share-save", blob, "paw-in-time.jpg"); $("#share-fallback").hidden = false; }
 });
