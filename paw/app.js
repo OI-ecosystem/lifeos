@@ -2,6 +2,7 @@
 // Everything happens in this browser. The pet's name, date and your words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "../moments/fit/core.js";
 import { renderFromSeed } from "../moments/fit/render.js";
+import { blurInto } from "../moments/fit/gfx.js";
 import { suggestScores } from "../moments/fit/scores.js";
 import { petReading } from "../moments/fit/motifs.js";
 
@@ -270,9 +271,9 @@ const art = img => { const u = img.height, b = 0.045 * u; return { x: b, y: b, w
 function backdrop(g, img, a, W, H) {
   g.fillStyle = "#efe9dd"; g.fillRect(0, 0, W, H);
   const s = Math.max(W / a.w, H / a.h) * 1.15, dw = a.w * s, dh = a.h * s;
-  try { g.filter = `blur(${Math.round(W / 22)}px)`; } catch (e) {}
-  g.globalAlpha = 0.55; g.drawImage(img, a.x, a.y, a.w, a.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  g.globalAlpha = 1; try { g.filter = "none"; } catch (e) {}
+  const big = canvasOf(W, H), soft = canvasOf(W, H); big.getContext("2d").drawImage(img, a.x, a.y, a.w, a.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  blurInto(soft, big, W / 22);   // our own blur: iPhones have no canvas filter
+  g.globalAlpha = 0.55; g.drawImage(soft, 0, 0); g.globalAlpha = 1;
   g.fillStyle = "rgba(245,240,230,0.35)"; g.fillRect(0, 0, W, H);
 }
 async function wallpaper(img) {

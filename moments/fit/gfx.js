@@ -13,34 +13,45 @@ function makeCanvas(w, h) {
   if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h);
   const c = document.createElement("canvas"); c.width = w; c.height = h; return c;
 }
-let FILTER_OK = null;
-function filterSupported() {
-  if (FILTER_OK !== null) return FILTER_OK;
-  try { const c = makeCanvas(4, 4).getContext("2d"); c.filter = "blur(1px)"; FILTER_OK = c.filter === "blur(1px)"; } catch (e) { FILTER_OK = false; }
-  return FILTER_OK;
-}
-// Gaussian blur of a whole canvas by sigma output pixels. Uses ctx.filter where the browser has it,
-// otherwise three box blurs on the alpha and colour channels (same result to the eye).
+// Gaussian blur of a whole canvas by sigma output pixels. Our own, on every device (30 Dec 2026): iPhones have no
+// ctx.filter, and the old check for it wrongly said they did, so their soft shadows came out hard. Never use ctx.filter.
+// Works only on the part that has something in it, shrinks it first when the blur is wide, then runs three box blurs.
+const BOX = (a, w, h, r) => {   // one pass each way; outside the area counts as empty. r may be fractional.
+  const R = Math.floor(r), f = r - R, n = 2 * r + 1, tmp = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const o = y * w; let s = 0; for (let x = 0; x <= Math.min(R, w - 1); x++) s += a[o + x];
+    for (let x = 0; x < w; x++) { const l = x - R - 1, q = x + R + 1; const e = (l >= 0 ? a[o + l] : 0), g = (q < w ? a[o + q] : 0);
+      tmp[o + x] = (s + f * (e + g)) / n; s += g - (x - R >= 0 ? a[o + x - R] : 0); } }
+  const s = new Float32Array(w); for (let y = 0; y <= Math.min(R, h - 1); y++) for (let x = 0; x < w; x++) s[x] += tmp[y * w + x];
+  for (let y = 0; y < h; y++) { const o = y * w, l = (y - R - 1) * w, q = (y + R + 1) * w, m = (y - R) * w, hl = y - R - 1 >= 0, hq = y + R + 1 < h, hm = y - R >= 0;
+    for (let x = 0; x < w; x++) { const g = hq ? tmp[q + x] : 0; a[o + x] = (s[x] + f * ((hl ? tmp[l + x] : 0) + g)) / n; s[x] += g - (hm ? tmp[m + x] : 0); } }
+};
+const half = (src, sw, sh) => { const w = Math.max(1, Math.ceil(sw / 2)), h = Math.max(1, Math.ceil(sh / 2)), c = makeCanvas(w, h), g = c.getContext("2d");
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "low"; g.drawImage(src, 0, 0, w * 2, h * 2, 0, 0, w, h); return c; };
 export function blurInto(dst, src, sigma) {
-  const ctx = dst.getContext("2d");
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy";
+  const ctx = dst.getContext("2d"), w = dst.width, h = dst.height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "copy";
   if (sigma < 0.3) { ctx.drawImage(src, 0, 0); ctx.restore(); return; }
-  if (filterSupported()) { ctx.filter = `blur(${sigma}px)`; ctx.drawImage(src, 0, 0); ctx.filter = "none"; ctx.restore(); return; }
-  ctx.drawImage(src, 0, 0); ctx.restore();
-  const w = dst.width, h = dst.height, img = ctx.getImageData(0, 0, w, h), d = img.data;
-  const r = Math.max(1, Math.round(Math.sqrt(12 * sigma * sigma / 3 + 1) / 2 - 0.5));
-  const tmp = new Float32Array(w * h);
-  for (let ch = 0; ch < 4; ch++) {
-    const a = new Float32Array(w * h); for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + ch];
-    for (let pass = 0; pass < 3; pass++) {
-      for (let y = 0; y < h; y++) { let s = 0; const row = y * w; for (let x = -r; x <= r; x++) s += a[row + Math.min(w - 1, Math.max(0, x))];
-        for (let x = 0; x < w; x++) { tmp[row + x] = s / (2 * r + 1); s += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)]; } }
-      for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
-        for (let y = 0; y < h; y++) { a[y * w + x] = s / (2 * r + 1); s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; } }
-    }
-    for (let i = 0; i < w * h; i++) d[i * 4 + ch] = a[i];
-  }
-  ctx.putImageData(img, 0, 0);
+  // where is the ink? look at a 1/16 copy
+  let probe = src, pw = w, ph = h; for (let i = 0; i < 4; i++) { probe = half(probe, pw, ph); pw = probe.width; ph = probe.height; }
+  const pd = probe.getContext("2d").getImageData(0, 0, pw, ph).data; let x0 = pw, y0 = ph, x1 = -1, y1 = -1;
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) if (pd[(y * pw + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { ctx.drawImage(src, 0, 0); ctx.restore(); return; }
+  let f = 1; while (sigma / f > 6 && f < 64) f *= 2;
+  const pad = Math.ceil(sigma * 3 / 16) + 1, step = Math.max(16, f), dn = v => Math.floor(v / step) * step;
+  const bx = Math.max(0, dn((x0 - pad) * 16)), by = Math.max(0, dn((y0 - pad) * 16)), bw = Math.min(w, (x1 + 1 + pad) * 16) - bx, bh = Math.min(h, (y1 + 1 + pad) * 16) - by;
+  let cur = makeCanvas(bw, bh); cur.getContext("2d").drawImage(src, -bx, -by); let cw = bw, ch = bh;
+  for (let i = f; i > 1; i /= 2) { cur = half(cur, cw, ch); cw = cur.width; ch = cur.height; }
+  const cg = cur.getContext("2d"), img = cg.getImageData(0, 0, cw, ch), d = img.data, N = cw * ch;
+  // shrinking and growing again blur a little by themselves: take that off
+  const sg = Math.sqrt(Math.max(0.05, (sigma * sigma) / (f * f) - (f > 1 ? 0.25 : 0))), r = (Math.sqrt(4 * sg * sg + 1) - 1) / 2;
+  const A = new Float32Array(N); let white = true; for (let i = 0; i < N; i++) { A[i] = d[i * 4 + 3]; if (A[i] && (d[i * 4] < 250 || d[i * 4 + 1] < 250 || d[i * 4 + 2] < 250)) white = false; }
+  const cols = white ? null : [0, 1, 2].map(k => { const c = new Float32Array(N); for (let i = 0; i < N; i++) c[i] = d[i * 4 + k] * A[i] / 255; for (let p = 0; p < 3; p++) BOX(c, cw, ch, r); return c; });
+  for (let p = 0; p < 3; p++) BOX(A, cw, ch, r);
+  for (let i = 0; i < N; i++) { const a = A[i]; d[i * 4 + 3] = a + 0.5; for (let k = 0; k < 3; k++) d[i * 4 + k] = cols ? (a > 0.01 ? cols[k][i] * 255 / a + 0.5 : 0) : 255; }
+  cg.putImageData(img, 0, 0);
+  ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "low";
+  if (f === 1) ctx.drawImage(cur, bx, by); else ctx.drawImage(cur, 0, 0, cw, ch, bx, by, cw * f, ch * f);
+  ctx.restore();
 }
 
 export class Mask {

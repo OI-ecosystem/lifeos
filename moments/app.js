@@ -1,6 +1,7 @@
 // Life in Shapes page: everything happens in this browser. Name, date of birth, account key and words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "./fit/core.js";
 import { renderFromSeed } from "./fit/render.js";
+import { blurInto } from "./fit/gfx.js";
 import { suggestScores } from "./fit/scores.js";
 
 const $ = s => document.querySelector(s);
@@ -241,9 +242,9 @@ const art = img => { const u = img.height, b = 0.045 * u; return { x: b, y: b, w
 function backdrop(g, img, a, W, H) {   // a soft, blurred, enlarged copy of the artwork fills the background
   g.fillStyle = "#efe9dd"; g.fillRect(0, 0, W, H);
   const s = Math.max(W / a.w, H / a.h) * 1.15, dw = a.w * s, dh = a.h * s;
-  try { g.filter = `blur(${Math.round(W / 22)}px)`; } catch (e) {}
-  g.globalAlpha = 0.55; g.drawImage(img, a.x, a.y, a.w, a.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  g.globalAlpha = 1; try { g.filter = "none"; } catch (e) {}
+  const big = canvasOf(W, H), soft = canvasOf(W, H); big.getContext("2d").drawImage(img, a.x, a.y, a.w, a.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  blurInto(soft, big, W / 22);   // our own blur: iPhones have no canvas filter
+  g.globalAlpha = 0.55; g.drawImage(soft, 0, 0); g.globalAlpha = 1;
   g.fillStyle = "rgba(245,240,230,0.35)"; g.fillRect(0, 0, W, H);
 }
 async function wallpaper(img) {   // the whole picture on a tall phone background, with room for the clock at the top
