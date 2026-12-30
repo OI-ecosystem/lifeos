@@ -221,8 +221,10 @@ async function afterCheckout(session) {
       if (p.product === "gift") {
         const url = `${location.origin}/paw/gift/?gift=${encodeURIComponent(session)}`;
         $("#gift-link").value = url; $("#gift-link-box").hidden = false;
-        $("#gift-copy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("#gift-copy").textContent = "Copied"; } catch (e) { $("#gift-link").select(); } };
-        if (navigator.share) { $("#gift-share").hidden = false; $("#gift-share").onclick = () => navigator.share({ title: "A paw for you", text: (rv && rv.code === p.code && rv.note) || "A paw for you.", url }).catch(() => {}); }
+        const words = (rv && rv.code === p.code && rv.note) || "A paw for you.";
+        // message and link together: WhatsApp on a computer can drop the little picture when shared, but pasting shows it
+        $("#gift-copy").onclick = async () => { try { await navigator.clipboard.writeText(`${words}\n${url}`); $("#gift-copy").textContent = "Copied: now paste it"; } catch (e) { $("#gift-link").select(); } };
+        if (navigator.share) { $("#gift-share").hidden = false; $("#gift-share").onclick = () => navigator.share({ title: "A paw for you", text: words, url }).catch(() => {}); }
       }
       await card();
       $("#keep-status").textContent = (rv && rv.code === p.code) ? "Your words never left this device." : "Open this page on the device you bought on to make your fingerprint card.";
