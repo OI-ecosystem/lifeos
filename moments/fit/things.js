@@ -98,13 +98,30 @@ export const hasWord = (text, list) => { const s = new Set(list.split(" ")); ret
 
 // One thing, about 2r across, centred on (x, y).
 function drawOne(C, t, x, y, r, p) {
+  // Vehicles are never drawn as pictures of vehicles (1 Jan 2027). They dissolve into their geometry, the parts
+  // drifted apart: two rings and a gold diagonal that are only a bicycle to the person who wrote the words.
+  const dv = p.vr ? k => p.vr.r(-k, k) : () => 0;
   const { solid, cols, ink, gold, ground, ss, a, b, d } = p, lw = Math.max(1.5, r * 0.035), pale = mix(ground, WHITE, 0.55), dark = mix(ink, b, 0.25);
   const P = pts => C.mask().polygon(pts.map(([u, v]) => [x + u * r, y + v * r]));
   const B = (x0, y0, x1, y1) => C.mask().rectangle([x + x0 * r, y + y0 * r, x + x1 * r, y + y1 * r]);
   const E = (u, v, s, q = null, o) => el(C.mask(), x + u * r, y + v * r, s * r, q === null ? null : q * r, o);
   const ln = (pts, col = ink, w = 1, al = 0.8) => C.paint(C.mask().line(pts.map(([u, v]) => [x + u * r, y + v * r]), Math.max(1.5, lw * w), "curve"), col, al);
   const ring = (u, v, s, w, col, al = 0.95) => C.paint(E(u, v, s, null, { outline: 255, width: Math.max(2, w * r) }), col, al);
-  if (t === "glass") { solid(P([[-0.48, -0.75], [0.48, -0.75], [0.36, 0.9], [-0.36, 0.9]]), mix(pale, d, 0.1), 0.9); solid(P([[-0.44, -0.38], [0.44, -0.38], [0.34, 0.84], [-0.34, 0.84]]), mix(gold, a, 0.2), 0.96);
+  if (t === "bicycle") { const s = r * 0.52, w1 = [x - r * 0.62 + dv(0.08) * r, y + r * 0.30 + dv(0.06) * r], w2 = [x + r * 0.66 + dv(0.08) * r, y + r * 0.24 + dv(0.06) * r];
+    ring(...[(w1[0] - x) / r, (w1[1] - y) / r], 0.52, 0.055, a, 0.95); ring(...[(w2[0] - x) / r, (w2[1] - y) / r], 0.44, 0.05, mix(a, dark, 0.3), 0.9);
+    C.paint(rotRect(C.mask(), x + dv(0.1) * r, y - r * 0.22 + dv(0.08) * r, r * 0.78, r * 0.055, -0.45 + dv(0.12)), gold, 0.95);
+    solid(P([[-0.14 + dv(0.08), -0.62], [0.16 + dv(0.08), -0.62], [0.02 + dv(0.08), -0.34]]), b); C.paint(E(0.45 + dv(0.1), -0.72 + dv(0.06), 0.1, 0.05), dark, 0.9); }
+  else if (t === "car") { solid(rotRect(C.mask(), x + dv(0.06) * r, y - r * 0.05, r * 0.85, r * 0.22, dv(0.05)), a);
+    solid(mul(E(-0.2 + dv(0.12), -0.42 + dv(0.06), 0.4, 0.34), B(-1, -1, 1, -0.2)), mix(a, pale, 0.35));
+    C.paint(E(-0.5 + dv(0.08), 0.5 + dv(0.05), 0.2), dark, 0.95); C.paint(E(0.56 + dv(0.14), 0.54 + dv(0.05), 0.2), dark, 0.95); C.paint(E(0.97, 0.02, 0.07), gold, 1); }
+  else if (t === "motorbike") { ring(-0.72 + dv(0.06), 0.34 + dv(0.05), 0.5, 0.1, dark, 0.95); ring(0.74 + dv(0.06), 0.3 + dv(0.05), 0.42, 0.09, mix(dark, a, 0.4), 0.95);
+    solid(rotRect(C.mask(), x + dv(0.08) * r, y + r * 0.02, r * 0.66, r * 0.17, -0.12 + dv(0.06)), a);
+    C.paint(stroke(C.mask(), x + r * 0.5, y - r * 0.18, r * 0.42, r * 0.38, -2.9, -0.9, r * 0.055, { caps: true }), gold, 0.95);
+    C.paint(E(-0.06 + dv(0.06), -0.42 + dv(0.05), 0.17, 0.1), mix(a, ink, 0.3), 0.9); }
+  else if (t === "scooter") { ring(-0.55 + dv(0.06), 0.6, 0.3, 0.07, a, 0.95); ring(0.6 + dv(0.06), 0.62, 0.26, 0.06, mix(a, dark, 0.3), 0.95);
+    solid(rotRect(C.mask(), x + dv(0.05) * r, y + r * 0.42, r * 0.5, r * 0.07, dv(0.04)), dark);
+    C.paint(rotRect(C.mask(), x + r * 0.5 + dv(0.06) * r, y - r * 0.12, r * 0.07, r * 0.62, 0.12 + dv(0.05)), a, 0.95); solid(rotRect(C.mask(), x + r * 0.44, y - r * 0.72, r * 0.26, r * 0.06, 0.02), gold); }
+  else if (t === "glass") { solid(P([[-0.48, -0.75], [0.48, -0.75], [0.36, 0.9], [-0.36, 0.9]]), mix(pale, d, 0.1), 0.9); solid(P([[-0.44, -0.38], [0.44, -0.38], [0.34, 0.84], [-0.34, 0.84]]), mix(gold, a, 0.2), 0.96);
     solid(E(-0.24, -0.5, 0.2), pale); solid(E(0.08, -0.56, 0.25), pale); solid(E(0.34, -0.48, 0.17), pale); C.paint(B(-0.24, -0.2, -0.14, 0.66), WHITE, 0.4); }
   else if (t === "cup") { ring(0.62, 0.12, 0.3, 0.11, a); solid(mul(E(0, -0.28, 0.66, 1.0), B(-1, -0.28, 1, 1)), a); solid(B(-0.86, 0.74, 0.86, 0.86), dark);
     for (const k of [-0.25, 0.1]) ln([[k, -0.42], [k + 0.12, -0.6], [k - 0.04, -0.78], [k + 0.1, -0.98]], ink, 1, 0.45); }
