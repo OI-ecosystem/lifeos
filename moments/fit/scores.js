@@ -44,6 +44,9 @@ const PET_WARM = ["sun", "summer", "fire", "warm", "beach", "play", "birthday", 
 const PET_COOL = ["snow", "winter", "rain", "frost", "cold", "night", "dark", "quiet", "goodbye", "gone",
   "miss", "grey", "gray", "silver", "black", "white", "blue", "slate", "storm", "vet", "poorly", "hospital",
   "alone", "empty", "sleet", "wind"];
+const LOSS_WARM = ("sun sunny sunshine summer beach holiday holidays laugh laughs laughing laughed laughter smile smiled smiling joke jokes funny fun party "
+  + "dancing danced sing singing sang personality character cheeky beer pub pint garden roses flowers baking cake fire love loved loving hug hugs kind warm happy joy adventure football").split(" ");
+const LOSS_COOL = "winter cold snow frost rain grey quiet silence silent night hospital miss missing empty alone sea stars".split(" ");
 export function suggestScores(type, text) {
   const start = DEFAULTS[type] || DEFAULTS.custom;
   const base = {};
@@ -79,6 +82,15 @@ export function suggestScores(type, text) {
     for (const word of PET_WARM) if (hit(word)) w += 9;
     for (const word of PET_COOL) if (hit(word)) w -= 9;
     bumps.warmth += clamp(w, -36, 36);
+  }
+  // Remembrance started cool and stayed cool whatever was said, so every one looked alike. Someone remembered
+  // laughing in the sun is now drawn in warm colours; a quiet winter goodbye stays cool.
+  if (type === "loss") {
+    let w = 0;
+    for (const word of LOSS_WARM) if (tokens.includes(word)) w += 14;
+    for (const word of LOSS_COOL) if (tokens.includes(word)) w -= 10;
+    bumps.warmth += clamp(w, -20, 50);
+    if (w > 0) { bumps.energy += clamp(w, 0, 24); bumps.resolution += clamp(w, 0, 30); }
   }
   const scores = {};
   for (const d of DIMS) scores[d] = clamp(base[d] + bumps[d], 0, 100);

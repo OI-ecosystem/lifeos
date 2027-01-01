@@ -27,6 +27,14 @@ const BOX = (a, w, h, r) => {   // one pass each way; outside the area counts as
 };
 const half = (src, sw, sh) => { const w = Math.max(1, Math.ceil(sw / 2)), h = Math.max(1, Math.ceil(sh / 2)), c = makeCanvas(w, h), g = c.getContext("2d");
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "low"; g.drawImage(src, 0, 0, w * 2, h * 2, 0, 0, w, h); return c; };
+// The part of a canvas that has something in it, to the nearest 16 pixels and one cell to spare: [x, y, w, h], or null.
+export function inkBox(src) {
+  const w = src.width, h = src.height; let c = src, pw = w, ph = h; for (let i = 0; i < 4; i++) { c = half(c, pw, ph); pw = c.width; ph = c.height; }
+  const d = c.getContext("2d").getImageData(0, 0, pw, ph).data; let x0 = pw, y0 = ph, x1 = -1, y1 = -1;
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) if (d[(y * pw + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const a = Math.max(0, (x0 - 1) * 16), b = Math.max(0, (y0 - 1) * 16); return [a, b, Math.min(w, (x1 + 2) * 16) - a, Math.min(h, (y1 + 2) * 16) - b];
+}
 export function blurInto(dst, src, sigma) {
   const ctx = dst.getContext("2d"), w = dst.width, h = dst.height;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "copy";

@@ -1,8 +1,9 @@
 // Life in Shapes page: everything happens in this browser. Name, date of birth, account key and words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "./fit/core.js";
-import { renderFromSeed } from "./fit/render.js";
+import { draw, waiting } from "./fit/make.js";
 import { blurInto } from "./fit/gfx.js";
 import { suggestScores } from "./fit/scores.js";
+import { emblemOf, thingNames } from "./fit/things.js";
 
 const $ = s => document.querySelector(s);
 // The order bridge (Cloudflare Worker). It receives only the finished picture and its print reference.
@@ -29,7 +30,8 @@ const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&
 function showPicked() {   // which words are shaping the picture, so a misspelt or left-out word is easy to spot
   const t = words.value.trim(), el = $("#picked"); if (!t) { el.innerHTML = ""; return; }
   const { used, left } = wordReport(t);
-  el.innerHTML = (used.length ? `Words shaping your picture: ${esc(used.join(", "))}.` : "No special words picked up yet: try the sea, rain, a garden, music, stars, or a number of years.")
+  const em = emblemOf(t, kind()); if (em) used.push(thingNames[em]);
+  el.innerHTML = (used.length ? `Words shaping your picture: ${esc(used.join(", "))}.` : `Every word you write shapes this picture. To see something of ${kind() === "loss" ? "theirs" : "yours"} in it, add a favourite thing, a place or the weather.`)
     + (left.length ? ` <span class="left">Left out, because of "no" or "not": ${esc(left.join(", "))}.</span>` : "");
 }
 
@@ -44,7 +46,7 @@ function suggest() {
   DIMS.forEach(d => { $(`#s-${d}`).value = scores[d]; $(`#o-${d}`).textContent = scores[d]; });
 }
 form.addEventListener("change", e => {
-  if (e.target.name === "kind") { const h = e.target.dataset.hint; if (h) words.placeholder = h; touched = false; suggest(); }
+  if (e.target.name === "kind") { const h = e.target.dataset.hint; if (h) words.placeholder = h; touched = false; suggest(); showPicked(); }
 });
 words.addEventListener("input", () => { suggest(); showPicked(); });
 
@@ -58,11 +60,11 @@ async function loadDict() {
 const SUFFIX = /(n't|'re|'s|'ll|'ve|'d|'m)$/;
 async function oddWords(text) {
   const d = await loadDict(); if (!d.size) return [];
-  const out = [];
+  const out = [], names = new Set($("#name").value.toLowerCase().split(/[^a-z']+/));   // the name they gave is never a spelling mistake
   for (const raw of text.match(/[A-Za-zÀ-ÿ']+/g) || []) {
     if (/^[A-Z]/.test(raw) && raw.length > 1) continue;   // a capital letter: most likely a name, leave it
     const w = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^'+|'+$/g, "");
-    if (!w || /^\d/.test(w)) continue;
+    if (!w || /^\d/.test(w) || names.has(w)) continue;
     if (w.length === 1) { if (w !== "a" && w !== "i") out.push(raw); continue; }
     if (d.has(w) || d.has(w.replace(SUFFIX, "")) || (w.includes("'") && SUFFIX.test(w))) continue;
     if (!out.includes(raw)) out.push(raw);
@@ -81,15 +83,19 @@ form.addEventListener("submit", async e => {
     if (odd.length) { $("#spell-words").textContent = odd.join(",  "); $("#spell").hidden = false; $("#spell").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   }
   const btn = $("#make-btn"); btn.disabled = true; $("#working").hidden = false; $("#result").hidden = true; $("#buy-note").hidden = true;
-  await new Promise(r => setTimeout(r, 30));
+  if (last && last.job) last.job.cancel();
+  const wait = waiting($("#working"), "Making your picture from your words…", { gentle: kind() === "loss" }), t0 = performance.now();
+  $("#working").scrollIntoView({ behavior: "smooth", block: "center" });
   try {
     const scores = Object.fromEntries(DIMS.map(d => [d, +$(`#s-${d}`).value / 100]));
     const type = kind(), text = words.value.trim();
     const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: SHARED_KEY }, text, type, todayLocal(), scores);
-    const r = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features, scale: 1 });
+    const r = await draw({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, scale: 1 }).done;
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
     const clean = document.createElement("canvas"); clean.width = pic.width; clean.height = pic.height; clean.getContext("2d").drawImage(r.canvas, 0, 0);
     markPreview(pic);   // screen only: the fingerprint card and mood card are made from last.clean
+    await new Promise(res => setTimeout(res, 1100 - (performance.now() - t0)));
+    await wait.finish(pic);
     drawReveal(r.hidden, pic.width, pic.height);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -99,7 +105,7 @@ form.addEventListener("submit", async e => {
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the picture could not be made: " + (err && err.message ? err.message : err));
-  } finally { btn.disabled = false; $("#working").hidden = true; }
+  } finally { btn.disabled = false; $("#working").hidden = true; wait.stop(); }
 });
 
 function drawReveal(h, w, ht) {
@@ -112,11 +118,8 @@ function drawReveal(h, w, ht) {
 $("#find-mark").addEventListener("click", () => { const c = $("#reveal"); c.classList.toggle("on"); $("#find-mark").textContent = c.classList.contains("on") ? "Hide the hidden mark" : "Find the hidden mark"; });
 // Make the full-size picture in the background while the picture is on screen, so checkout opens quickly.
 function prepareFull(p) {
-  p.big = new Promise(res => setTimeout(res, 800)).then(async () => {
-    if (p !== last) return null;
-    const big = await renderFromSeed({ mtype: p.type, date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.type === "custom" ? p.text : null, feat: p.f.features, scale: FULL_SCALE });
-    return toJpeg(big.canvas);
-  }).catch(() => null);
+  p.job = draw({ mtype: p.type, date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.text, feat: p.f.features, scale: FULL_SCALE }, { jpeg: true });
+  p.big = p.job.done.then(b => b && b.blob).catch(() => null);
 }
 // ---------------- buying ----------------
 const note = (msg) => { const n = $("#buy-note"); n.textContent = msg; n.hidden = !msg; };
@@ -148,15 +151,14 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     let blob = forPrint ? null : (last.big ? await last.big : null);
     if (!blob) {
       note(forPrint ? "Preparing the print file…" : "Preparing your full-size picture…");
-      const big = await renderFromSeed({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed,
-        words: type === "custom" ? text : null, feat: f.features,
-        ...(forPrint ? { size: PRINT_SIZE, scale: PRINT_SCALE } : { scale: FULL_SCALE }) });
-      blob = await toJpeg(big.canvas);
+      if (last.job) last.job.cancel();
+      blob = (await draw({ mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features,
+        ...(forPrint ? { size: PRINT_SIZE, scale: PRINT_SCALE } : { scale: FULL_SCALE }) }, { jpeg: true }).done).blob;
     }
     // keep what the reveal card needs in this tab only; it never leaves the device
     // the fingerprint card is made on this device after checkout, from a small copy kept in this tab only
     try { sessionStorage.setItem("lis-reveal", JSON.stringify({ code: f.code, words: text, note: product === "gift" ? $("#gift-note").value.trim() : "", kind: last.kindLabel, small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
-      wall: { mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: type === "custom" ? text : null, feat: f.features } })); } catch (e) {}
+      wall: { mtype: type, date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features } })); } catch (e) {}
     note("Opening secure checkout…");
     const params = { ref: f.print_reference };
     if (gift) params.gift = "1";
@@ -260,7 +262,7 @@ async function wallpaper(img) {   // the whole picture on a tall phone backgroun
   return blobOf(c);
 }
 async function tallWallpaper(w) {   // the same fingerprint drawn tall for a phone screen (made on the device it was bought on)
-  try { const r = await renderFromSeed({ ...w, size: [600, 1300], scale: 2.15 }); return await toJpeg(r.canvas); } catch (e) { return null; }
+  try { return (await draw({ ...w, size: [600, 1300], scale: 2.15 }, { jpeg: true }).done).blob; } catch (e) { return null; }
 }
 async function avatar(img, focal) {   // a square profile picture: the artwork around its main shape
   const S = 1080, c = canvasOf(S, S), g = c.getContext("2d"), a = art(img), side = a.h;

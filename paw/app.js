@@ -1,7 +1,7 @@
 // VERSION 1.3 (24 Dec 2026) - Paw in Time page. Adds the gallery label: the pet's name and the day on the mount, bottom left.
 // Everything happens in this browser. The pet's name, date and your words never leave it.
 import { computeFit, DIMS, markDecode, MARK_N, wordReport } from "../moments/fit/core.js";
-import { renderFromSeed } from "../moments/fit/render.js";
+import { draw, waiting } from "../moments/fit/make.js";
 import { blurInto } from "../moments/fit/gfx.js";
 import { suggestScores } from "../moments/fit/scores.js";
 import { petReading } from "../moments/fit/motifs.js";
@@ -34,27 +34,28 @@ const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&
 const NAMES = { ball: "their ball", bone: "their bone", stick: "their stick", feather: "their feather", fish: "their fish",
   mouse: "their mouse", blanket: "their blanket", collar: "their collar", tooth: "the chewing", rope: "their rope",
   frisbee: "their frisbee", bowl: "their dinner", toy: "their toy", box: "the box", window: "the window",
-  water: "the water", snow: "the snow", grass: "the grass", sock: "your socks", car: "the car" };
+  cake: "the cake", sausage: "their favourite food", water: "the water", snow: "the snow", grass: "the grass", sock: "your socks", car: "the car" };
 function showPicked() {   // which words are shaping the paw, plus one gentle nudge at a time (never blocking)
   const t = words.value.trim(), el = $("#picked"), nd = $("#nudge");
   if (!t) { el.innerHTML = ""; nd.innerHTML = ""; return; }
   const { used, left } = wordReport(t);
   const pet = petReading(t);
   const extras = [];
+  if (pet.kind) extras.push(pet.kind === "small" ? "the little one" : "the " + pet.kind);
   if (pet.colour) extras.push("their colour");
   for (const th of pet.things) extras.push(NAMES[th] || th);
   if (pet.manner === "lively") extras.push("their energy");
   if (pet.manner === "calm") extras.push("their stillness");
   const all = used.concat(extras);
-  el.innerHTML = (all.length ? `Words shaping the paw: ${esc(all.join(", "))}.` : "Nothing picked up yet: try their colour, a favourite toy, the sea, a garden, music.")
+  el.innerHTML = (all.length ? `Words shaping the paw: ${esc(all.join(", "))}.` : "Every word you write shapes their paw. Add their colour or a favourite thing to see it in there.")
     + (left.length ? ` <span class="left">Left out, because of "no" or "not": ${esc(left.join(", "))}.</span>` : "");
   // One nudge at a time, never blocking. Colour comes first: it sets the whole paw, so a picture without it
   // has far less of them in it. A very short description gets told so plainly.
   const thin = all.length < 3;
   nd.innerHTML = !pet.colour
-    ? `Tip: say their colour — golden, black, ginger, silver — it colours the whole paw${thin ? ", and a few more words about what they were doing will change it a lot" : ""}.`
-    : !pet.things.length ? "Tip: name a favourite thing — their ball, bone, rope, blanket, dinner — and it appears in a toe."
-    : !pet.manner ? "Tip: say what they were doing — tearing about, or curled up asleep — and the paw moves with them."
+    ? `We haven't spotted their colour yet. Add one (golden, black, ginger, silver) and it colours the whole paw.`
+    : !pet.things.length ? "Tip: name a favourite thing (their ball, bone, rope, blanket, dinner) and it appears in a toe."
+    : !pet.manner ? "Tip: say what they were doing (tearing about, or curled up asleep) and the paw moves with them."
     : thin ? "Add a little more and the paw changes with it: where you were, the weather, what they did next." : "";
 }
 
@@ -83,11 +84,11 @@ async function loadDict() {
 const SUFFIX = /(n't|'re|'s|'ll|'ve|'d|'m)$/;
 async function oddWords(text) {
   const d = await loadDict(); if (!d.size) return [];
-  const out = [];
+  const out = [], names = new Set($("#name").value.toLowerCase().split(/[^a-z']+/));   // the name they gave is never a spelling mistake
   for (const raw of text.match(/[A-Za-zÀ-ÿ']+/g) || []) {
     if (/^[A-Z]/.test(raw) && raw.length > 1) continue;
     const w = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^'+|'+$/g, "");
-    if (!w || /^\d/.test(w)) continue;
+    if (!w || /^\d/.test(w) || names.has(w)) continue;
     if (w.length === 1) { if (w !== "a" && w !== "i") out.push(raw); continue; }
     if (d.has(w) || d.has(w.replace(SUFFIX, "")) || (w.includes("'") && SUFFIX.test(w))) continue;
     if (!out.includes(raw)) out.push(raw);
@@ -106,16 +107,21 @@ form.addEventListener("submit", async e => {
     if (odd.length) { $("#spell-words").textContent = odd.join(",  "); $("#spell").hidden = false; $("#spell").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   }
   const btn = $("#make-btn"); btn.disabled = true; $("#working").hidden = false; $("#result").hidden = true; $("#buy-note").hidden = true;
-  await new Promise(r => setTimeout(r, 30));
+  if (last && last.job) last.job.cancel();
+  const kindNow = ((form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling || {}).textContent || "";
+  const wait = waiting($("#working"), "Making their paw from your words…", { aspect: 1, gentle: /^Remembering/.test(kindNow.trim()) }), t0 = performance.now();
+  $("#working").scrollIntoView({ behavior: "smooth", block: "center" });
   try {
     const scores = Object.fromEntries(DIMS.map(d => [d, +$(`#s-${d}`).value / 100]));
     const text = words.value.trim();
     const f = await computeFit({ name: $("#name").value, dob: $("#dob").value, account_id: SHARED_KEY }, text, "pet", todayLocal(), scores);
     const caption = galleryLabel($("#name").value, f.date);
-    const r = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1, caption });
+    const r = await draw({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, size: SIZE, scale: 1, caption }).done;
     const pic = $("#pic"); pic.width = r.canvas.width; pic.height = r.canvas.height; pic.getContext("2d").drawImage(r.canvas, 0, 0);
     const clean = document.createElement("canvas"); clean.width = pic.width; clean.height = pic.height; clean.getContext("2d").drawImage(r.canvas, 0, 0);
     markPreview(pic);   // screen only: the fingerprint card and mood card are made from last.clean
+    await new Promise(res => setTimeout(res, 1100 - (performance.now() - t0)));
+    await wait.finish(pic);
     $("#code").textContent = f.code;
     $("#result").hidden = false; $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
     last = { clean, text, f, focal: r.focal, caption, name: $("#name").value.trim(), kindLabel: ((form.querySelector('input[name="kind"]:checked') || {}).nextElementSibling || {}).textContent || "" };
@@ -123,7 +129,7 @@ form.addEventListener("submit", async e => {
     prepareFull(last);
   } catch (err) {
     alert("Sorry, the paw could not be drawn: " + (err && err.message ? err.message : err));
-  } finally { btn.disabled = false; $("#working").hidden = true; }
+  } finally { btn.disabled = false; $("#working").hidden = true; wait.stop(); }
 });
 
 // A preview is a preview. This mark is drawn on the picture ON SCREEN only. The full-size
@@ -145,11 +151,8 @@ function markPreview(c) {
 
 // Make the full-size picture in the background while the paw is on screen, so checkout opens quickly.
 function prepareFull(p) {
-  p.big = new Promise(res => setTimeout(res, 800)).then(async () => {
-    if (p !== last) return null;
-    const big = await renderFromSeed({ mtype: "pet", date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.text, feat: p.f.features, size: SIZE, scale: FULL_SCALE, caption: p.caption });
-    return toJpeg(big.canvas);
-  }).catch(() => null);
+  p.job = draw({ mtype: "pet", date: p.f.date, q: p.f.quantised, master: p.f.master_seed, words: p.text, feat: p.f.features, size: SIZE, scale: FULL_SCALE, caption: p.caption }, { jpeg: true });
+  p.big = p.job.done.then(b => b && b.blob).catch(() => null);
 }
 // ---------------- buying (the same Life in Shapes worker; worker 1.7 knows PET and sends buyers back to this page) ----------------
 const note = (msg) => { const n = $("#buy-note"); n.textContent = msg; n.hidden = !msg; };
@@ -180,9 +183,9 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
     let blob = forPrint ? null : (last.big ? await last.big : null);
     if (!blob) {
       note(forPrint ? "Preparing the print file…" : "Preparing the full-size paw…");
-      const big = await renderFromSeed({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text,
-        feat: f.features, size: forPrint ? PRINT_SIZE : SIZE, scale: forPrint ? PRINT_SCALE : FULL_SCALE, caption: last.caption });
-      blob = await toJpeg(big.canvas);
+      if (last.job) last.job.cancel();
+      blob = (await draw({ mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text,
+        feat: f.features, size: forPrint ? PRINT_SIZE : SIZE, scale: forPrint ? PRINT_SCALE : FULL_SCALE, caption: last.caption }, { jpeg: true }).done).blob;
     }
     try { sessionStorage.setItem("paw-reveal", JSON.stringify({ code: f.code, words: text, note: product === "gift" ? $("#gift-note").value.trim() : "", small: last.clean.toDataURL("image/jpeg", 0.85), focal: last.focal,
       wall: { mtype: "pet", date: f.date, q: f.quantised, master: f.master_seed, words: text, feat: f.features, caption: last.caption } })); } catch (e) {}
@@ -324,7 +327,7 @@ async function wallpaper(img) {
   return blobOf(c);
 }
 async function tallWallpaper(w) {   // the same paw drawn on a tall mount for a phone screen
-  try { const r = await renderFromSeed({ ...w, size: [600, 1300], scale: 2.15 }); return await toJpeg(r.canvas); } catch (e) { return null; }
+  try { return (await draw({ ...w, size: [600, 1300], scale: 2.15 }, { jpeg: true }).done).blob; } catch (e) { return null; }
 }
 async function avatar(img, focal) {
   const S = 1080, c = canvasOf(S, S), g = c.getContext("2d"), a = art(img), side = Math.min(a.w, a.h);

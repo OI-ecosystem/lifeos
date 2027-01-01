@@ -1,8 +1,9 @@
 // FIT 1.2 renderer for Life in Shapes, ported call for call from fit_art_v12.py (the approved PROCESS renderer plus FIT 1.2).
 // Input: moment type, date, quantised scores, master seed, the words (for your own moment) and the features.
 import { SplitMix64, DIMS, TYPE_CODES, markMatrix, MARK_N, seasonOfDate, pyRound } from "./core.js";
-import { mix, rgb, WHITE, BLACK, close, Canvas, Mask, makeCanvas, blurInto, css, mul } from "./gfx.js";
-import { MOTIFS, COUNTED, customLayout, drawAccents, countPoints } from "./motifs.js";
+import { mix, rgb, WHITE, BLACK, close, Canvas, Mask, makeCanvas, blurInto, inkBox, css, mul } from "./gfx.js";
+import { MOTIFS, COUNTED, customLayout, drawAccents, countPoints, twoStrong } from "./motifs.js";
+import { thingsOf, emblemOf, emblemTint, sideEmblem, drawSetting, remembrance, holidayScene, mainPicture } from "./things.js";
 
 const PI = Math.PI, cos = Math.cos, sin = Math.sin, int = Math.trunc;
 const PALETTES = {
@@ -105,13 +106,15 @@ function noiseTex(rng, C, gw = 64) {
 function makeContour(C, ground, ink, dk, ew) {
   const k = C.k, ewp = Math.max(1, Math.round(ew * k)), area = k * k;
   return (mk, col, alpha) => {
-    const W = C.pw, H = C.ph, md = mk.g.getImageData(0, 0, W, H).data;
+    // where the shape is: a 1/16 copy first, then only that part (reading the whole picture for every shape was most of the wait)
+    const W = C.pw, H = C.ph, ib = inkBox(mk.cv); if (!ib) return;
+    const [mx, my, mw, mh] = ib, md = mk.g.getImageData(mx, my, mw, mh).data;
     let x0 = W, y0 = H, x1 = -1, y1 = -1;
-    for (let y = 0; y < H; y++) { const row = y * W; for (let x = 0; x < W; x++) if (md[(row + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    for (let y = 0; y < mh; y++) { const row = y * mw; for (let x = 0; x < mw; x++) if (md[(row + x) * 4 + 3]) { if (x + mx < x0) x0 = x + mx; if (x + mx > x1) x1 = x + mx; if (y + my < y0) y0 = y + my; if (y + my > y1) y1 = y + my; } }
     if (x1 < 0) return;
     const p = ewp + 3, rx0 = Math.max(0, x0 - p), ry0 = Math.max(0, y0 - p), rx1 = Math.min(W, x1 + 1 + p), ry1 = Math.min(H, y1 + 1 + p), rw = rx1 - rx0, rh = ry1 - ry0;
     const reg = C.g.getImageData(rx0, ry0, rw, rh), rd = reg.data;
-    const a = new Float32Array(rw * rh); for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) a[y * rw + x] = md[((y + ry0) * W + x + rx0) * 4 + 3];
+    const a = new Float32Array(rw * rh); for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) { const u = x + rx0 - mx, v = y + ry0 - my; if (u >= 0 && v >= 0 && u < mw && v < mh) a[y * rw + x] = md[(v * mw + u) * 4 + 3]; }
     // modelled light across the form, lit from the upper left
     if (!close(col, ground)) {
       const bw = x1 + 1 - x0, bh = y1 + 1 - y0;
@@ -201,7 +204,10 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
   const horizon = mtype !== "holiday" ? fy + rng.r(0.05, 0.18) * H : fy + 0.04 * H;
   let R = U * (0.17 + 0.10 * s.intensity) * LAY.scale * 1.24;
   fx += cv.r(-0.045, 0.045) * W; fy += cv.r(-0.03, 0.03) * H; R *= cv.r(0.92, 1.08);
-  const mirror = cv.u() < 0.5 && !["new_job", "graduation"].includes(mtype);
+  // FIT 1.6: its own stream, so the settings and things never disturb the older choices
+  const vr = new SplitMix64(BigInt("0x" + master.slice(40, 56)) ^ 0xF17016n), things = mtype === "pet" || mtype === "argument" ? [] : thingsOf(words, mtype);
+  if (mtype !== "pet") { fx += vr.r(-0.07, 0.07) * W; R *= vr.r(0.84, 1.06); }
+  const mirror = cv.u() < 0.5 && !["new_job", "graduation", "pet"].includes(mtype)   /* a flipped paw put the toe art outside the toes (fixed 1 Jan 2027) */;
 
   // 3b the field
   const field = LAY.field, qa = 0.30 + 0.20 * mdk;
@@ -249,8 +255,11 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     }
   }
   // 3c the stage circle behind the moment, and a quiet counter-form
-  C.paint(C.mask().ellipse([fx - R * 2.2, fy - R * 2.2, fx + R * 2.2, fy + R * 2.2]).blur(0.002 * U), mix(ground, WHITE, 0.55), 0.55);
-  C.paint(C.mask().ellipse([fx - R * 2.2, fy - R * 2.2, fx + R * 2.2, fy + R * 2.2], { outline: 255, width: Math.max(1, int(1.1 * ss)) }), ink, 0.30 * (1 - 0.3 * dk));
+  if (mtype !== "pet") drawSetting(C, vr, fx, fy, R, W, H, U, cols, ink, ground, gold, ss, dk);
+  else {
+    C.paint(C.mask().ellipse([fx - R * 2.2, fy - R * 2.2, fx + R * 2.2, fy + R * 2.2]).blur(0.002 * U), mix(ground, WHITE, 0.55), 0.55);
+    C.paint(C.mask().ellipse([fx - R * 2.2, fy - R * 2.2, fx + R * 2.2, fy + R * 2.2], { outline: 255, width: Math.max(1, int(1.1 * ss)) }), ink, 0.30 * (1 - 0.3 * dk));
+  }
   { const cr = R * rng.r(0.55, 0.85), m = C.mask(); if (rng.u() < 0.5) m.ellipse([cwx - cr, cwy - cr, cwx + cr, cwy + cr]); else m.rectangle([cwx - cr, cwy - cr * 0.7, cwx + cr, cwy + cr * 0.7]);
     C.shadow(m, ink, 0.06, 0.02 * U, 0.008 * U, 0.012 * U); C.paint(m, mix(cols[1], ground, 0.55), 0.30, "normal", tex); }
   await step(2);
@@ -270,7 +279,7 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
   }
   if (["level", "cross"].includes(LAY.linescheme)) C.paint(C.mask().line([0, horizon, W, horizon], Math.max(1, int(1.2 * ss))), ink, 0.40 * (1 - 0.45 * dk));
   // 5 secondary forms
-  const n2 = int((4 + s.energy * 8) * LAY.clutter), motion = LAY.motion, sharp = Math.min(0.95, s.tension * 0.7 + (LAY.sharp || 0));
+  const n2 = int((4 + s.energy * 8) * LAY.clutter * (things.length ? 0.45 : 1)), motion = LAY.motion, sharp = Math.min(0.95, s.tension * 0.7 + (LAY.sharp || 0));
   for (let i = 0; i < n2; i++) {
     const t = (i + 1) / (n2 + 1); let x, y;
     if (motion === "orbit") { const a = rng.r(0, 6.283), rr = R * rng.r(1.65, 2.3); x = fx + rr * cos(a); y = fy + rr * sin(a); }
@@ -343,7 +352,12 @@ export async function renderFromSeed({ mtype, date, q, master, words = null, fea
     }
   } else {
     const er = new SplitMix64(BigInt("0x" + master.slice(16, 32)) ^ 0xE117E5n);
-    (MOTIFS[mtype] || MOTIFS.custom)({ C, R, fx, fy, cols, ink, ground, gold, er, U, ss, solid, tex, s, words, horizon, mdk, feat });
+    const arg = { C, R, fx, fy, cols, ink, ground, gold, er, U, ss, solid, tex, s, words, horizon, mdk, feat, vr, mirror, two: twoStrong(cols), tint: mtype === "pet" ? null : emblemTint(words, mtype) };
+    let shown = 0;   // a thing already drawn large is not drawn small as well
+    if (mtype === "loss") shown = remembrance(arg, MOTIFS.loss, things); else if (mtype === "holiday") holidayScene(arg, MOTIFS.holiday); else if (mtype === "pet") MOTIFS.pet(arg);
+    else shown = mainPicture(arg, mtype, things, MOTIFS[mtype] || MOTIFS.custom, customLayout(words) === "custom_free");
+    const em = emblemOf(words, mtype);   // C (1 Jan 2027): one emblem at most, woven in; nothing scattered
+    if (em && shown !== em) sideEmblem({ ...arg, solid }, em);
   }
   if (dom === "tension" && mtype !== "argument") for (let kk = 0; kk < 6; kk++) {
     const a0 = rng.r(0, 6.283), dist = R * rng.r(1.5, 2.0), cx = fx + dist * cos(a0), cy = fy + dist * sin(a0), rr = R * rng.r(0.05, 0.12);

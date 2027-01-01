@@ -99,6 +99,8 @@ export function firstCount(words) {
   }
   return 0;
 }
+// "fall" is the season only after in / the / last / this: not "snow fall", "fall asleep" or "had a fall" (1 Jan 2027)
+const noFall = ws => ws.filter((w, i) => w !== "fall" || ["in", "the", "last", "this", "every"].includes(ws[i - 1]));
 function pick(words, table) {
   for (const w of words) {
     if (PLURAL_HABIT.has(w)) continue;
@@ -119,11 +121,11 @@ export function features(text, date) {
   }
   const first3 = acc.slice(0, 3);
   return { accents: ACCENT_ORDER.filter(a => first3.includes(a)), count: firstCount(ws_),
-    season: pick(ws_, SEASON_WORDS) || seasonOfDate(date), light: pick(ws_, LIGHT_WORDS) || "day" };
+    season: pick(noFall(ws_), SEASON_WORDS) || seasonOfDate(date), light: pick(ws_, LIGHT_WORDS) || "day" };
 }
 // What the picture took from the words, shown under the text box so a misspelt or left-out word is easy to spot.
 export function wordReport(text) {
-  const all = featureWords(text), kept = keptWords(all).filter(Boolean), used = [], seen = new Set();
+  const all = featureWords(text), kept = noFall(keptWords(all).filter(Boolean)), used = [], seen = new Set();
   const NAMES = { rain: "rain", snow: "snow", sea: "sea", garden: "garden", stars: "night sky", music: "music", sun: "sun", birds: "birds" };
   for (const w of kept) {
     if (PLURAL_HABIT.has(w)) continue;

@@ -24886,6 +24886,7 @@ facepalms
 faces
 facet
 faceted
+facetime
 faceting
 facetious
 facetiously
@@ -75834,6 +75835,7 @@ vesicle
 vesicles
 vesicular
 vesiculate
+vespa
 vesper
 vespers
 vessel
@@ -79034,4 +79036,4 @@ zydeco
 zygote
 zygotes
 zygotic
-zymurgy
+zymurgyipad

@@ -514,7 +514,7 @@ const PAW_TOES = [[88, 78, 30, 40, -16], [146, 52, 30, 42, 0], [205, 60, 29, 40,
 // to codes or marks). The vocabulary grows release by release without touching old pictures.
 const PET_COLOURS = { black: "#2a2b31", white: "#edeae1", grey: "#8a8f98", gray: "#8a8f98", silver: "#aab0b8",
   golden: "#d9a441", yellow: "#dfae3e", ginger: "#c9682c", orange: "#c9682c", red: "#a8432f", brown: "#7a5234",
-  chocolate: "#5e3d2b", tan: "#c99a63", cream: "#e6d5b2", tabby: "#a98756", brindle: "#8a6a45", blue: "#6e7b8a" };
+  chocolate: "#5e3d2b", tan: "#c99a63", cream: "#e6d5b2", tabby: "#a98756", brindle: "#8a6a45", blue: "#6e7b8a", sandy: "#d2b27a", fawn: "#c9a97a", apricot: "#dfa468", green: "#5b8f4e", tortoiseshell: "#8a4f2c" };
 // What the words say about the pet. Everything here is read from what the owner typed, so the
 // picture answers them; nothing is invented. FIT 1.4 widened this a long way: more treasures,
 // more manner words, and an edge character (jagged or soft) that shapes the forms in the toes.
@@ -539,6 +539,8 @@ const PET_THINGS = {
   grass: "grass garden field park lawn meadow",
   sock: "sock socks shoe shoes slipper slippers",
   car: "car van boot",
+  cake: "cake icing cupcake bun biscuit",
+  sausage: "sausage sausages chicken bacon ham cheese steak roast",
 };
 const PET_LIVELY = new Set(("zoomies zoom zooming fetch chase chased chasing run running ran jump jumped jumping bounce bouncing bounced "
   + "mad bonkers wild daft silly crazy dug digging dig bark barked barking spin spinning skid skidded charge charged tore raced racing "
@@ -565,8 +567,9 @@ export function petReading(words) {
   const edge = jag || manner === "lively" ? "jagged" : manner === "calm" ? "soft" : null;
   // what actually happened. The first one named wins, and it becomes the main shape in the paw.
   let scene = null;
-  for (const w of kept) { const sc = S2SCENE[w] || S2SCENE[w.replace(/s+$/, "")]; if (sc) { scene = sc; break; } }
-  return { colour, things: things.slice(0, 4), manner, edge, scene, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
+  for (const w of kept) { const sc = S2SCENE[w] || S2SCENE[w.replace(/s+$/, "")]; if (sc && (!scene || scene === "dash")) { scene = sc; if (sc !== "dash") break; } }   // running is how they did it; anything else named is what they did
+  let kind = null; for (let i = 0; i < kept.length && !kind; i++) { const k = S2KIND[kept[i]] || S2KIND[kept[i].replace(/s+$/, "")]; if (k && !kept.slice(Math.max(0, i - 3), i).some(p => PREY.has(p)) && !(kept[i] === "chicken" && kept[i - 1] === "roast")) kind = k; }
+  return { kind, colour, things: things.slice(0, 4), manner, edge, scene, th: kept.length ? hh("PAW", kept.join(" ")) : 0 };
 }
 // a treasure as an abstract geometric echo, drawn inside a toe
 // ---- FIT 1.5: scenes ----------------------------------------------------------------
@@ -584,20 +587,61 @@ const PET_SCENES = [
   ["window", "window windowsill sill watching"],
   ["dash", "zoomies zoom zooming ran running raced racing chase chased chasing tearing hurtling bolted fetch"],
   ["curl", "curled curl asleep sleeping slept snoozing napping dozing cuddled snuggled purring"],
-  ["feed", "dinner bowl breakfast supper biscuits treats kibble stole"],
+  ["feed", "dinner bowl breakfast supper biscuits treats kibble stole eat ate eating cake counter sausage sausages chicken snack hungry food"],
+  ["stairs", "stairs steps waiting waited wait upstairs landing"],
+  ["hide", "hid hide hiding under underneath behind"],
+  ["walk", "walk walks walked walking woods park forest path lead hill fields"],
+  ["perch", "perch cage sang singing fly flying flew branch tree climbed climbing wall fence roof shelf"],
 ];
+// FIT 1.6: which animal it is. Ears, a beak, a shell: two or three plain shapes on the same disc, always inside the paw.
+const KINDS = { cat: "cat cats kitten kitty tom tabby tortoiseshell siamese persian ragdoll bengal moggy purr purring meow miaow",
+  dog: "dog dogs puppy pup hound labrador lab retriever spaniel cocker springer terrier westie staffie staffy bulldog pug poodle cockapoo labradoodle cavapoo collie shepherd alsatian husky beagle dachshund boxer rottweiler greyhound whippet lurcher chihuahua dalmatian mastiff setter pointer corgi schnauzer woof bark barked barking",
+  rabbit: "rabbit bunny hare", bird: "parrot budgie bird canary cockatiel macaw chicken hen cockerel duck duckling goose owl finch parakeet", fish: "goldfish koi guppy angelfish",
+  tortoise: "tortoise turtle terrapin", small: "hamster gerbil mouse rat guinea chinchilla ferret degu", horse: "horse pony mare foal stallion donkey" };
+const S2KIND = {}; for (const [k, ws] of Object.entries(KINDS)) for (const w of ws.split(" ")) S2KIND[w] = k;
+const PREY = new Set("chased chasing chase caught catching hunting hunted stalking watching ate eating eat stole toy".split(" "));
+const NATURAL = { dog: ["#c08a4e", "#8a6a45", "#d2b27a", "#5e4636", "#b9a58a"], cat: ["#8a8f98", "#b9854c", "#5b5148", "#c9a97a", "#a98756"], rabbit: ["#b9a58a", "#9a938c", "#d8cbb5"], bird: ["#5b8f4e", "#4f86a8", "#dfae3e", "#c4532d"], fish: ["#e08a2e", "#dd6a36"], tortoise: ["#8a8a4e", "#7a7a45"], small: ["#c99a63", "#b9854c", "#a8977f"], horse: ["#8a5a34", "#6b4630", "#a9744a"] };
+const BREED = [["labrador lab retriever", "#d2ab68"], ["husky", "#8a8f98"], ["dalmatian westie bichon", "#e9e4d8"], ["rottweiler dachshund", "#4a3830"], ["spaniel cocker boxer", "#a8693a"], ["alsatian shepherd", "#a07a48"], ["pug mastiff", "#cfae7e"], ["beagle corgi", "#c48645"], ["collie", "#3d3a3d"], ["siamese ragdoll", "#dccbb0"], ["cockapoo labradoodle cavapoo poodle", "#cf9f68"], ["greyhound whippet lurcher", "#9a958e"]];
+// everything that sticks out from the disc, as one mask; drawn just before it
+function petEars(C, kind, x, y, R) {
+  const m = C.mask(), P = pts => m.polygon(pts.map(([u, v]) => [x + u * R, y + v * R])), E = (u, v, a, b = a) => el(m, x + u * R, y + v * R, a * R, b * R);
+  if (kind === "cat") { P([[-0.92, -0.30], [-0.86, -1.42], [-0.12, -0.88]]); P([[0.92, -0.30], [0.86, -1.42], [0.12, -0.88]]); }
+  else if (kind === "rabbit") { E(-0.40, -1.42, 0.26, 0.80); E(0.40, -1.42, 0.26, 0.80); }
+  else if (kind === "bird") { P([[0.82, -0.36], [1.55, 0.02], [0.82, 0.34]]); P([[-0.80, 0.18], [-1.55, 0.72], [-0.52, 0.78]]); P([[-0.2, -0.92], [-0.1, -1.42], [0.08, -0.95], [0.3, -1.35], [0.34, -0.88]]); }
+  else if (kind === "fish") { P([[-0.80, 0], [-1.60, -0.62], [-1.60, 0.62]]); P([[-0.35, -0.85], [0.15, -1.35], [0.45, -0.82]]); }
+  else if (kind === "tortoise") { E(1.18, 0.38, 0.34, 0.28); E(-0.60, 0.92, 0.24); E(0.55, 0.92, 0.24); }
+  else if (kind === "small") { E(-0.68, -0.78, 0.36); E(0.68, -0.78, 0.36); }
+  else if (kind === "horse") { P([[-0.62, -0.66], [-0.52, -1.42], [-0.12, -0.92]]); P([[0.62, -0.66], [0.52, -1.42], [0.12, -0.92]]); E(0, 0.72, 0.58, 0.72); }
+  return m;
+}
+function petFace(C, kind, x, y, R, fill, ink) {   // eyes and a nose, so it looks back at you
+  const light = fill[0] * 0.3 + fill[1] * 0.6 + fill[2] * 0.1 < 0.42, e = light ? mix(fill, WHITE, 0.85) : ink, dot = (u, v, r, r2 = r) => C.paint(el(C.mask(), x + u * R, y + v * R, r * R, r2 * R), e, 0.95);
+  if (kind === "dog") { const m = el(C.mask(), x - 0.86 * R, y + 0.02 * R, 0.30 * R, 0.72 * R); el(m, x + 0.86 * R, y + 0.02 * R, 0.30 * R, 0.72 * R); C.paint(m, mix(fill, ink, light ? 0.35 : 0.38), 1); C.paint(el(C.mask(), x, y + 0.42 * R, 0.42 * R, 0.34 * R), mix(fill, WHITE, 0.4), 0.85); C.paint(el(C.mask(), x, y + 0.26 * R, 0.17 * R, 0.12 * R), ink, 1); dot(-0.34, -0.16, 0.10); dot(0.34, -0.16, 0.10); }
+  else if (kind === "cat") { dot(-0.36, -0.08, 0.10, 0.15); dot(0.36, -0.08, 0.10, 0.15); C.paint(C.mask().polygon([[x - 0.12 * R, y + 0.22 * R], [x + 0.12 * R, y + 0.22 * R], [x, y + 0.36 * R]]), e, 0.95); for (const s of [-1, 1]) for (const v of [0.26, 0.42]) C.paint(C.mask().line([[x + s * 0.30 * R, y + v * R], [x + s * 0.92 * R, y + (v * 1.5 - 0.2) * R]], Math.max(1.5, R * 0.035)), e, 0.7); }
+  else if (kind === "bird") { dot(0.34, -0.22, 0.12); C.paint(stroke(C.mask(), x - 0.15 * R, y + 0.15 * R, 0.5 * R, 0.42 * R, 0.3, 2.8, R * 0.08, { caps: true }), mix(fill, ink, 0.4), 0.8); }
+  else if (kind === "fish") { dot(0.50, -0.14, 0.11); C.paint(stroke(C.mask(), x + 0.05 * R, y, 0.34 * R, 0.62 * R, -1.3, 1.3, R * 0.06), mix(fill, ink, 0.35), 0.7); }
+  else if (kind === "tortoise") { for (const [u, v] of [[0, -0.30], [-0.48, 0.06], [0.48, 0.06], [0, 0.42]]) C.paint(C.mask().polygon([0, 1, 2, 3, 4, 5].map(k => [x + (u + 0.25 * cos(k * PI / 3)) * R, y + (v + 0.25 * sin(k * PI / 3)) * R])), mix(fill, ink, 0.32), 0.85); C.paint(el(C.mask(), x + 1.26 * R, y + 0.32 * R, 0.06 * R), ink, 1); }
+  else if (kind === "horse") { dot(-0.42, -0.18, 0.10); dot(0.42, -0.18, 0.10); dot(-0.20, 0.98, 0.08); dot(0.20, 0.98, 0.08); C.paint(C.mask().polygon([[x - 0.16 * R, y - 0.95 * R], [x + 0.16 * R, y - 0.95 * R], [x, y + 0.1 * R]]), mix(fill, ink, 0.5), 0.9); }
+  else { dot(-0.34, -0.06, 0.10); dot(0.34, -0.06, 0.10); dot(0, 0.26, 0.10, 0.07); }   // rabbit and the small ones
+}
+// The pet, wherever it appears. With no animal named it stays the plain disc it always was.
+function petShape(c, kind, petFill, petBase, x, y, R, al) {
+  const { C, ink, ss, solid } = c; if (!kind) { const m = el(C.mask(), x, y, R); solid(m, petFill, al);
+    C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35); C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; }
+  if (!petBase) petFill = rgb(c.petNat);
+  const q = R * 0.94; if (kind !== "dog") solid(petEars(C, kind, x, y, q), kind === "bird" ? mix(petFill, rgb("#d9a441"), 0.45) : kind === "tortoise" ? mix(petFill, WHITE, 0.25) : mix(petFill, ink, 0.12), al);
+  const m = el(C.mask(), x, y, q); solid(m, petFill, 1); C.paint(mul(m, half(C, x, y, q, -0.9)), mix(petFill, WHITE, 0.35), 0.28); petFace(C, kind, x, y, q, petFill, ink); return m;
+}
 const S2SCENE = {}; for (const [k, ws] of PET_SCENES) for (const w of ws.split(" ")) if (!(w in S2SCENE)) S2SCENE[w] = k;
 // a torn little piece, thrown clear of whatever was destroyed
 function shard(m, x, y, r, rot, n) {
   const pts = []; for (let k = 0; k < n; k++) { const a = rot + k * (2 * PI / n), rad = r * (k % 2 ? 0.52 : 1.0); pts.push([x + rad * cos(a), y + rad * sin(a)]); }
   m.polygon(pts); return m;
 }
-function drawScene(c, scene, pcx, pcy, pr, petFill, petBase) {
+function drawScene(c, scene, pcx, pcy, pr, petFill, petBase, kind) {
   const { C, ink, ground, gold, er, ss, solid, s } = c, [A, B, D] = twoStrong(c.cols);
   const pale = mix(ground, WHITE, 0.62), earth = mix(rgb("#7a5234"), B, 0.30), dark = mix(ink, B, 0.30);
-  const petForm = (x, y, R, al = 0.96) => { const m = el(C.mask(), x, y, R); solid(m, petFill, al);
-    C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35);
-    C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; };
+  const petForm = (x, y, R, al = 0.96) => petShape(c, kind, petFill, petBase, x, y, R, al);
   if (scene === "chew") {
     // the thing they destroyed: a pale cloth, one edge bitten away, the ruined part dark, pieces thrown clear
     const w = pr * 0.80, h = pr * 0.56, rot = er.r(-0.22, 0.22), cx = pcx - pr * 0.10, cy = pcy - pr * 0.06;
@@ -668,16 +712,40 @@ function drawScene(c, scene, pcx, pcy, pr, petFill, petBase) {
   } else if (scene === "dash") {
     const a0 = er.r(0, 6.283);
     for (let k = 0; k < 7; k++) {   // the trail they left
-      const a = a0 + k * 0.52, rad = pr * (0.30 + k * 0.095);
-      C.paint(stroke(C.mask(), pcx, pcy, rad, rad * 0.90, a, a + 0.42, Math.max(2, pr * (0.060 - 0.004 * k)), { caps: true }), k % 2 ? gold : mix(A, ink, 0.18), 0.88 - 0.05 * k);
+      const a = a0 + k * 0.52, rad = pr * (0.22 + k * 0.060);
+      C.paint(stroke(C.mask(), pcx, pcy, rad, rad * 0.90, a, a + 0.44, Math.max(2, pr * (0.050 + 0.008 * k)), { caps: true }), k % 2 ? gold : mix(A, ink, 0.18), 0.88 - 0.05 * k);
     }
-    const ha = a0 + 7 * 0.52, hr = pr * (0.30 + 7 * 0.095);
+    const ha = a0 + 7 * 0.52, hr = pr * 0.62;
     petForm(pcx + hr * cos(ha) * 0.92, pcy + hr * sin(ha) * 0.82, pr * er.r(0.26, 0.33));
   } else if (scene === "curl") {
     for (let k = 0; k < 4; k++)   // a curl, not a ring: it winds in
       C.paint(stroke(C.mask(), pcx + pr * 0.02 * k, pcy + pr * 0.03 * k, pr * (0.70 - 0.145 * k), pr * (0.60 - 0.125 * k), 0.5 + k * 0.5, 0.5 + k * 0.5 + 4.0, Math.max(2, pr * 0.050), { caps: true, taper: 0.3 }),
         k % 2 ? mix(A, ground, 0.20) : mix(petFill, ground, 0.30), 0.80 - 0.07 * k);
     petForm(pcx + pr * er.r(-0.06, 0.10), pcy + pr * er.r(0.00, 0.14), pr * er.r(0.22, 0.28));
+  } else if (scene === "stairs") {
+    const n = 5, dir = er.u() < 0.5 ? 1 : -1, sw = pr * 1.44 / n;
+    for (let k = 0; k < n; k++) { const x = pcx + dir * (-pr * 0.72 + sw * k), top = pcy + pr * 0.42 - k * pr * 0.21;
+      C.paint(C.mask().rectangle([Math.min(x, x + dir * sw), top, Math.max(x, x + dir * sw), pcy + pr * 0.66]), k % 2 ? mix(earth, ground, 0.25) : mix(B, ground, 0.20), 0.93); }
+    const k = er.u() < 0.5 ? 2 : 3, R = pr * er.r(0.21, 0.26); petForm(pcx + dir * (-pr * 0.72 + sw * (k + 0.5)), pcy + pr * 0.42 - k * pr * 0.21 - R, R);
+  } else if (scene === "hide") {
+    const y = pcy - pr * er.r(0.02, 0.14), R = pr * er.r(0.26, 0.32), px = pcx + pr * er.r(-0.34, 0.34);
+    petForm(px, y + R * 1.05, R);
+    solid(C.mask().rectangle([pcx - pr * 0.74, y - pr * 0.30, pcx + pr * 0.74, y + pr * 0.12]), mix(B, ground, 0.12), 0.95);
+    for (let k = 0; k < 4; k++) C.paint(C.mask().rectangle([pcx - pr * 0.62 + k * pr * 0.36, y - pr * 0.30, pcx - pr * 0.50 + k * pr * 0.36, y + pr * 0.12]), gold, 0.75);
+    for (const u of [-0.66, 0.66]) solid(C.mask().rectangle([pcx + u * pr - pr * 0.05, y + pr * 0.12, pcx + u * pr + pr * 0.05, pcy + pr * 0.60]), dark, 0.95);
+  } else if (scene === "walk") {
+    const hz = pcy + pr * 0.10, d = er.u() < 0.5 ? 1 : -1;
+    solid(el(C.mask(), pcx - d * pr * 0.36, hz - pr * 0.42, pr * 0.17), gold, 0.95);
+    C.paint(mul(el(C.mask(), pcx, pcy, pr * 0.80), C.mask().rectangle([pcx - pr, hz, pcx + pr, pcy + pr])), mix(rgb("#6b7a3a"), ground, 0.30), 0.90);
+    solid(mul(C.mask().polygon([[pcx + d * pr * 0.10, hz], [pcx + d * pr * 0.20, hz], [pcx + d * pr * 0.05, pcy + pr], [pcx - d * pr * 0.62, pcy + pr]]), el(C.mask(), pcx, pcy, pr * 0.80)), pale, 0.95);
+    for (const [u, q] of [[0.34, 0.20], [0.56, 0.15], [-0.10, 0.13]]) { const x = pcx + d * u * pr; solid(C.mask().rectangle([x - pr * 0.02, hz - pr * 0.20, x + pr * 0.02, hz + pr * 0.06]), dark, 0.9); solid(el(C.mask(), x, hz - pr * (0.18 + q), q * pr), mix(rgb("#4f6f45"), ground, 0.1 + q), 0.94); }
+    petForm(pcx - d * pr * er.r(0.08, 0.26), pcy + pr * er.r(0.34, 0.46), pr * er.r(0.19, 0.24));
+  } else if (scene === "perch") {
+    const y = pcy + pr * er.r(0.16, 0.30), d = er.u() < 0.5 ? 1 : -1, px = pcx - d * pr * er.r(0.05, 0.25), R = pr * er.r(0.24, 0.30);
+    solid(rotRect(C.mask(), pcx, y, pr * 0.78, pr * 0.045, -d * 0.10), dark, 0.95);
+    for (let k = 0; k < 5; k++) { const m = C.mask(), u = -0.66 + k * 0.33; leaf(m, pcx + u * pr, y - d * u * pr * 0.1, pr * 0.24, pr * 0.07, k % 2 ? -0.9 : 0.9); solid(m, mix(rgb("#5b7f5e"), ground, k % 2 ? 0.1 : 0.35), 0.92); }
+    petForm(px, y - R * 1.02, R);
+    for (let k = 1; k <= 3; k++) C.paint(stroke(C.mask(), px, y - R * 1.02, R * (1.15 + 0.34 * k), R * (1.15 + 0.34 * k), d > 0 ? -0.55 : PI - 0.35, d > 0 ? 0.35 : PI + 0.55, Math.max(2, pr * 0.03), { caps: true }), gold, 0.9 - 0.18 * k);
   } else {   // feed
     const bw = pr * 0.68, by = pcy + pr * 0.34;
     C.paint(sub(el(C.mask(), pcx, by, bw, pr * 0.42), C.mask().rectangle([pcx - pr, by - pr * 2, pcx + pr, by])), mix(B, ground, 0.20), 0.93);
@@ -707,6 +775,9 @@ function drawThing(C, thing, x, y, r, rot, p) {
     C.paint(C.mask().line([[x - r * 0.6, y], [x + r * 0.6, y]], lw), ground, 0.7); }
   else if (thing === "collar") { C.paint(el(C.mask(), x, y, r * 0.55, null, { outline: 255, width: Math.max(2, int(r * 0.26)) }), main, 0.95);
     C.paint(el(C.mask(), x, y + r * 0.55, r * 0.12), gold, 1.0); }
+  else if (thing === "cake") { solid(C.mask().rectangle([x - r * 0.62, y + r * 0.02, x + r * 0.62, y + r * 0.46]), main, 0.95); solid(C.mask().rectangle([x - r * 0.38, y - r * 0.30, x + r * 0.38, y + r * 0.02]), mix(ground, WHITE, 0.5), 0.95);
+    C.paint(C.mask().rectangle([x - r * 0.05, y - r * 0.60, x + r * 0.05, y - r * 0.30]), dark, 0.9); C.paint(el(C.mask(), x, y - r * 0.68, r * 0.09, r * 0.13), gold, 1.0); }
+  else if (thing === "sausage") { const col = mix(rgb("#a8432f"), A, 0.3); for (let k = -1; k <= 1; k++) { const m = C.mask(), u = x + k * r * 0.56, v = y + (k ? r * 0.10 : -r * 0.08); el(m, u, v, r * 0.30, r * 0.20); solid(m, col, 0.95); } }
   // ---- FIT 1.4 ----
   else if (thing === "tooth") { // a bitten edge: a row of shards
     const m = C.mask(), n = 4, w = r * 1.30, x0 = x - w / 2, yb = y + r * 0.34, yt = y - r * 0.40;
@@ -756,7 +827,10 @@ function companion(c) {
   const { C, ink, ground, gold, er, U, ss, solid, s, cols } = c; const [A, B, D] = twoStrong(cols);
   const pet = petReading(c.words);
   // the pet's own colour, when they named one: it washes the whole paw, not one small form
-  const petBase = pet.colour ? rgb(pet.colour) : null;
+  const petBase = pet.colour ? rgb(pet.colour) : null, vr = c.vr;
+  // an animal with no colour named is still a believable colour for that animal, never a green dog
+  if (pet.kind && !petBase) { const own = BREED.find(([ws]) => wordsOf(c.words || "").some(w => ws.split(" ").includes(w.replace(/s$/, "")))); c.petNat = own ? own[1] : vr.pick(NATURAL[pet.kind]); }
+  const field = mix([A, B, D, gold][int(vr.u() * 4)], ground, 0.42);   // FIT 1.6: no colour named, so a real field from the picture's own colours, not beige
   const ps = Math.min(C.w, C.h * 320 / 300) * 0.98, k2 = ps / 320;
   const PX = ex => C.w / 2 + (ex - 160) * k2, PY = ey => C.h / 2 + (ey - 150) * k2;
   // how the forms are cut: the words decide when they say something, otherwise this picture's own seed does
@@ -788,20 +862,37 @@ function companion(c) {
   const pcx = PX(160), pcy = PY(201), pr = 88 * k2;
   C.paint(el(C.mask(), pcx, pcy, pr * 1.04).blur(pr * 0.25), mix(gold, petBase || A, 0.30), 0.28);
   C.paint(el(C.mask(), pcx, pcy, pr * 0.99),
-    petBase ? mix(mix(petBase, ground, 0.42), ground, 0.12) : mix(mix(A, ground, 0.75), ground, 0.3),
-    petBase ? 0.66 : 0.5, "normal", c.tex);
+    petBase ? mix(mix(petBase, ground, 0.42), ground, 0.12) : field,
+    petBase ? 0.66 : 0.72, "normal", c.tex);
   const petFill = petBase ? mix(petBase, B, 0.15) : mix(B, gold, 0.20);
   const momentForm = (x, y, R) => { const m = el(C.mask(), x, y, R); solid(m, A, 0.97);
     C.paint(mul(m, half(C, x, y, R, -0.7)), mix(A, WHITE, 0.30), 0.40); return m; };
-  const petForm = (x, y, R, al = 0.96) => { const m = el(C.mask(), x, y, R); solid(m, petFill, al);
-    C.paint(el(C.mask(), x, y, R, null, { outline: 255, width: Math.max(1, int(1.3 * ss)) }), ink, petBase ? 0.55 : 0.35);
-    C.paint(mul(m, half(C, x, y, R, -0.9)), mix(petFill, WHITE, 0.35), 0.45); return m; };
-  const meet = (a, b) => C.paint(mul(a, b), mix(petFill, ink, 0.35), 0.85);
+  const petForm = (x, y, R, al = 0.96) => petShape(c, pet.kind, petFill, petBase, x, y, R, al);
+  const meet = (a, b) => { if (!pet.kind) C.paint(mul(a, b), mix(petFill, ink, 0.35), 0.85); };
   // What happened takes the middle of the paw, when the words said what happened. Said little, and the
   // picture stays the two abstract forms: the fair answer to a few words, not a guess at their life.
   const comp = int(er.u() * 4), side = er.u() < 0.5 ? -1 : 1;
   if (pet.scene) {
-    drawScene(c, pet.scene, pcx, pcy, pr, petFill, petBase);
+    drawScene(c, pet.scene, pcx, pcy, pr, petFill, petBase, pet.kind);
+  } else if (pet.kind && vr.u() < 0.6) {   // the animal itself, large, with their moment behind it
+    momentForm(pcx + side * pr * 0.14, pcy - pr * 0.06, pr * er.r(0.66, 0.74)); petForm(pcx - side * pr * 0.04, pcy + pr * (pet.kind === "rabbit" ? 0.26 : 0.10), pr * (pet.kind === "rabbit" ? 0.34 : pet.kind === "horse" ? 0.36 : 0.44));
+  } else if (vr.u() < 0.55) {   // FIT 1.6: four more ways to say "the two of you", so few words still give different paws
+    const way = int(vr.u() * 4);
+    if (way === 0) {        // under one arch
+      for (let k = 0; k < 4; k++) C.paint(C.mask().rectangle([pcx - pr * (0.70 - 0.15 * k), pcy, pcx + pr * (0.70 - 0.15 * k), pcy + pr * 0.52]).pieslice([pcx - pr * (0.70 - 0.15 * k), pcy - pr * (0.70 - 0.15 * k), pcx + pr * (0.70 - 0.15 * k), pcy + pr * (0.70 - 0.15 * k)], 180, 360), [A, mix(ground, WHITE, 0.5), B, mix(gold, ground, 0.15)][k], 0.94);
+      petForm(pcx + side * pr * 0.04, pcy + pr * 0.34, pr * er.r(0.17, 0.22));
+    } else if (way === 1) { // a patchwork of days, one of them theirs
+      const q = pr * 0.34, mine = int(vr.u() * 9);
+      for (let k = 0; k < 9; k++) { const x = pcx + ((k % 3) - 1) * q * 1.12, y = pcy + (int(k / 3) - 1) * q * 1.12, col = [A, B, D, gold, mix(ground, WHITE, 0.5)][int(vr.u() * 5)];
+        solid(C.mask().rectangle([x - q / 2, y - q / 2, x + q / 2, y + q / 2]), col, 0.93); if (k === mine) petForm(x, y, q * 0.44); else if (vr.u() < 0.5) C.paint(C.mask().pieslice([x - q / 2, y - q / 2, x + q / 2, y + q / 2], 90 * int(vr.u() * 4), 90 * int(vr.u() * 4) + 180), [B, A, gold][k % 3], 0.9); }
+    } else if (way === 2) { // a low sun, and them in front of it
+      const hz = pcy + pr * 0.18; solid(sub(el(C.mask(), pcx + side * pr * 0.12, hz, pr * 0.50), C.mask().rectangle([pcx - pr, hz, pcx + pr, pcy + pr])), A, 0.96);
+      for (let k = 0; k < 3; k++) C.paint(C.mask().rectangle([pcx - pr * (0.74 - 0.12 * k), hz + pr * (0.02 + 0.15 * k), pcx + pr * (0.74 - 0.12 * k), hz + pr * (0.11 + 0.15 * k)]), k % 2 ? gold : B, 0.9);
+      petForm(pcx - side * pr * er.r(0.20, 0.36), hz - pr * 0.20, pr * er.r(0.19, 0.25));
+    } else {                // a winding way, side by side at the end of it
+      for (let k = 0; k < 6; k++) { const t = k / 5, x = pcx + side * pr * 0.34 * sin(t * 5.2), y = pcy + pr * (0.62 - 1.08 * t); solid(el(C.mask(), x, y, pr * (0.15 - 0.016 * k), pr * (0.085 - 0.008 * k)), k % 2 ? B : gold, 0.94); }
+      momentForm(pcx - side * pr * 0.42, pcy - pr * 0.20, pr * er.r(0.24, 0.30)); petForm(pcx + side * pr * 0.44, pcy + pr * 0.14, pr * er.r(0.18, 0.23));
+    }
   } else if (comp === 0) {            // side by side: the pet beside their moment
     const mR = pr * er.r(0.50, 0.58), mx = pcx - side * pr * er.r(0.10, 0.22), my = pcy - pr * er.r(0.08, 0.18);
     const big = momentForm(mx, my, mR);
